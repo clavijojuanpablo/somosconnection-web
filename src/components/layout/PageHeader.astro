@@ -1,0 +1,145 @@
+---
+import Icon from '@components/ui/Icon.astro';
+import { SITE } from '@data/site';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  highlight?: string;
+  description?: string;
+  /** Migas de pan: [{ label, href }] sin incluir "Inicio" */
+  breadcrumbs?: { label: string; href?: string }[];
+  /** 'center' apila todo centrado y baja las migas bajo el título */
+  align?: 'left' | 'center';
+}
+
+const { eyebrow, title, highlight, description, breadcrumbs = [], align = 'left' } = Astro.props;
+const isCenter = align === 'center';
+---
+
+<section class="relative isolate overflow-hidden py-20 lg:py-28">
+  <div
+    class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_80%_at_50%_0%,color-mix(in_oklab,var(--color-mint-400)_13%,transparent),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div
+    class:list={[
+      'container-page flex flex-col',
+      isCenter ? 'items-center text-center' : 'items-start',
+    ]}
+  >
+    {
+      breadcrumbs.length > 0 && !isCenter && (
+        <nav aria-label="Ruta de navegación">
+          <ol class="text-ink-400 flex flex-wrap items-center gap-2 text-sm">
+            <li>
+              <a href="/" class="hover:text-mint-400 transition-colors">
+                Inicio
+              </a>
+            </li>
+            {breadcrumbs.map((crumb) => (
+              <>
+                <li aria-hidden="true">
+                  <Icon name="chevronRight" size={14} />
+                </li>
+                <li>
+                  {crumb.href ? (
+                    <a href={crumb.href} class="hover:text-mint-400 transition-colors">
+                      {crumb.label}
+                    </a>
+                  ) : (
+                    <span class="text-ink-200">{crumb.label}</span>
+                  )}
+                </li>
+              </>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    {
+      eyebrow && (
+        <p
+          class:list={[
+            'font-display text-mint-400 text-sm font-semibold tracking-[0.22em] uppercase',
+            !isCenter && 'mt-8',
+          ]}
+        >
+          {eyebrow}
+        </p>
+      )
+    }
+
+    <h1
+      class:list={[
+        'text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl',
+        eyebrow || !isCenter ? 'mt-4' : '',
+      ]}
+    >
+      {title}
+      {highlight && <span class="text-mint-400"> {highlight}</span>}
+    </h1>
+
+    <span class="bg-mint-400 mt-6 block h-0.5 w-16" aria-hidden="true"></span>
+
+    {
+      breadcrumbs.length > 0 && isCenter && (
+        <nav class="mt-6" aria-label="Ruta de navegación">
+          <ol class="text-ink-400 flex flex-wrap items-center justify-center gap-2 text-sm">
+            <li>
+              <a href="/" class="text-mint-400 hover:text-mint-300 transition-colors">
+                Inicio
+              </a>
+            </li>
+            {breadcrumbs.map((crumb) => (
+              <>
+                <li aria-hidden="true">/</li>
+                <li>
+                  {crumb.href ? (
+                    <a href={crumb.href} class="hover:text-mint-400 transition-colors">
+                      {crumb.label}
+                    </a>
+                  ) : (
+                    <span class="text-ink-100 font-semibold">{crumb.label}</span>
+                  )}
+                </li>
+              </>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    {
+      description && (
+        <p class="text-ink-200 mt-6 max-w-2xl leading-relaxed">{description}</p>
+      )
+    }
+  </div>
+</section>
+
+{/* Migas de pan también en JSON-LD para Google */}
+{
+  breadcrumbs.length > 0 && (
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+          ...breadcrumbs.map((crumb, index) => ({
+            '@type': 'ListItem',
+            position: index + 2,
+            name: crumb.label,
+            ...(crumb.href ? { item: new URL(crumb.href, SITE.url).href } : {}),
+          })),
+        ],
+      })}
+    />
+  )
+}

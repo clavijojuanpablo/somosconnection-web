@@ -1,0 +1,72 @@
+---
+import Icon from '@components/ui/Icon.astro';
+
+/**
+ * Hosting + dominio + SSL: la barra de direcciones con su candado y una tira
+ * de barras «en línea» que se van encendiendo. Sin cifras de disponibilidad:
+ * es una imagen del "está todo funcionando", no una promesa numérica.
+ */
+const BARS = Array.from({ length: 30 }, (_, index) => index);
+const CHIPS = ['Hosting', 'Dominio', 'SSL'];
+---
+
+<div aria-hidden="true">
+  <div
+    class="border-ink-600 bg-ink-950 flex items-center gap-2.5 rounded-full border px-3.5 py-2.5 text-[12px]"
+  >
+    <Icon name="lock" size={14} strokeWidth={2} class="text-mint-400 shrink-0" />
+    <span class="truncate"><span class="text-mint-400">https://</span>tunegocio.com</span>
+  </div>
+
+  <div class="mt-4 flex h-9 items-end gap-[3px]">
+    {
+      BARS.map((bar) => (
+        <span
+          class="host__bar bg-mint-400 block flex-1 rounded-[1px]"
+          style={`--i:${bar};--h:${55 + ((bar * 37) % 45)}%`}
+        />
+      ))
+    }
+  </div>
+
+  <ul class="mt-4 flex flex-wrap gap-2">
+    {
+      CHIPS.map((chip) => (
+        <li class="bg-deep-800 text-mint-300 font-display flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold">
+          <Icon name="check" size={11} strokeWidth={3} />
+          {chip}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  /* Las barras se encienden en oleada, como un electrocardiograma tranquilo */
+  .host__bar {
+    height: var(--h);
+    animation: pulse-bar 3.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.08s);
+    opacity: 0.35;
+  }
+
+  @keyframes pulse-bar {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    20% {
+      opacity: 1;
+    }
+    45% {
+      opacity: 0.55;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .host__bar {
+      animation: none;
+      opacity: 0.85;
+    }
+  }
+</style>

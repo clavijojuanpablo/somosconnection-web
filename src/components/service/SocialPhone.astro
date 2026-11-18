@@ -1,0 +1,172 @@
+---
+import Icon from '@components/ui/Icon.astro';
+
+/**
+ * Mockup del hero de Redes Sociales: un móvil con una publicación y dos
+ * tarjetas de métricas flotando alrededor.
+ *
+ * Es HTML + CSS, no una imagen: pesa cero, se ve nítido en cualquier pantalla
+ * y se adapta al ancho de la columna. Todo el bloque es decorativo, así que va
+ * marcado como aria-hidden: los números de dentro son de ejemplo y no deben
+ * leerse en un lector de pantalla.
+ */
+---
+
+<div class="social-phone relative mx-auto w-full max-w-[26rem]" aria-hidden="true" data-reveal>
+  <!-- Resplandor detrás del dispositivo -->
+  <div
+    class="absolute inset-0 -z-10 scale-125 bg-[radial-gradient(ellipse_50%_50%_at_50%_45%,color-mix(in_oklab,var(--color-mint-400)_22%,transparent),transparent_70%)] blur-xl"
+  >
+  </div>
+
+  <!-- ============ Dispositivo ============ -->
+  <div
+    class="border-ink-700 bg-ink-900 relative mx-auto w-[17.5rem] rounded-[2.4rem] border p-2.5 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)] sm:w-[19rem]"
+  >
+    <div class="bg-ink-950 relative overflow-hidden rounded-[1.9rem]">
+      <!-- Isla superior -->
+      <div class="bg-ink-800 absolute top-2.5 left-1/2 h-4 w-20 -translate-x-1/2 rounded-full">
+      </div>
+
+      <!-- Cabecera de la publicación -->
+      <div class="flex items-center gap-3 px-4 pt-10 pb-3.5">
+        <span
+          class="from-mint-300 to-mint-600 grid size-10 place-items-center rounded-full bg-gradient-to-br"
+        >
+          <span class="font-display text-ink-950 text-xs font-extrabold">SC</span>
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="font-display block text-sm font-bold">tumarca</span>
+          <span class="text-ink-400 block text-[11px]">Contenido estratégico</span>
+        </span>
+        <span class="text-ink-400 text-lg leading-none">···</span>
+      </div>
+
+      <!-- Media: degradado de marca + botón de reproducción -->
+      <div class="media relative aspect-[4/5] w-full overflow-hidden">
+        <span
+          class="bg-mint-400/90 text-ink-950 font-display absolute top-3 left-3 z-10 rounded-full px-2.5 py-1 text-[10px] font-bold tracking-[0.08em] uppercase"
+        >
+          Reel
+        </span>
+
+        <span class="absolute inset-0 grid place-items-center">
+          <span
+            class="grid size-14 place-items-center rounded-full bg-white/12 backdrop-blur-[2px] ring-1 ring-white/25"
+          >
+            <Icon name="play" size={20} class="translate-x-px text-white" />
+          </span>
+        </span>
+
+        <!-- Barra de progreso del vídeo -->
+        <span class="absolute right-3 bottom-3 left-3 h-[3px] rounded-full bg-white/20">
+          <span class="bg-mint-400 block h-full w-2/5 rounded-full"></span>
+        </span>
+      </div>
+
+      <!-- Acciones -->
+      <div class="flex items-center gap-4 px-4 pt-3.5">
+        <Icon name="heart" size={21} class="text-mint-400" />
+        <Icon name="chat" size={21} strokeWidth={1.7} class="text-ink-100" />
+        <Icon name="send" size={21} strokeWidth={1.7} class="text-ink-100" />
+      </div>
+
+      <div class="px-4 pt-3 pb-6">
+        <p class="font-display text-[13px] font-bold">2.847 Me gusta</p>
+        <p class="text-ink-200 mt-1.5 text-[12px] leading-relaxed">
+          <span class="font-display text-ink-100 font-semibold">tumarca</span> El contenido no es
+          decoración: es lo que hace que te escriban…
+        </p>
+        <p class="text-ink-400 mt-2 text-[11px]">Ver los 132 comentarios</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Tarjeta: seguidores ============ -->
+  <div
+    class="float-a border-ink-700 bg-ink-900/95 absolute top-[24%] -right-1 flex items-center gap-2.5 rounded-full border py-2.5 pr-4 pl-3 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur sm:right-0 lg:-right-4"
+  >
+    <span class="relative flex size-2.5">
+      <span class="bg-mint-400/60 absolute inset-0 animate-ping rounded-full motion-reduce:hidden"
+      ></span>
+      <span class="bg-mint-400 relative size-2.5 rounded-full"></span>
+    </span>
+    <span class="text-[12px] whitespace-nowrap">
+      <span class="font-display text-mint-400 font-bold">+128</span>
+      <span class="text-ink-200"> seguidores hoy</span>
+    </span>
+  </div>
+
+  <!-- ============ Tarjeta: alcance ============ -->
+  <div
+    class="float-b border-ink-700 bg-ink-900/95 absolute top-[46%] -left-2 rounded-xl border p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur sm:left-0 lg:-left-6"
+  >
+    <div class="flex items-center gap-3">
+      <span class="bg-deep-800 text-mint-400 grid size-9 shrink-0 place-items-center rounded-lg">
+        <Icon name="trendingUp" size={18} strokeWidth={2} />
+      </span>
+      <div>
+        <p class="font-display text-[13px] font-bold">+340% alcance</p>
+        <p class="text-ink-400 text-[11px]">Últimos 30 días</p>
+      </div>
+    </div>
+
+    <!-- Sparkline: SVG plano, sin librería de gráficas -->
+    <svg viewBox="0 0 120 34" class="mt-3 h-8 w-full" fill="none" preserveAspectRatio="none">
+      <path
+        d="M2 30 L20 26 L38 27 L56 18 L74 20 L92 10 L118 3"
+        stroke="var(--color-mint-400)"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"></path>
+      <path
+        d="M2 30 L20 26 L38 27 L56 18 L74 20 L92 10 L118 3 L118 34 L2 34 Z"
+        fill="color-mix(in oklab, var(--color-mint-400) 16%, transparent)"></path>
+    </svg>
+  </div>
+</div>
+
+<style>
+  /* Degradado del vídeo: dos radiales de marca sobre el verde profundo.
+     Sustituye a un mockup en imagen y no cuesta ninguna petición. */
+  .media {
+    background:
+      radial-gradient(
+        ellipse 70% 60% at 25% 20%,
+        color-mix(in oklab, var(--color-mint-400) 28%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        ellipse 80% 70% at 80% 90%,
+        color-mix(in oklab, var(--color-mint-700) 55%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(150deg, var(--color-deep-900), var(--color-ink-850));
+  }
+
+  /* Las tarjetas flotan en direcciones opuestas para que el conjunto respire */
+  .float-a {
+    animation: float-y 6s ease-in-out infinite;
+  }
+
+  .float-b {
+    animation: float-y 7.5s ease-in-out infinite reverse;
+  }
+
+  @keyframes float-y {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .float-a,
+    .float-b {
+      animation: none;
+    }
+  }
+</style>

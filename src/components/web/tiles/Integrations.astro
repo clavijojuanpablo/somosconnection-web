@@ -1,0 +1,84 @@
+---
+import Icon from '@components/ui/Icon.astro';
+import type { IconName } from '@components/ui/icons';
+
+/**
+ * Integraciones: la web en el centro y, girando alrededor, las herramientas a
+ * las que se conecta (WhatsApp, Analytics, pagos y formularios). Cada icono
+ * contra-gira para no ir boca abajo mientras orbita.
+ */
+const ORBIT: { icon: IconName; label: string; angle: number }[] = [
+  { icon: 'whatsapp', label: 'WhatsApp', angle: 0 },
+  { icon: 'chart', label: 'Analytics', angle: 90 },
+  { icon: 'cart', label: 'Pagos', angle: 180 },
+  { icon: 'mail', label: 'Formularios', angle: 270 },
+];
+---
+
+<div class="orbit relative mx-auto size-48" aria-hidden="true">
+  <span class="border-ink-600 absolute inset-4 rounded-full border border-dashed"></span>
+  <span class="border-ink-700 absolute inset-11 rounded-full border"></span>
+
+  <span
+    class="bg-mint-400 text-ink-950 absolute top-1/2 left-1/2 z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full shadow-[0_0_40px_-6px_var(--color-mint-400)]"
+  >
+    <Icon name="web" size={26} strokeWidth={1.6} />
+  </span>
+
+  <div class="orbit__ring absolute inset-0">
+    {
+      ORBIT.map((item) => (
+        <span class="orbit__slot" style={`--a:${item.angle}deg`}>
+          <span
+            class="orbit__icon border-ink-600 bg-ink-900 text-mint-400 grid size-10 place-items-center rounded-full border"
+            title={item.label}
+          >
+            <Icon name={item.icon} size={18} strokeWidth={1.7} />
+          </span>
+        </span>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .orbit__ring {
+    animation: spin 26s linear infinite;
+  }
+
+  /* Cada ficha se sitúa a su ángulo, a 4.4 rem del centro (radio del anillo) */
+  .orbit__slot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: -1.25rem 0 0 -1.25rem;
+    transform: rotate(var(--a)) translateX(4.6rem);
+  }
+
+  /* El icono contra-gira: ni el giro del anillo ni el ángulo lo tumban */
+  .orbit__icon {
+    animation: spin-rev 26s linear infinite;
+    rotate: calc(var(--a) * -1);
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes spin-rev {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orbit__ring,
+    .orbit__icon {
+      animation: none;
+    }
+  }
+</style>

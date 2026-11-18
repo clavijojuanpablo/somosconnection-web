@@ -1,0 +1,69 @@
+---
+import Icon from '@components/ui/Icon.astro';
+
+interface Props {
+  current: number;
+  total: number;
+}
+
+const { current, total } = Astro.props;
+
+/** La página 1 vive en /blog; el resto en /blog/pagina/N */
+const hrefFor = (page: number) => (page === 1 ? '/blog' : `/blog/pagina/${page}`);
+const pages = Array.from({ length: total }, (_, i) => i + 1);
+
+const box = 'font-display grid size-11 place-items-center text-sm font-semibold transition-colors duration-300';
+const edge =
+  'font-display ring-1 ring-white/15 ring-inset inline-flex h-11 items-center gap-2 px-4 text-sm font-semibold tracking-wide uppercase transition-colors duration-300 hover:text-mint-400 hover:ring-mint-400';
+---
+
+{
+  total > 1 && (
+    <nav aria-label="Paginación del blog" class="mt-14 flex flex-wrap items-center justify-center gap-2">
+      {/* Sin anterior/siguiente en los extremos: se reserva el hueco, invisible, para que la fila siga centrada */}
+      {current > 1 ? (
+        <a href={hrefFor(current - 1)} rel="prev" class={edge}>
+          <Icon name="arrowLeft" size={16} />
+          <span>Anterior</span>
+        </a>
+      ) : (
+        <span class={`${edge} invisible`} aria-hidden="true">
+          <Icon name="arrowLeft" size={16} />
+          <span>Anterior</span>
+        </span>
+      )}
+
+      <ul class="flex items-center gap-2">
+        {pages.map((page) => (
+          <li>
+            <a
+              href={hrefFor(page)}
+              aria-label={`Página ${page}`}
+              aria-current={page === current ? 'page' : undefined}
+              class:list={[
+                box,
+                page === current
+                  ? 'bg-mint-400 text-ink-950'
+                  : 'text-ink-200 hover:text-mint-400 hover:ring-mint-400 ring-1 ring-white/15 ring-inset',
+              ]}
+            >
+              {page}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {current < total ? (
+        <a href={hrefFor(current + 1)} rel="next" class={edge}>
+          <span>Siguiente</span>
+          <Icon name="arrowRight" size={16} />
+        </a>
+      ) : (
+        <span class={`${edge} invisible`} aria-hidden="true">
+          <span>Siguiente</span>
+          <Icon name="arrowRight" size={16} />
+        </span>
+      )}
+    </nav>
+  )
+}

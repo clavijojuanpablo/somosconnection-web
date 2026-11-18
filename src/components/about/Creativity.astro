@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '@components/ui/Icon.astro';
+import type { IconName } from '@components/ui/icons';
+import creativityImage from '@assets/images/nosotros-creatividad.webp';
+
+/** Los dos pilares que acompañan al bloque. Se mantienen aquí: no se reutilizan fuera. */
+const PILLARS: { icon: IconName; title: string; description: string }[] = [
+  {
+    icon: 'ai',
+    title: 'Estrategia Digital',
+    description: 'Entendemos tu negocio para crear soluciones digitales que realmente funcionen.',
+  },
+  {
+    icon: 'branding',
+    title: 'Creatividad Total',
+    description: 'Diseñamos experiencias visuales que fortalecen tu marca y generan impacto.',
+  },
+];
+---
+
+<section class="bg-ink-900 relative isolate overflow-hidden py-20 lg:py-0">
+  <!-- Resplandor de marca detrás del retrato -->
+  <div
+    class="absolute inset-y-0 left-0 -z-10 w-1/2 bg-[radial-gradient(ellipse_60%_55%_at_35%_60%,color-mix(in_oklab,var(--color-mint-400)_10%,transparent),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page">
+    <div class="grid items-end gap-14 lg:grid-cols-2 lg:gap-16">
+      <!-- Retrato: nace del negro y se apoya en la base de la sección -->
+      <div class="order-2 flex justify-center lg:order-1 lg:justify-start" data-reveal>
+        <Image
+          src={creativityImage}
+          alt="Joven con auriculares y gafas de sol en tonos verde menta"
+          widths={[280, 393]}
+          sizes="(max-width: 1024px) 60vw, 26rem"
+          loading="lazy"
+          decoding="async"
+          class="w-[16rem] max-w-full sm:w-[20rem] lg:w-[26rem]"
+        />
+      </div>
+
+      <!-- Texto -->
+      <div class="order-1 py-4 lg:order-2 lg:py-24">
+        <p
+          class="font-display text-mint-400 text-sm font-semibold tracking-[0.22em] uppercase"
+          data-reveal
+        >
+          ¿Qué Logramos?
+        </p>
+
+        <h2
+          class="mt-5 text-4xl font-extrabold sm:text-5xl lg:text-[3.4rem] lg:leading-[1.05]"
+          data-reveal
+          style="--reveal-delay:80ms"
+        >
+          Creatividad Que<br />
+          <span class="text-mint-400">Impulsa</span> Marcas
+        </h2>
+
+        <span
+          class="bg-mint-400 mt-6 block h-0.5 w-16"
+          data-reveal
+          style="--reveal-delay:140ms"
+          aria-hidden="true"></span>
+
+        <p
+          class="text-ink-200 mt-6 max-w-xl leading-relaxed"
+          data-reveal
+          style="--reveal-delay:200ms"
+        >
+          En <strong class="text-ink-100 font-semibold">SOMOS CONNECTION</strong> combinamos
+          estrategia, diseño y tecnología para crear experiencias digitales que conectan con las
+          personas y generan crecimiento para las marcas.
+        </p>
+
+        <ul class="mt-12 grid gap-8 sm:grid-cols-2 sm:gap-10">
+          {
+            PILLARS.map((pillar, index) => (
+              <li class="flex gap-4" data-reveal style={`--reveal-delay:${260 + index * 90}ms`}>
+                <Icon
+                  name={pillar.icon}
+                  size={42}
+                  strokeWidth={1.2}
+                  class="text-mint-400 mt-0.5 shrink-0"
+                />
+                <div>
+                  <h3 class="text-lg font-bold">{pillar.title}</h3>
+                  <p class="text-ink-200 mt-2 text-[15px] leading-relaxed">{pillar.description}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,345 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { AiChatData } from '@data/service-pages';
+
+/**
+ * Una demostración jugable: se elige una pregunta y el asistente contesta como
+ * lo haría con un cliente (aparece la pregunta, «escribe…» con los tres puntos
+ * y llega la respuesta con sus botones). Es el «asistente IA en vivo» de la web
+ * original, sin JavaScript: radios ocultos + `:has()`; cada conversación está
+ * en `display:none` y se reinicia al abrirse.
+ *
+ * Las reglas por pregunta se generan desde los datos (`topics`) con
+ * `<style is:inline set:html>`, así que añadir una pregunta es escribir una
+ * entrada. Todo lo que sucede dentro del chat es ilustrativo (aria-hidden); lo
+ * accesible son las preguntas, que son radios reales, y la nota.
+ *
+ * Los radios viven junto a las preguntas, no arriba: si estuvieran lejos, al
+ * enfocarlos el navegador desplazaría la página hasta ellos.
+ */
+
+type Props = AiChatData;
+
+const { eyebrow, title, highlight, description, greeting, prompt, topics, bullets, stat, note } =
+  Astro.props;
+
+const topicCss = topics
+  .map(
+    (_, index) => `
+.chat:has(#chat-${index}:checked) .thread[data-t="${index}"]{display:flex}
+.chat:has(#chat-${index}:checked) label[for=chat-${index}]{background:var(--color-mint-400);color:var(--color-ink-950);border-color:var(--color-mint-400)}
+.chat:has(#chat-${index}:focus-visible) label[for=chat-${index}]{outline:2px solid var(--color-mint-400);outline-offset:3px}`
+  )
+  .join('\n');
+---
+
+<section class="bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_50%_55%_at_82%_50%,color-mix(in_oklab,var(--color-mint-400)_12%,transparent),color-mix(in_oklab,var(--color-volt-400)_8%,transparent)_45%,transparent_72%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page grid items-center gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-20">
+    <!-- ============ Texto ============ -->
+    <div>
+      <SectionHeading
+        eyebrow={eyebrow}
+        title={title}
+        highlight={highlight}
+        description={description}
+        align="left"
+      />
+
+      <ul class="mt-9 flex flex-col gap-3.5" data-reveal>
+        {
+          bullets.map((bullet) => (
+            <li class="text-ink-100 flex items-center gap-3 text-[15px]">
+              <span class="bg-deep-800 text-mint-400 grid size-6 shrink-0 place-items-center rounded-full">
+                <Icon name="check" size={13} strokeWidth={3} />
+              </span>
+              {bullet}
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="border-ink-700 mt-10 flex items-end gap-5 border-t pt-8" data-reveal>
+        <p class="stat font-display text-6xl leading-none font-extrabold sm:text-7xl">
+          {stat.value}
+        </p>
+        <p class="text-ink-200 pb-1 text-sm leading-snug">{stat.label}</p>
+      </div>
+    </div>
+
+    <!-- ============ Chat ============ -->
+    <div class="chat mx-auto w-full max-w-md" data-reveal>
+      <div class="frame rounded-[1.7rem] p-px">
+        <div class="bg-ink-900 overflow-hidden rounded-[1.65rem]">
+          <!-- Cabecera -->
+          <div class="border-ink-700 flex items-center gap-3 border-b px-5 py-4">
+            <span class="avatar relative size-10 shrink-0 rounded-full"></span>
+            <span class="min-w-0">
+              <span class="font-display block text-sm font-bold">Asistente de tu marca</span>
+              <span class="text-mint-300 flex items-center gap-1.5 text-[11px]">
+                <span class="online size-1.5 rounded-full"></span>
+                En línea · responde al instante
+              </span>
+            </span>
+          </div>
+
+          <!-- Conversación -->
+          <div class="flex min-h-[21rem] flex-col justify-end gap-3 px-5 py-5" aria-hidden="true">
+            <div class="bubble bubble--bot bg-ink-700 max-w-[84%] self-start rounded-2xl rounded-bl-md px-4 py-2.5 text-[13px] leading-snug">
+              {greeting}
+            </div>
+
+            {
+              topics.map((topic, index) => (
+                <div class="thread hidden flex-col gap-3" data-t={index}>
+                  <div class="bubble bubble--user max-w-[84%] self-end rounded-2xl rounded-br-md px-4 py-2.5 text-[13px] leading-snug font-medium">
+                    {topic.question}
+                  </div>
+
+                  <div class="reply grid self-start">
+                    <div class="typing bg-ink-700 flex w-16 items-center justify-center gap-1.5 self-start rounded-2xl rounded-bl-md px-4 py-3.5 [grid-area:1/1]">
+                      <i />
+                      <i />
+                      <i />
+                    </div>
+                    <div class="answer max-w-[88%] [grid-area:1/1]">
+                      <div class="bg-ink-700 rounded-2xl rounded-bl-md px-4 py-2.5 text-[13px] leading-snug">
+                        {topic.answer}
+                      </div>
+                      {topic.chips && (
+                        <div class="mt-2 flex flex-wrap gap-2">
+                          {topic.chips.map((chip, chipIndex) => (
+                            <span
+                              class="quick border-mint-400/60 text-mint-300 rounded-full border px-3 py-1.5 text-[12px] font-semibold"
+                              style={`--c:${chipIndex}`}
+                            >
+                              {chip}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+
+          <!-- Preguntas: radios reales, junto a su etiqueta -->
+          <div class="border-ink-700 border-t px-5 pt-4 pb-5">
+            <p class="font-display text-ink-400 mb-3 text-[10px] font-semibold tracking-[0.18em] uppercase">
+              {prompt}
+            </p>
+
+            {
+              topics.map((_, index) => (
+                <input
+                  type="radio"
+                  name="chat-topic"
+                  id={`chat-${index}`}
+                  class="sr-only"
+                  checked={index === 0}
+                />
+              ))
+            }
+
+            <div class="flex flex-wrap gap-2" role="group" aria-label={prompt}>
+              {
+                topics.map((topic, index) => (
+                  <label
+                    for={`chat-${index}`}
+                    class="ask border-ink-600 bg-ink-800 text-ink-100 cursor-pointer rounded-full border px-3.5 py-2 text-[12px] font-medium"
+                  >
+                    {topic.question}
+                  </label>
+                ))
+              }
+            </div>
+
+            <div class="border-ink-700 bg-ink-950 text-ink-400 mt-4 flex items-center justify-between rounded-full border py-2 pr-2 pl-4 text-[12px]" aria-hidden="true">
+              Escribe un mensaje…
+              <span class="bg-mint-400 text-ink-950 grid size-7 place-items-center rounded-full">
+                <Icon name="send" size={13} strokeWidth={2} />
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-ink-400 mt-4 text-center text-xs leading-relaxed">{note}</p>
+    </div>
+  </div>
+</section>
+
+<style is:inline set:html={topicCss}></style>
+
+<style>
+  .stat {
+    background: linear-gradient(100deg, var(--color-mint-300), var(--color-volt-300));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Marco con degradado de la IA */
+  .frame {
+    background: linear-gradient(
+      140deg,
+      color-mix(in oklab, var(--color-mint-400) 70%, transparent),
+      color-mix(in oklab, var(--color-volt-400) 45%, transparent) 55%,
+      transparent
+    );
+    box-shadow: 0 40px 80px -40px color-mix(in oklab, var(--color-volt-400) 60%, transparent);
+  }
+
+  .avatar {
+    background:
+      radial-gradient(circle at 35% 28%, color-mix(in oklab, #fff 55%, transparent), transparent 32%),
+      radial-gradient(circle at 70% 75%, var(--color-volt-600), transparent 62%),
+      radial-gradient(circle at 50% 50%, var(--color-mint-400), var(--color-deep-800) 90%);
+    box-shadow: 0 0 18px color-mix(in oklab, var(--color-mint-400) 55%, transparent);
+    animation: beat 3.2s ease-in-out infinite;
+  }
+
+  .online {
+    background: var(--color-mint-400);
+    box-shadow: 0 0 8px var(--color-mint-400);
+    animation: blink 1.6s ease-in-out infinite;
+  }
+
+  @keyframes beat {
+    50% {
+      transform: scale(1.08);
+    }
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  /* ---------- Preguntas ---------- */
+  .ask {
+    transition:
+      background-color 0.25s var(--ease-out-expo),
+      color 0.25s var(--ease-out-expo),
+      border-color 0.25s var(--ease-out-expo);
+  }
+
+  .ask:hover {
+    border-color: var(--color-mint-400);
+  }
+
+  /* ---------- Burbujas ---------- */
+  .bubble--user {
+    background: linear-gradient(120deg, var(--color-mint-400), var(--color-mint-300));
+    color: var(--color-ink-950);
+  }
+
+  /* Solo se anima cuando el chat ya está a la vista (lo marca el observer de reveal) */
+  .chat.is-visible .bubble--bot {
+    animation: pop 0.6s var(--ease-out-expo) 0.3s backwards;
+  }
+
+  .chat.is-visible .bubble--user {
+    animation: pop 0.5s var(--ease-out-expo) 0.1s backwards;
+  }
+
+  /* «Escribiendo…» dura 1,5 s y deja paso a la respuesta */
+  .chat.is-visible .typing {
+    animation: typing-out 1.9s ease both;
+    animation-delay: 0.5s;
+  }
+
+  .chat.is-visible .answer {
+    animation: pop 0.6s var(--ease-out-expo) 2s backwards;
+  }
+
+  .chat.is-visible .quick {
+    animation: pop 0.45s var(--ease-out-expo) backwards;
+    animation-delay: calc(2.4s + var(--c) * 0.15s);
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+    }
+  }
+
+  @keyframes typing-out {
+    0% {
+      opacity: 0;
+    }
+    8%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  .typing i {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-ink-200);
+    animation: hop 0.9s ease-in-out infinite;
+  }
+
+  .typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes hop {
+    50% {
+      translate: 0 -4px;
+    }
+  }
+
+  /* Sin la clase de visibilidad (antes de entrar en pantalla) la respuesta ya
+     está oculta: así no se ve un destello antes de que empiece la escena. */
+  .chat:not(.is-visible) .answer,
+  .chat:not(.is-visible) .typing {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .avatar,
+    .online,
+    .typing i {
+      animation: none;
+    }
+
+    .chat .bubble,
+    .chat .answer,
+    .chat .quick {
+      animation: none !important;
+    }
+
+    .chat .typing {
+      display: none;
+    }
+
+    .chat:not(.is-visible) .answer {
+      opacity: 1;
+    }
+
+    .ask {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,513 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { BrandLabData } from '@data/service-pages';
+
+/**
+ * Laboratorio de marca viva: la idea central de la página. Una marca de 2026
+ * no es un PDF estático, es un sistema que se adapta. Aquí se demuestra: seis
+ * piezas (logotipo, tarjeta, post, iconos, diapositiva, sello) montadas sobre
+ * unas variables de marca (`--b1`, `--b2`, `--paper`, `--ink`, `--r`, `--fw`…);
+ * al elegir una «personalidad», cambian las variables y toda la marca se
+ * reajusta a la vez, con transición suave.
+ *
+ * Cero JavaScript: radios ocultos + `:has()`. Las variables están registradas
+ * con `@property` para que el navegador pueda animar el paso entre colores; en
+ * los que no lo soportan el cambio es instantáneo, pero funciona igual.
+ *
+ * Las reglas por personalidad se generan desde los datos (`moods`), así que
+ * añadir una es escribir una entrada, no tocar CSS. Todo el lienzo es una
+ * demostración ilustrativa (aria-hidden): las opciones son lo accesible.
+ */
+
+type Props = BrandLabData;
+
+const { eyebrow, title, highlight, description, hint, moods, caption } = Astro.props;
+
+/** Una regla por personalidad: activa el estilo de su botón y las variables del lienzo */
+const moodCss = moods
+  .map(
+    (mood, index) => `
+.lab:has(#mood-${index}:checked) .lab__stage{--b1:${mood.primary};--b2:${mood.secondary};--paper:${mood.paper};--ink:${mood.ink};--on1:${mood.onPrimary};--stage:${mood.stage};--r:${mood.radius};--fw:${mood.weight};--ls:${mood.caps ? '0.14rem' : '-0.02rem'};--tt:${mood.caps ? 'uppercase' : 'none'}}
+.lab:has(#mood-${index}:checked) label[for=mood-${index}]{color:#fff;background:var(--color-ink-800);box-shadow:inset 0 0 0 1px var(--color-mint-400)}
+.lab:has(#mood-${index}:checked) label[for=mood-${index}] .mood__check{opacity:1;scale:1}
+.lab:has(#mood-${index}:focus-visible) label[for=mood-${index}]{outline:2px solid var(--color-mint-400);outline-offset:3px}
+.lab:has(#mood-${index}:checked) .lab__stage .m{animation:lab-pop-${index} .7s var(--ease-out-expo)}
+@keyframes lab-pop-${index}{from{transform:scale(.94) rotate(-1deg);opacity:.6}}`
+  )
+  .join('\n');
+---
+
+<section class="lab bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_55%_45%_at_80%_55%,color-mix(in_oklab,var(--color-mint-400)_9%,transparent),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page">
+    <SectionHeading
+      eyebrow={eyebrow}
+      title={title}
+      highlight={highlight}
+      description={description}
+      align="left"
+    />
+
+    <div class="mt-14 grid items-start gap-8 lg:mt-16 lg:grid-cols-[17rem_1fr] lg:gap-10">
+      <!-- ============ Personalidades ============ -->
+      <div data-reveal>
+        {/* Los radios viven junto a los botones: si estuvieran arriba, al enfocarse
+            el navegador desplazaría la página hasta ellos */}
+        {
+          moods.map((_, index) => (
+            <input
+              type="radio"
+              name="mood"
+              id={`mood-${index}`}
+              class="sr-only"
+              checked={index === 0}
+            />
+          ))
+        }
+        <p
+          class="font-display text-ink-400 mb-3 flex items-center gap-2 text-[11px] font-semibold tracking-[0.18em] uppercase"
+        >
+          <Icon name="arrowRight" size={13} strokeWidth={2} class="text-mint-400" />
+          {hint}
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-1" role="group" aria-label={hint}>
+          {
+            moods.map((mood, index) => (
+              <label
+                for={`mood-${index}`}
+                class="mood bg-ink-900 relative flex cursor-pointer flex-col gap-3 rounded-xl p-4 shadow-[inset_0_0_0_1px_var(--color-ink-700)]"
+              >
+                <span class="flex items-center gap-1.5" aria-hidden="true">
+                  <span class="size-5 rounded-full" style={`background:${mood.primary}`} />
+                  <span class="size-5 rounded-full" style={`background:${mood.secondary}`} />
+                  <span
+                    class="size-5 rounded-full shadow-[inset_0_0_0_1px_var(--color-ink-600)]"
+                    style={`background:${mood.paper}`}
+                  />
+                  <span class="mood__check bg-mint-400 text-ink-950 ml-auto grid size-5 scale-50 place-items-center rounded-full opacity-0">
+                    <Icon name="check" size={11} strokeWidth={3.5} />
+                  </span>
+                </span>
+                <span>
+                  <span class="font-display block text-[15px] font-bold">{mood.name}</span>
+                  <span class="text-ink-400 mt-0.5 block text-xs">{mood.trait}</span>
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </div>
+
+      <!-- ============ Lienzo ============ -->
+      <div data-reveal style="--reveal-delay:100ms">
+        <div
+          class="lab__stage max-w-[46rem] rounded-3xl p-4 sm:p-6 [container-type:inline-size]"
+          aria-hidden="true"
+        >
+          <div class="grid grid-cols-4 gap-3 sm:gap-4">
+            <!-- Logotipo -->
+            <div class="m m-lockup col-span-2 row-span-2 flex flex-col justify-between p-[6cqw] sm:p-[4cqw]">
+              <span class="glyph glyph--big"></span>
+              <div>
+                <p class="wordmark">tumarca</p>
+                <p class="tagline">Hecha para durar.</p>
+              </div>
+            </div>
+
+            <!-- Tarjeta de visita -->
+            <div class="m m-card col-span-2 flex aspect-[16/10] flex-col justify-between p-[4cqw] sm:p-[2.6cqw]">
+              <div class="flex items-center justify-between">
+                <span class="glyph glyph--inv glyph--sm"></span>
+                <span class="card-brand">tumarca</span>
+              </div>
+              <div>
+                <p class="card-name">Ana Ruiz</p>
+                <p class="card-role">Directora creativa</p>
+              </div>
+              <p class="card-line">hola@tumarca.com</p>
+            </div>
+
+            <!-- Post de red social -->
+            <div class="m m-post flex aspect-square flex-col justify-between p-[3.4cqw] sm:p-[2cqw]">
+              <span class="post-pill">Nuevo</span>
+              <p class="post-title">Hola.</p>
+            </div>
+
+            <!-- Iconos de app -->
+            <div class="m m-icons grid aspect-square grid-cols-2 gap-[2cqw] p-[3.4cqw] sm:p-[2cqw]">
+              <span class="icon icon--1"><span class="glyph glyph--inv glyph--xs"></span></span>
+              <span class="icon icon--2"><span class="glyph glyph--xs"></span></span>
+              <span class="icon icon--3"><span class="glyph glyph--inv glyph--xs"></span></span>
+              <span class="icon icon--4"><span class="glyph glyph--inv glyph--xs"></span></span>
+            </div>
+
+            <!-- Diapositiva -->
+            <div class="m m-slide col-span-3 flex aspect-[16/7] flex-col justify-between p-[4cqw] sm:p-[2.6cqw]">
+              <div class="flex items-center justify-between">
+                <p class="slide-title">Resultados 2026</p>
+                <span class="glyph glyph--inv glyph--xs"></span>
+              </div>
+              <div class="slide-bars flex items-end gap-[1.4cqw]">
+                <span style="height:34%"></span>
+                <span style="height:52%"></span>
+                <span style="height:44%"></span>
+                <span style="height:78%" class="hl"></span>
+                <span style="height:64%"></span>
+              </div>
+            </div>
+
+            <!-- Sello -->
+            <div class="m m-sticker grid aspect-square place-items-center">
+              <span class="sticker"><span class="glyph glyph--inv glyph--sm"></span></span>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-ink-400 mt-4 max-w-xl text-xs leading-relaxed">{caption}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Variables registradas: permiten animar el paso de una personalidad a otra -->
+<style is:global>
+  @property --b1 {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #4ecfb0;
+  }
+  @property --b2 {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #c8f5e7;
+  }
+  @property --paper {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #f4fbf8;
+  }
+  @property --ink {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #08211c;
+  }
+  @property --on1 {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #000000;
+  }
+  @property --stage {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #0d2b24;
+  }
+  @property --r {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 1rem;
+  }
+  @property --fw {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 700;
+  }
+  @property --ls {
+    syntax: '<length>';
+    inherits: true;
+    initial-value: 0rem;
+  }
+</style>
+
+{/* is:inline: Astro no procesa este <style>, así que sí evalúa el set:html */}
+<style is:inline set:html={moodCss}></style>
+
+<style>
+  /* Valores por defecto (los de la primera personalidad los pisa la regla generada) */
+  .lab__stage {
+    --tt: none;
+    background: var(--stage);
+    transition:
+      --b1 0.7s ease,
+      --b2 0.7s ease,
+      --paper 0.7s ease,
+      --ink 0.7s ease,
+      --on1 0.7s ease,
+      --stage 0.7s ease,
+      --r 0.7s var(--ease-out-expo),
+      --fw 0.7s ease,
+      --ls 0.7s ease;
+  }
+
+  .mood {
+    color: var(--color-ink-200);
+    transition:
+      color 0.3s var(--ease-out-expo),
+      background-color 0.3s var(--ease-out-expo),
+      box-shadow 0.3s var(--ease-out-expo);
+  }
+
+  .mood:hover {
+    color: #fff;
+  }
+
+  .mood__check {
+    transition:
+      opacity 0.25s var(--ease-out-expo),
+      scale 0.3s var(--ease-out-expo);
+  }
+
+  /* ---------- Piezas: todas leen las mismas variables de marca ---------- */
+  .m {
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+
+  .glyph {
+    --gs: 2.6rem;
+    display: grid;
+    place-items: center;
+    width: var(--gs);
+    aspect-ratio: 1;
+    border-radius: var(--r);
+    background: var(--on1);
+  }
+
+  .glyph::after {
+    content: '';
+    width: 38%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--b1);
+  }
+
+  /* Versión invertida: sobre fondos claros o del color secundario */
+  .glyph--inv {
+    background: var(--b1);
+  }
+
+  .glyph--inv::after {
+    background: var(--on1);
+  }
+
+  .glyph--big {
+    --gs: clamp(2.6rem, 12cqw, 4.4rem);
+  }
+  .glyph--sm {
+    --gs: clamp(1.4rem, 5.6cqw, 2.1rem);
+  }
+  .glyph--xs {
+    --gs: clamp(1rem, 4.2cqw, 1.6rem);
+  }
+
+  .wordmark,
+  .card-brand,
+  .card-name,
+  .slide-title,
+  .post-title,
+  .post-pill {
+    font-family: var(--font-display);
+    font-weight: var(--fw);
+    text-transform: var(--tt);
+    letter-spacing: var(--ls);
+  }
+
+  /* Logotipo */
+  .m-lockup {
+    background: var(--b1);
+    color: var(--on1);
+  }
+
+  .wordmark {
+    font-size: clamp(1.5rem, 8cqw, 3rem);
+    line-height: 1;
+  }
+
+  .tagline {
+    margin-top: 0.5rem;
+    font-size: clamp(0.62rem, 2.2cqw, 0.85rem);
+    opacity: 0.75;
+  }
+
+  /* Tarjeta */
+  .m-card {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 12%, transparent);
+    border-left: clamp(0.3rem, 1.4cqw, 0.6rem) solid var(--b1);
+  }
+
+  .card-brand {
+    font-size: clamp(0.5rem, 1.9cqw, 0.75rem);
+  }
+
+  .card-name {
+    font-size: clamp(0.8rem, 3.2cqw, 1.2rem);
+    line-height: 1.1;
+  }
+
+  .card-role,
+  .card-line {
+    font-size: clamp(0.5rem, 1.9cqw, 0.72rem);
+    opacity: 0.7;
+  }
+
+  /* Post */
+  .m-post {
+    background: var(--b2);
+    color: var(--ink);
+  }
+
+  .post-pill {
+    align-self: flex-start;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    background: var(--b1);
+    color: var(--on1);
+    font-size: clamp(0.45rem, 1.7cqw, 0.65rem);
+  }
+
+  .post-title {
+    font-size: clamp(1.1rem, 5.6cqw, 2.2rem);
+    line-height: 1;
+  }
+
+  /* Iconos */
+  .m-icons {
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 12%, transparent);
+  }
+
+  .icon {
+    display: grid;
+    place-items: center;
+    border-radius: var(--r);
+  }
+
+  .icon--1 {
+    background: var(--b1);
+  }
+  .icon--2 {
+    background: var(--ink);
+  }
+  .icon--3 {
+    background: var(--b2);
+  }
+  .icon--4 {
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 20%, transparent);
+  }
+
+  .icon--2 .glyph {
+    background: var(--b2);
+  }
+  .icon--2 .glyph::after {
+    background: var(--ink);
+  }
+  .icon--3 .glyph {
+    background: var(--ink);
+  }
+  .icon--3 .glyph::after {
+    background: var(--b2);
+  }
+
+  /* Diapositiva */
+  .m-slide {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 12%, transparent);
+  }
+
+  .slide-title {
+    font-size: clamp(0.7rem, 2.8cqw, 1.05rem);
+  }
+
+  .slide-bars {
+    height: 46%;
+  }
+
+  .slide-bars span {
+    flex: 1;
+    border-radius: min(var(--r), 0.35rem) min(var(--r), 0.35rem) 0 0;
+    background: color-mix(in oklab, var(--b1) 35%, var(--paper));
+    transform-origin: bottom;
+    animation: grow 4.5s var(--ease-out-expo) infinite;
+  }
+
+  .slide-bars span:nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  .slide-bars span:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  .slide-bars span:nth-child(4) {
+    animation-delay: 0.3s;
+  }
+  .slide-bars span:nth-child(5) {
+    animation-delay: 0.4s;
+  }
+
+  .slide-bars .hl {
+    background: var(--b1);
+  }
+
+  @keyframes grow {
+    0% {
+      scale: 1 0.15;
+    }
+    18%,
+    88% {
+      scale: 1 1;
+    }
+    100% {
+      scale: 1 0.15;
+    }
+  }
+
+  /* Sello */
+  .m-sticker {
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 12%, transparent);
+  }
+
+  .sticker {
+    display: grid;
+    place-items: center;
+    width: 66%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--b2);
+    outline: 2px dashed var(--ink);
+    outline-offset: 5px;
+    animation: turn 24s linear infinite;
+  }
+
+  @keyframes turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lab__stage,
+    .mood,
+    .mood__check {
+      transition: none;
+    }
+
+    .slide-bars span,
+    .sticker {
+      animation: none;
+    }
+
+    .lab__stage :global(.m) {
+      animation: none !important;
+    }
+  }
+</style>

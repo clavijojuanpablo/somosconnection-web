@@ -1,0 +1,152 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { DeliverablesData, ContentKind } from '@data/service-pages';
+
+/**
+ * Qué entra cada mes. En vez de describir los entregables en tarjetas, se
+ * enseña el entregable: una parrilla del mes con el reparto real de piezas,
+ * y debajo la ficha técnica de lo que hay detrás de cada bloque.
+ *
+ * El calendario son cuatro semanas exactas (28 celdas) para que la rejilla
+ * cuadre sin huecos y se lea de un vistazo.
+ */
+
+type Props = DeliverablesData;
+
+const { eyebrow, title, highlight, description, calendar, pillars, footnote } = Astro.props;
+
+const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const DAYS = Array.from({ length: 28 }, (_, index) => index + 1);
+
+/** Jerarquía de color: el reel manda, las stories son el relleno diario */
+const KIND_CLASS: Record<ContentKind, string> = {
+  reel: 'bg-mint-400',
+  post: 'bg-mint-700',
+  story: 'bg-ink-600',
+  report: 'bg-ink-100',
+};
+
+const entriesByDay = new Map<number, ContentKind[]>();
+calendar?.entries.forEach((entry) => {
+  entriesByDay.set(entry.day, [...(entriesByDay.get(entry.day) ?? []), entry.kind]);
+});
+---
+
+<section class="bg-ink-950 relative isolate py-24 lg:py-32">
+  <div
+    class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,color-mix(in_oklab,var(--color-mint-400)_7%,transparent),transparent_65%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page">
+    <div class="grid items-start gap-12 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <SectionHeading
+          eyebrow={eyebrow}
+          title={title}
+          highlight={highlight}
+          description={description}
+          align="left"
+        />
+      </div>
+
+      {
+        calendar && (
+          <figure class="border-ink-700 bg-ink-900 border p-6 lg:p-8" data-reveal>
+            <figcaption class="border-ink-700 flex flex-wrap items-center justify-between gap-3 border-b pb-5">
+              <span class="font-display flex items-center gap-2.5 text-base font-bold">
+                <Icon name="calendar" size={18} class="text-mint-400" />
+                {calendar.title}
+              </span>
+              <span class="text-ink-400 text-xs">4 semanas</span>
+            </figcaption>
+
+            {/* Cabecera de días de la semana */}
+            <div class="mt-6 grid grid-cols-7 gap-1.5">
+              {WEEKDAYS.map((day) => (
+                <span class="font-display text-ink-400 text-center text-[10px] font-semibold tracking-[0.12em]">
+                  {day}
+                </span>
+              ))}
+            </div>
+
+            {/* Rejilla del mes: cada barra es una pieza publicada ese día */}
+            <div class="mt-2 grid grid-cols-7 gap-1.5">
+              {DAYS.map((day) => {
+                const kinds = entriesByDay.get(day) ?? [];
+
+                return (
+                  <div class="border-ink-800 bg-ink-950/70 flex aspect-square flex-col border p-1.5">
+                    <span class="text-ink-400 text-[10px] leading-none">{day}</span>
+                    <span class="mt-auto flex flex-col gap-1">
+                      {kinds.map((kind) => (
+                        <span class:list={['block h-1.5 rounded-[1px]', KIND_CLASS[kind]]} />
+                      ))}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <ul class="border-ink-700 mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t pt-5">
+              {calendar.legend.map((item) => (
+                <li class="text-ink-200 flex items-center gap-2 text-xs">
+                  <span class:list={['block h-1.5 w-5 rounded-[1px]', KIND_CLASS[item.kind]]} />
+                  {item.label}
+                </li>
+              ))}
+            </ul>
+
+            {calendar.note && (
+              <p class="text-ink-400 mt-4 text-xs leading-relaxed">{calendar.note}</p>
+            )}
+          </figure>
+        )
+      }
+    </div>
+
+    {/* ---------- Ficha técnica: qué hay detrás de esa parrilla ---------- */}
+    <ul class="border-ink-700 mt-16 border-b lg:mt-20">
+      {
+        pillars.map((pillar) => (
+          <li
+            class="border-ink-700 grid gap-x-10 gap-y-5 border-t py-8 lg:grid-cols-[17rem_1fr] lg:py-10"
+            data-reveal
+          >
+            <div class="flex items-start gap-4">
+              <Icon
+                name={pillar.icon}
+                size={26}
+                strokeWidth={1.4}
+                class="text-mint-400 mt-0.5 shrink-0"
+              />
+              <div>
+                <h3 class="text-xl font-bold">{pillar.title}</h3>
+                <p class="text-ink-400 mt-1.5 text-sm leading-relaxed">{pillar.summary}</p>
+              </div>
+            </div>
+
+            <ul class="flex flex-wrap gap-x-7 gap-y-3.5 lg:pt-1">
+              {pillar.items.map((item) => (
+                <li class="text-ink-100 flex items-center gap-2.5 text-[15px]">
+                  <span class="bg-mint-400 block size-1.5 rotate-45" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      footnote && (
+        <p class="text-ink-400 mt-8 max-w-2xl text-sm leading-relaxed" data-reveal>
+          {footnote}
+        </p>
+      )
+    }
+  </div>
+</section>

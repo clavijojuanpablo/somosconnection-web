@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import BlogListing from '@components/blog/BlogListing.astro';
+import { SITE } from '@data/site';
+import { getPosts, getPageCount, POSTS_PER_PAGE } from '@data/blog';
+
+const allPosts = await getPosts();
+// La última entrada va destacada; el resto de la primera página, en rejilla.
+const [featured, ...posts] = allPosts.slice(0, POSTS_PER_PAGE);
+
+const description =
+  'Ideas, guías y novedades sobre marketing digital, redes sociales, inteligencia artificial, accesibilidad y desarrollo web.';
+---
+
+<BaseLayout
+  title="Blog"
+  {description}
+  schema={{
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    '@id': `${SITE.url}/blog#blog`,
+    name: `Blog de ${SITE.name}`,
+    url: `${SITE.url}/blog`,
+    description,
+    inLanguage: SITE.lang,
+    publisher: { '@id': `${SITE.url}/#organization` },
+  }}
+>
+  <BlogListing
+    {allPosts}
+    {posts}
+    {featured}
+    title="Ideas que"
+    highlight="Conectan"
+    {description}
+    breadcrumbs={[{ label: 'Blog' }]}
+    page={{ current: 1, total: getPageCount(allPosts.length) }}
+  />
+</BaseLayout>

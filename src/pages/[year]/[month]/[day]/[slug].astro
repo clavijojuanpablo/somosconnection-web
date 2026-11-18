@@ -1,0 +1,38 @@
+---
+import { SITE } from '@data/site';
+import { getPosts } from '@data/blog';
+
+/**
+ * Redirige las URLs antiguas de WordPress (/2026/06/29/slug/) a /blog/slug.
+ * Una página estática solo puede hacerlo con meta refresh: cuando el sitio salga a
+ * producción conviene añadir además redirecciones 301 reales en el hosting, que es
+ * lo que de verdad traspasa el posicionamiento de las URLs antiguas.
+ */
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  // Solo las entradas importadas tienen URL antigua que redirigir.
+  return posts.flatMap((post) => {
+    if (!post.data.originalUrl) return [];
+    const [year, month, day, slug] = new URL(post.data.originalUrl).pathname.split('/').filter(Boolean);
+    return [{ params: { year, month, day, slug }, props: { to: `/blog/${post.id}` } }];
+  });
+}
+
+const { to } = Astro.props;
+const canonical = new URL(to, SITE.url).href;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Esta entrada se ha movido</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+  </head>
+  <body>
+    <p>Esta entrada ahora está en <a href={to}>{canonical}</a>.</p>
+  </body>
+</html>

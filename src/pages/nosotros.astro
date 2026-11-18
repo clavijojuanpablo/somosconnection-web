@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHeader from '@components/layout/PageHeader.astro';
+import Creativity from '@components/about/Creativity.astro';
+import Clients from '@components/about/Clients.astro';
+import Team from '@components/about/Team.astro';
+import { TEAM } from '@data/team';
+import { SITE } from '@data/site';
+
+/** AboutPage con el equipo como empleados de la organización */
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'Sobre Nosotros',
+  url: `${SITE.url}/nosotros`,
+  mainEntity: {
+    '@id': `${SITE.url}/#organization`,
+    '@type': 'ProfessionalService',
+    employee: TEAM.map((member) => ({
+      '@type': 'Person',
+      name: member.name,
+      jobTitle: member.role,
+      worksFor: { '@id': `${SITE.url}/#organization` },
+    })),
+  },
+};
+---
+
+<BaseLayout
+  title="Nosotros"
+  description="Conoce al equipo de Somos Connection: combinamos estrategia, diseño y tecnología para crear experiencias digitales que hacen crecer a las marcas."
+  schema={aboutSchema}
+>
+  <PageHeader
+    eyebrow="Somos Connection"
+    title="Sobre"
+    highlight="Nosotros"
+    description="Combinamos estrategia, diseño y tecnología para crear experiencias digitales que conectan con las personas y hacen crecer a las marcas."
+    breadcrumbs={[{ label: 'Nosotros' }]}
+  />
+
+  <Creativity />
+  <Clients />
+  <Team />
+</BaseLayout>

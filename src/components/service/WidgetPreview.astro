@@ -1,0 +1,367 @@
+---
+import Icon from '@components/ui/Icon.astro';
+import type { IconName } from '@components/ui/icons';
+
+/**
+ * Hero de Accesibilidad: una maqueta viva del widget. Es una copia dibujada del
+ * panel real con las seis opciones de la web original (texto grande, alto
+ * contraste, resaltar enlaces, pausar animación, lector de pantalla, cursor
+ * grande): un puntero recorre los mosaicos y los va encendiendo uno a uno,
+ * como lo haría una persona probándolo. Alrededor flotan las tres garantías
+ * de la original (WCAG 2.2 AA, ADA + EAA y demo en vivo).
+ *
+ * El botón REAL está en la esquina inferior izquierda de la pantalla (lo
+ * monta BaseLayout en todas las páginas). Este bloque lleva `data-a11y-nudge`,
+ * que hace que el widget señale su botón unos segundos al cargar la página.
+ *
+ * Solo CSS. Todo el bloque es decorativo (aria-hidden): las opciones que
+ * importan están en el widget real.
+ */
+
+interface Props {
+  /** Hace latir el botón real del widget al cargar. Desactívalo si hay más de un bloque en la página. */
+  nudge?: boolean;
+}
+
+const { nudge = true }: Props = Astro.props;
+
+const TILES: { icon: IconName; label: string }[] = [
+  { icon: 'textSize', label: 'Texto grande' },
+  { icon: 'contrast', label: 'Alto contraste' },
+  { icon: 'link', label: 'Resaltar links' },
+  { icon: 'pause', label: 'Pausar animación' },
+  { icon: 'speaker', label: 'Lector pantalla' },
+  { icon: 'cursor', label: 'Cursor grande' },
+];
+---
+
+<div
+  class="wp relative mx-auto w-full max-w-[28rem] pb-12"
+  aria-hidden="true"
+  data-reveal
+  data-a11y-nudge={nudge ? '' : undefined}
+>
+  <!-- Resplandor -->
+  <div
+    class="absolute inset-0 -z-10 scale-125 bg-[radial-gradient(ellipse_50%_50%_at_50%_45%,color-mix(in_oklab,var(--color-mint-400)_24%,transparent),transparent_70%)] blur-xl"
+  >
+  </div>
+
+  <!-- ============ Panel del widget ============ -->
+  <div
+    class="panel border-ink-600 bg-ink-900 relative overflow-hidden rounded-[1.6rem] border shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]"
+  >
+    <div
+      class="border-ink-700 flex items-center gap-3.5 border-b px-5 py-4 bg-[radial-gradient(ellipse_80%_140%_at_0%_0%,color-mix(in_oklab,var(--color-mint-400)_20%,transparent),transparent_70%)]"
+    >
+      <span class="bg-mint-400 text-ink-950 grid size-11 place-items-center rounded-2xl">
+        <Icon name="a11y" size={26} strokeWidth={1.7} />
+      </span>
+      <span class="min-w-0 flex-1">
+        <span class="font-display block text-[15px] font-extrabold">Accesibilidad</span>
+        <span class="text-ink-200 block text-[11px]">Adapta la web a cómo lees mejor</span>
+      </span>
+      <span class="text-mint-300 font-display border-mint-400/40 rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] uppercase">
+        Demo
+      </span>
+    </div>
+
+    <!-- Mosaicos y puntero -->
+    <div class="p-4">
+      <div class="relative">
+      <div class="grid grid-cols-2 gap-3">
+        {
+          TILES.map((tile, index) => (
+            <div
+              class="tile border-ink-600 bg-ink-800 flex flex-col gap-1 rounded-2xl border p-3.5"
+              style={`--i:${index}`}
+            >
+              <span class="tile__top flex items-center justify-between">
+                <Icon name={tile.icon} size={22} strokeWidth={1.7} />
+                <span class="sw relative h-[1.1rem] w-8 rounded-full">
+                  <i class="absolute top-[0.16rem] left-[0.16rem] block size-[0.78rem] rounded-full" />
+                </span>
+              </span>
+              <span class="font-display mt-2 text-[12px] leading-tight font-bold sm:text-[13px]">
+                {tile.label}
+              </span>
+              <span class="tile__state relative block h-[1.1em] text-[10px]">
+                <span class="st st--off absolute inset-0">Desactivado</span>
+                <span class="st st--on absolute inset-0">Activado</span>
+              </span>
+            </div>
+          ))
+        }
+      </div>
+
+      <!-- Puntero que va pulsando cada opción -->
+      <svg class="pointer absolute size-7" viewBox="0 0 32 32" fill="none">
+        <path
+          d="M6 3v22l6-5.4 4 9 4.4-2-4-8.8h8z"
+          fill="#fff"
+          stroke="#000"
+          stroke-width="2"
+          stroke-linejoin="round"></path>
+      </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Garantías flotantes ============ -->
+  <div
+    class="float-a border-ink-600 bg-ink-900/95 absolute -top-4 -right-1 flex items-center gap-3 rounded-xl border px-3.5 py-2.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur sm:right-[-1.5rem]"
+  >
+    <span class="bg-deep-800 text-mint-400 grid size-9 place-items-center rounded-lg">
+      <Icon name="shield" size={18} strokeWidth={1.8} />
+    </span>
+    <span>
+      <span class="font-display block text-[12px] font-bold">WCAG 2.2 AA</span>
+      <span class="text-ink-400 block text-[10px]">Cumplimiento verificado</span>
+    </span>
+  </div>
+
+  <div
+    class="float-b border-ink-600 bg-ink-900/95 absolute top-[38%] -left-2 rounded-xl border px-3.5 py-2.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur sm:left-[-2.5rem]"
+  >
+    <span class="font-display text-mint-400 block text-[12px] font-bold">ADA + EAA</span>
+    <span class="text-ink-400 block text-[10px]">Protección legal</span>
+  </div>
+
+  <div
+    class="float-a border-mint-400/50 bg-ink-900/95 text-mint-300 absolute bottom-2 left-[8%] flex items-center gap-2 rounded-full border py-2 pr-4 pl-3 text-[11px] font-semibold shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
+  >
+    <span class="relative flex size-2.5">
+      <span class="bg-mint-400/60 absolute inset-0 animate-ping rounded-full motion-reduce:hidden"></span>
+      <span class="bg-mint-400 relative size-2.5 rounded-full"></span>
+    </span>
+    Demo en vivo · abajo a la izquierda
+  </div>
+</div>
+
+<style>
+  /* ---------- Mosaicos: se encienden por turnos, siguiendo al puntero ---------- */
+  .tile {
+    color: var(--color-ink-100);
+    animation: on 12s ease infinite;
+    animation-delay: calc(var(--i) * 1.6s);
+  }
+
+  .tile__top {
+    color: var(--color-mint-400);
+    animation: on-top 12s ease infinite;
+    animation-delay: calc(var(--i) * 1.6s);
+  }
+
+  .st--off {
+    color: var(--color-ink-200);
+    animation: st-off 12s steps(1) infinite;
+    animation-delay: calc(var(--i) * 1.6s);
+  }
+
+  .st--on {
+    color: var(--color-ink-950);
+    opacity: 0;
+    animation: st-on 12s steps(1) infinite;
+    animation-delay: calc(var(--i) * 1.6s);
+  }
+
+  .sw {
+    background: var(--color-ink-600);
+    animation: on-sw 12s ease infinite;
+    animation-delay: calc(var(--i) * 1.6s);
+  }
+
+  .sw i {
+    background: #fff;
+    animation: on-knob 12s ease infinite;
+    animation-delay: calc(var(--i) * 1.6s);
+  }
+
+  @keyframes on {
+    0%,
+    2% {
+      background: var(--color-ink-800);
+      border-color: var(--color-ink-600);
+      color: var(--color-ink-100);
+      transform: scale(1);
+    }
+    4% {
+      transform: scale(0.96);
+    }
+    7%,
+    84% {
+      background: var(--color-mint-400);
+      border-color: var(--color-mint-400);
+      color: var(--color-ink-950);
+      transform: scale(1);
+    }
+    92%,
+    100% {
+      background: var(--color-ink-800);
+      border-color: var(--color-ink-600);
+      color: var(--color-ink-100);
+    }
+  }
+
+  @keyframes on-top {
+    0%,
+    4% {
+      color: var(--color-mint-400);
+    }
+    7%,
+    84% {
+      color: var(--color-ink-950);
+    }
+    92%,
+    100% {
+      color: var(--color-mint-400);
+    }
+  }
+
+  @keyframes on-sw {
+    0%,
+    4% {
+      background: var(--color-ink-600);
+    }
+    7%,
+    84% {
+      background: var(--color-ink-950);
+    }
+    92%,
+    100% {
+      background: var(--color-ink-600);
+    }
+  }
+
+  @keyframes on-knob {
+    0%,
+    4% {
+      transform: translateX(0);
+      background: #fff;
+    }
+    7%,
+    84% {
+      transform: translateX(0.9rem);
+      background: var(--color-mint-400);
+    }
+    92%,
+    100% {
+      transform: translateX(0);
+      background: #fff;
+    }
+  }
+
+  @keyframes st-off {
+    0%,
+    5% {
+      opacity: 1;
+    }
+    6%,
+    89% {
+      opacity: 0;
+    }
+    90%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes st-on {
+    0%,
+    5% {
+      opacity: 0;
+    }
+    6%,
+    89% {
+      opacity: 1;
+    }
+    90%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Puntero: pasa por el centro de cada mosaico, en el orden en que se encienden ---------- */
+  .pointer {
+    margin: -0.3rem 0 0 -0.4rem;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+    animation: move 12s var(--ease-out-expo) infinite;
+  }
+
+  /* Centro de cada mosaico: columnas al 25 % / 75 %, filas al 17 / 50 / 83 % */
+  @keyframes move {
+    0%,
+    6% {
+      left: 25%;
+      top: 17%;
+    }
+    13%,
+    20% {
+      left: 75%;
+      top: 17%;
+    }
+    26%,
+    33% {
+      left: 25%;
+      top: 50%;
+    }
+    40%,
+    46% {
+      left: 75%;
+      top: 50%;
+    }
+    53%,
+    60% {
+      left: 25%;
+      top: 83%;
+    }
+    66%,
+    76% {
+      left: 75%;
+      top: 83%;
+    }
+    88% {
+      left: 100%;
+      top: 115%;
+    }
+    100% {
+      left: 25%;
+      top: 17%;
+    }
+  }
+
+  .float-a {
+    animation: float-y 6s ease-in-out infinite;
+  }
+
+  .float-b {
+    animation: float-y 7.5s ease-in-out infinite reverse;
+  }
+
+  @keyframes float-y {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile,
+    .tile__top,
+    .st,
+    .sw,
+    .sw i,
+    .pointer,
+    .float-a,
+    .float-b {
+      animation: none;
+    }
+
+    .pointer {
+      display: none;
+    }
+  }
+</style>

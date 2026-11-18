@@ -1,0 +1,222 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '@components/ui/Icon.astro';
+import Button from '@components/ui/Button.astro';
+import bgImage from '@assets/images/testimonials-bg.webp';
+import { TESTIMONIALS } from '@data/testimonials';
+---
+
+<section
+  id="testimonios"
+  class="relative isolate overflow-hidden py-24 lg:py-32"
+  aria-label="Testimonios de clientes"
+>
+  <!-- ================= Fondo ================= -->
+  <div class="absolute inset-0 -z-10" aria-hidden="true">
+    <Image
+      src={bgImage}
+      alt=""
+      widths={[900, 1440, 1920]}
+      sizes="100vw"
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover object-right"
+    />
+    <!-- Degradado a negro por la izquierda: el texto siempre legible -->
+    <div
+      class="absolute inset-0 bg-[linear-gradient(90deg,var(--color-ink-950)_0%,color-mix(in_oklab,var(--color-ink-950)_88%,transparent)_38%,color-mix(in_oklab,var(--color-ink-950)_55%,transparent)_100%)]"
+    >
+    </div>
+    <div
+      class="absolute inset-0 bg-[radial-gradient(ellipse_45%_70%_at_78%_50%,color-mix(in_oklab,var(--color-mint-400)_12%,transparent),transparent_70%)] mix-blend-screen"
+    >
+    </div>
+  </div>
+
+  <div class="container-page">
+    <div class="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <!-- Columna de texto -->
+      <div data-reveal>
+        <p class="font-display text-mint-400 text-sm font-semibold tracking-[0.22em] uppercase">
+          Testimonios
+        </p>
+
+        <h2 class="mt-5 text-4xl font-extrabold sm:text-5xl lg:text-6xl">
+          Clientes <span class="text-mint-400">Felices</span>
+        </h2>
+
+        <span class="bg-mint-400 mt-6 block h-0.5 w-16" aria-hidden="true"></span>
+
+        <p class="text-ink-200 mt-6 max-w-md leading-relaxed">
+          Trabajamos para crear resultados reales. Estas son algunas opiniones de quienes han
+          confiado en nuestro trabajo.
+        </p>
+
+        <Button href="/contacto" class="mt-9">Escríbenos</Button>
+      </div>
+
+      <!-- Carrusel de testimonios -->
+      <div class="relative" data-testimonials data-reveal style="--reveal-delay:120ms">
+        <div class="flex items-center gap-2 sm:gap-4">
+          <button
+            type="button"
+            class="text-ink-100 hover:text-mint-400 shrink-0 p-2 transition-colors"
+            aria-label="Testimonio anterior"
+            data-testimonial-prev
+          >
+            <Icon name="chevronLeft" size={26} />
+          </button>
+
+          {/* Grid apilado: todas las tarjetas ocupan la misma celda, así la
+              altura se ajusta al testimonio más largo y nunca desborda */}
+          <div class="grid flex-1 [&>*]:[grid-area:1/1]">
+            {
+              TESTIMONIALS.map((testimonial, index) => (
+                <figure
+                  class="border-ink-700/60 bg-ink-950/55 flex flex-col justify-center rounded-lg border p-7 backdrop-blur-md transition-[opacity,transform] duration-500 ease-[var(--ease-out-expo)] data-[hidden]:pointer-events-none data-[hidden]:translate-y-2 data-[hidden]:opacity-0 sm:p-9"
+                  data-slide={index}
+                  data-hidden={index === 0 ? undefined : ''}
+                  aria-hidden={index === 0 ? 'false' : 'true'}
+                >
+                  <Icon name="quote" size={34} class="text-mint-400" />
+
+                  <blockquote class="mt-4 text-center text-base leading-relaxed sm:text-lg">
+                    {testimonial.quote}
+                  </blockquote>
+
+                  <figcaption class="mt-6 flex items-center gap-4">
+                    <img
+                      src={testimonial.avatar}
+                      alt=""
+                      width="52"
+                      height="52"
+                      loading="lazy"
+                      decoding="async"
+                      class="border-ink-700 size-13 rounded-full border object-cover"
+                    />
+                    <div>
+                      <p class="font-display text-[15px] font-bold">{testimonial.name}</p>
+                      <p class="text-ink-200 text-sm">{testimonial.role}</p>
+                      <p
+                        class="mt-1 flex gap-0.5 text-amber-400"
+                        role="img"
+                        aria-label={`Valoración: ${testimonial.rating} de 5 estrellas`}
+                      >
+                        {Array.from({ length: testimonial.rating }).map(() => (
+                          <Icon name="star" size={14} />
+                        ))}
+                      </p>
+                    </div>
+                  </figcaption>
+                </figure>
+              ))
+            }
+          </div>
+
+          <button
+            type="button"
+            class="text-ink-100 hover:text-mint-400 shrink-0 p-2 transition-colors"
+            aria-label="Testimonio siguiente"
+            data-testimonial-next
+          >
+            <Icon name="chevronRight" size={26} />
+          </button>
+        </div>
+
+        <!-- Indicadores -->
+        <div class="mt-6 flex justify-center gap-0.5" role="tablist" aria-label="Ir al testimonio">
+          {
+            TESTIMONIALS.map((_, index) => (
+              <button
+                type="button"
+                role="tab"
+                class="group grid h-6 min-w-6 place-items-center"
+                data-dot={index}
+                data-active={index === 0 ? '' : undefined}
+                aria-selected={index === 0 ? 'true' : 'false'}
+                aria-label={`Testimonio ${index + 1}`}
+              >
+                {/* El botón mide 24 px para poder pulsarlo; el punto visible va dentro y es el que se alarga */}
+                <span
+                  class="group-data-[active]:bg-mint-400 bg-ink-600 block h-1.5 rounded-full transition-all duration-300"
+                  style="width:0.375rem"
+                  aria-hidden="true"
+                ></span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  /**
+   * Carrusel de testimonios: crossfade entre tarjetas apiladas.
+   * Autoplay que se pausa al interactuar o al perder visibilidad la pestaña.
+   */
+  const root = document.querySelector<HTMLElement>('[data-testimonials]');
+
+  if (root) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
+    const dots = Array.from(root.querySelectorAll<HTMLElement>('[data-dot]'));
+    const total = slides.length;
+    let current = 0;
+    let timer: number | undefined;
+
+    const AUTOPLAY_MS = 6500;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const show = (next: number) => {
+      current = (next + total) % total;
+
+      slides.forEach((slide, index) => {
+        const active = index === current;
+        slide.toggleAttribute('data-hidden', !active);
+        slide.setAttribute('aria-hidden', String(!active));
+      });
+
+      dots.forEach((dot, index) => {
+        const active = index === current;
+        dot.toggleAttribute('data-active', active);
+        dot.setAttribute('aria-selected', String(active));
+        (dot.firstElementChild as HTMLElement).style.width = active ? '1.75rem' : '0.375rem';
+      });
+    };
+
+    const stop = () => {
+      if (timer) window.clearInterval(timer);
+      timer = undefined;
+    };
+
+    const start = () => {
+      if (reduced || total < 2) return;
+      stop();
+      timer = window.setInterval(() => show(current + 1), AUTOPLAY_MS);
+    };
+
+    const goto = (next: number) => {
+      show(next);
+      start(); // reinicia la cuenta tras una acción manual
+    };
+
+    root.querySelector('[data-testimonial-prev]')?.addEventListener('click', () =>
+      goto(current - 1)
+    );
+    root.querySelector('[data-testimonial-next]')?.addEventListener('click', () =>
+      goto(current + 1)
+    );
+    dots.forEach((dot, index) => dot.addEventListener('click', () => goto(index)));
+
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+    root.addEventListener('focusin', stop);
+    document.addEventListener('visibilitychange', () =>
+      document.hidden ? stop() : start()
+    );
+
+    show(0);
+    start();
+  }
+</script>

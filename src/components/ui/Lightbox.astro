@@ -1,0 +1,161 @@
+---
+import Icon from '@components/ui/Icon.astro';
+
+/**
+ * Lightbox global.
+ *
+ * Se activa con cualquier elemento que tenga:
+ *   data-lightbox-item  data-src  data-alt  [data-caption] [data-tag]
+ *
+ * Un único <dialog> para toda la página. Navega con ←/→ y cierra con Escape.
+ * Las imágenes se cargan bajo demanda: no añade peso al primer render.
+ */
+---
+
+<dialog
+  class="lightbox w-screen max-w-none border-0 bg-transparent p-0 backdrop:bg-black/92 backdrop:backdrop-blur-sm"
+  aria-label="Visor de imágenes"
+  data-lightbox
+>
+  <div class="relative flex h-dvh w-screen flex-col items-center justify-center px-4 py-16">
+    <button
+      type="button"
+      class="text-ink-100 hover:text-mint-400 absolute top-5 right-5 z-10 p-2 transition-colors"
+      aria-label="Cerrar el visor"
+      data-lightbox-close
+    >
+      <Icon name="close" size={28} />
+    </button>
+
+    <button
+      type="button"
+      class="text-ink-100 hover:bg-mint-400 hover:text-ink-950 absolute left-3 z-10 grid size-12 place-items-center rounded-full bg-white/5 backdrop-blur transition-colors sm:left-6"
+      aria-label="Imagen anterior"
+      data-lightbox-prev
+    >
+      <Icon name="chevronLeft" size={22} />
+    </button>
+
+    <button
+      type="button"
+      class="text-ink-100 hover:bg-mint-400 hover:text-ink-950 absolute right-3 z-10 grid size-12 place-items-center rounded-full bg-white/5 backdrop-blur transition-colors sm:right-6"
+      aria-label="Imagen siguiente"
+      data-lightbox-next
+    >
+      <Icon name="chevronRight" size={22} />
+    </button>
+
+    <figure class="flex max-h-full flex-col items-center gap-4">
+      <img
+        class="max-h-[76dvh] w-auto rounded-lg object-contain shadow-2xl shadow-black/70"
+        alt=""
+        data-lightbox-image
+      />
+      <figcaption class="text-center" data-lightbox-caption>
+        <p class="font-display text-lg font-semibold" data-lightbox-title></p>
+        <p class="text-mint-400 mt-1 text-sm tracking-wide uppercase" data-lightbox-tag></p>
+      </figcaption>
+    </figure>
+
+    <p class="text-ink-400 absolute bottom-6 text-sm" data-lightbox-counter aria-live="polite"></p>
+  </div>
+</dialog>
+
+<style>
+  .lightbox[open] {
+    animation: lb-in 0.28s var(--ease-out-expo);
+  }
+
+  @keyframes lb-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox[open] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+
+  if (dialog) {
+    const image = dialog.querySelector<HTMLImageElement>('[data-lightbox-image]')!;
+    const titleEl = dialog.querySelector<HTMLElement>('[data-lightbox-title]')!;
+    const tagEl = dialog.querySelector<HTMLElement>('[data-lightbox-tag]')!;
+    const counter = dialog.querySelector<HTMLElement>('[data-lightbox-counter]')!;
+
+    /** Solo los elementos visibles: respeta el filtro de categorías activo */
+    let items: HTMLElement[] = [];
+    let index = 0;
+
+    const collect = () =>
+      Array.from(document.querySelectorAll<HTMLElement>('[data-lightbox-item]')).filter(
+        (el) => !el.closest('[hidden]') && el.offsetParent !== null
+      );
+
+    const render = () => {
+      const item = items[index];
+      if (!item) return;
+
+      image.src = item.dataset.src ?? '';
+      image.alt = item.dataset.alt ?? '';
+      titleEl.textContent = item.dataset.caption ?? '';
+      tagEl.textContent = item.dataset.tag ?? '';
+      counter.textContent = `${index + 1} / ${items.length}`;
+
+      const many = items.length > 1;
+      dialog.querySelector<HTMLElement>('[data-lightbox-prev]')!.hidden = !many;
+      dialog.querySelector<HTMLElement>('[data-lightbox-next]')!.hidden = !many;
+    };
+
+    const move = (step: number) => {
+      if (!items.length) return;
+      index = (index + step + items.length) % items.length;
+      render();
+    };
+
+    const open = (trigger: HTMLElement) => {
+      items = collect();
+      index = Math.max(items.indexOf(trigger), 0);
+      render();
+      dialog.showModal();
+      document.body.style.overflow = 'hidden';
+    };
+
+    dialog.addEventListener('close', () => {
+      document.body.style.overflow = '';
+      image.removeAttribute('src');
+    });
+
+    dialog.addEventListener('click', (event) => {
+      // Cierra al pulsar el fondo, no la imagen ni los controles
+      const target = event.target as HTMLElement;
+      if (target === dialog || target.hasAttribute('data-lightbox-close')) dialog.close();
+    });
+
+    dialog
+      .querySelector('[data-lightbox-close]')
+      ?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => move(-1));
+    dialog.querySelector('[data-lightbox-next]')?.addEventListener('click', () => move(1));
+
+    document.addEventListener('keydown', (event) => {
+      if (!dialog.open) return;
+      if (event.key === 'ArrowRight') move(1);
+      if (event.key === 'ArrowLeft') move(-1);
+    });
+
+    // Delegación: funciona también con tarjetas añadidas después
+    document.addEventListener('click', (event) => {
+      const trigger = (event.target as HTMLElement).closest<HTMLElement>('[data-lightbox-item]');
+      if (trigger) {
+        event.preventDefault();
+        open(trigger);
+      }
+    });
+  }
+</script>

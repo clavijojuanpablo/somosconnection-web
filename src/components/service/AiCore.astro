@@ -1,0 +1,333 @@
+---
+import Icon from '@components/ui/Icon.astro';
+import type { IconName } from '@components/ui/icons';
+
+/**
+ * Hero de Inteligencia Artificial: un «núcleo» vivo. Una esfera de luz que
+ * respira, con un anillo de energía girando, dos órbitas con satélites, las
+ * herramientas flotando alrededor y, arriba, el saludo del asistente
+ * escribiéndose palabra a palabra como lo hace un modelo de lenguaje (tokens
+ * que aparecen). Abajo, la métrica de respuestas automatizadas de la original.
+ *
+ * Todo es HTML + CSS: cero peticiones, nítido en cualquier pantalla y sin JS.
+ * El bloque es decorativo (aria-hidden); los números son los de la web
+ * original y no deben leerse como una medición.
+ */
+
+const GREETING = '¡Hola! Soy el asistente de tu marca. ¿En qué puedo ayudarte hoy?'.split(' ');
+
+const CHIPS: { icon: IconName; label: string; place: string; delay: string }[] = [
+  { icon: 'repeat', label: 'n8n', place: 'top-[10%] right-[2%]', delay: '0s' },
+  { icon: 'video', label: 'Vídeo IA', place: 'top-[40%] -right-1 sm:right-[-3%]', delay: '-1.6s' },
+  { icon: 'chart', label: 'Analytics', place: 'top-[54%] -left-1 sm:left-[-3%]', delay: '-3.1s' },
+  { icon: 'sparkles', label: 'Imagen IA', place: 'bottom-[6%] left-[16%]', delay: '-4.4s' },
+];
+
+/** Partículas: posiciones fijas para que el render sea estable */
+const PARTICLES = [
+  { x: 8, d: 0, t: 9 },
+  { x: 19, d: 3, t: 11 },
+  { x: 31, d: 6, t: 8 },
+  { x: 44, d: 1.5, t: 10 },
+  { x: 57, d: 4.5, t: 12 },
+  { x: 68, d: 2, t: 9 },
+  { x: 79, d: 7, t: 10 },
+  { x: 90, d: 5, t: 11 },
+];
+---
+
+<div class="core relative mx-auto aspect-square w-full max-w-[30rem]" aria-hidden="true" data-reveal>
+  <!-- Rejilla y resplandor de fondo -->
+  <div class="core__grid absolute inset-0 -z-10"></div>
+  <div
+    class="absolute inset-0 -z-10 scale-125 bg-[radial-gradient(ellipse_50%_50%_at_50%_50%,color-mix(in_oklab,var(--color-volt-400)_22%,transparent),color-mix(in_oklab,var(--color-mint-400)_10%,transparent)_45%,transparent_72%)] blur-xl"
+  >
+  </div>
+
+  <!-- Partículas que suben: datos entrando en el sistema -->
+  {
+    PARTICLES.map((particle) => (
+      <span
+        class="particle absolute bottom-[4%] block size-1 rounded-full"
+        style={`left:${particle.x}%;--d:${particle.d}s;--t:${particle.t}s`}
+      />
+    ))
+  }
+
+  <!-- Órbitas con satélites -->
+  <div class="orbit orbit--a absolute inset-[9%] rounded-full border border-dashed">
+    <span class="sat sat--a absolute top-0 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
+    ></span>
+  </div>
+  <div class="orbit orbit--b absolute inset-[20%] rounded-full border">
+    <span class="sat sat--b absolute right-0 bottom-[30%] size-2 translate-x-1/2 rounded-full"></span>
+  </div>
+
+  <!-- Esfera -->
+  <div class="absolute top-1/2 left-1/2 size-[42%] -translate-x-1/2 -translate-y-1/2">
+    <span class="ring absolute -inset-[13%] rounded-full"></span>
+    <span class="orb absolute inset-0 rounded-full"></span>
+    <span class="orb__spec absolute top-[14%] left-[20%] h-[26%] w-[34%] rounded-full"></span>
+    <span
+      class="font-display absolute inset-0 grid place-items-center text-[0.65rem] font-bold tracking-[0.3em] text-white/90 uppercase"
+    >
+      IA
+    </span>
+  </div>
+
+  <!-- Herramientas flotando -->
+  {
+    CHIPS.map((chip) => (
+      <span
+        class:list={[
+          'chip border-ink-600 bg-ink-900/90 absolute flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap backdrop-blur',
+          chip.place,
+        ]}
+        style={`animation-delay:${chip.delay}`}
+      >
+        <Icon name={chip.icon} size={14} strokeWidth={1.8} class="text-mint-400" />
+        {chip.label}
+      </span>
+    ))
+  }
+
+  <!-- Saludo del asistente: las palabras aparecen una a una -->
+  <div
+    class="border-ink-600 bg-ink-900/90 absolute top-[1%] left-0 w-[64%] rounded-2xl rounded-tl-md border p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
+  >
+    <p class="font-display text-mint-400 mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase">
+      <span class="live size-1.5 rounded-full"></span>
+      Asistente IA
+    </p>
+    <p class="text-[12px] leading-snug text-white sm:text-[13px]">
+      {
+        GREETING.map((word, index) => (
+          <span class="word" style={`--i:${index}`}>
+            {word}{' '}
+          </span>
+        ))
+      }
+      <span class="cursor bg-mint-400 ml-0.5 inline-block h-3 w-[2px] align-middle"></span>
+    </p>
+  </div>
+
+  <!-- Métrica -->
+  <div
+    class="border-ink-600 bg-ink-900/95 absolute right-0 bottom-[4%] rounded-xl border p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
+  >
+    <p class="font-display text-mint-400 text-2xl leading-none font-extrabold">+462%</p>
+    <p class="text-ink-200 mt-1 text-[11px]">Respuestas automatizadas</p>
+    <svg viewBox="0 0 120 28" class="mt-2.5 h-6 w-full" fill="none" preserveAspectRatio="none">
+      <path
+        class="spark"
+        d="M2 24 L20 20 L38 22 L56 12 L74 14 L92 6 L118 2"
+        stroke="var(--color-mint-400)"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        pathLength="100"></path>
+    </svg>
+  </div>
+</div>
+
+<style>
+  .core__grid {
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--color-mint-400) 9%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--color-mint-400) 9%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(circle at 50% 50%, #000 15%, transparent 68%);
+  }
+
+  /* ---------- Esfera ---------- */
+  .orb {
+    background:
+      radial-gradient(circle at 35% 28%, var(--color-mint-200), transparent 34%),
+      radial-gradient(circle at 70% 75%, var(--color-volt-600), transparent 62%),
+      radial-gradient(circle at 50% 50%, var(--color-mint-400), var(--color-deep-800) 82%);
+    box-shadow:
+      0 0 60px 6px color-mix(in oklab, var(--color-mint-400) 45%, transparent),
+      0 0 120px 20px color-mix(in oklab, var(--color-volt-400) 28%, transparent),
+      inset 0 0 40px color-mix(in oklab, #fff 18%, transparent);
+    animation: breathe 5s ease-in-out infinite;
+  }
+
+  .orb__spec {
+    background: radial-gradient(ellipse, color-mix(in oklab, #fff 55%, transparent), transparent 70%);
+    filter: blur(2px);
+    transform: rotate(-24deg);
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.05);
+    }
+  }
+
+  /* Arco de energía: un anillo fino con degradado cónico que gira */
+  .ring {
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      var(--color-mint-400) 70deg,
+      var(--color-volt-400) 150deg,
+      transparent 220deg
+    );
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+    animation: spin 6s linear infinite;
+  }
+
+  /* ---------- Órbitas ---------- */
+  .orbit--a {
+    border-color: color-mix(in oklab, var(--color-mint-400) 30%, transparent);
+    animation: spin 40s linear infinite;
+  }
+
+  .orbit--b {
+    border-color: color-mix(in oklab, var(--color-volt-400) 30%, transparent);
+    animation: spin 28s linear infinite reverse;
+  }
+
+  .sat--a {
+    background: var(--color-mint-400);
+    box-shadow: 0 0 12px var(--color-mint-400);
+  }
+
+  .sat--b {
+    background: var(--color-volt-300);
+    box-shadow: 0 0 12px var(--color-volt-400);
+  }
+
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  /* ---------- Herramientas y partículas ---------- */
+  .chip {
+    animation: float-y 7s ease-in-out infinite;
+  }
+
+  @keyframes float-y {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+
+  .particle {
+    background: var(--color-mint-300);
+    box-shadow: 0 0 8px var(--color-mint-400);
+    opacity: 0;
+    animation: rise var(--t) linear infinite;
+    animation-delay: var(--d);
+  }
+
+  @keyframes rise {
+    0% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    15% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-26rem);
+    }
+  }
+
+  /* ---------- Saludo: los «tokens» aparecen y se van a la vez, en bucle ---------- */
+  .word {
+    opacity: 0;
+    animation: token 12s ease infinite;
+    animation-delay: calc(var(--i) * 0.22s);
+  }
+
+  @keyframes token {
+    0% {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    3%,
+    86% {
+      opacity: 1;
+      transform: none;
+    }
+    94%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .cursor,
+  .live {
+    animation: blink 1s steps(1) infinite;
+  }
+
+  .live {
+    background: var(--color-mint-400);
+    box-shadow: 0 0 8px var(--color-mint-400);
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0.2;
+    }
+  }
+
+  /* La línea de la métrica se dibuja y se queda */
+  .spark {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: draw 5s var(--ease-out-expo) infinite;
+  }
+
+  @keyframes draw {
+    0% {
+      stroke-dashoffset: 100;
+    }
+    30%,
+    90% {
+      stroke-dashoffset: 0;
+    }
+    100% {
+      stroke-dashoffset: 100;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb,
+    .ring,
+    .orbit,
+    .chip,
+    .particle,
+    .word,
+    .cursor,
+    .live,
+    .spark {
+      animation: none;
+    }
+
+    .word {
+      opacity: 1;
+    }
+
+    .particle {
+      display: none;
+    }
+
+    .spark {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

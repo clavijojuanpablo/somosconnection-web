@@ -1,0 +1,33 @@
+---
+import Button from '@components/ui/Button.astro';
+
+interface Props {
+  title: string;
+  /** Parte del título en verde, se pinta a continuación */
+  highlight?: string;
+  description?: string;
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+const { title, highlight, description, ctaLabel, ctaHref } = Astro.props;
+---
+
+<section class="bg-ink-950 pb-24 lg:pb-32">
+  <div class="container-page">
+    <div
+      class="bg-deep-800 ring-mint-400/15 flex flex-col items-center gap-8 p-10 text-center ring-1 ring-inset lg:flex-row lg:justify-between lg:p-14 lg:text-left"
+      data-reveal
+    >
+      <div>
+        <h2 class="text-3xl font-extrabold sm:text-4xl">
+          {title}
+          {highlight && <span class="text-mint-400"> {highlight}</span>}
+        </h2>
+        {description && <p class="text-ink-200 mt-4 max-w-xl leading-relaxed">{description}</p>}
+      </div>
+
+      <Button href={ctaHref} size="lg" class="shrink-0">{ctaLabel}</Button>
+    </div>
+  </div>
+</section>

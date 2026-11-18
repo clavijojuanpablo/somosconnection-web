@@ -1,0 +1,68 @@
+---
+import PageHeader from '@components/layout/PageHeader.astro';
+import CtaBand from '@components/ui/CtaBand.astro';
+import CategoryNav from '@components/blog/CategoryNav.astro';
+import PostCard from '@components/blog/PostCard.astro';
+import Pagination from '@components/blog/Pagination.astro';
+import type { BlogPost } from '@data/blog';
+
+interface Props {
+  /** Todas las entradas: alimenta los contadores del filtro */
+  allPosts: BlogPost[];
+  /** Entradas de esta página */
+  posts: BlogPost[];
+  /** Entrada destacada (solo la primera página del listado general) */
+  featured?: BlogPost;
+  activeCategory?: string;
+  eyebrow?: string;
+  title: string;
+  highlight?: string;
+  description: string;
+  breadcrumbs: { label: string; href?: string }[];
+  /** Paginación (solo en el listado general) */
+  page?: { current: number; total: number };
+}
+
+const { allPosts, posts, featured, activeCategory, eyebrow = 'Blog', title, highlight, description, breadcrumbs, page } =
+  Astro.props;
+---
+
+<PageHeader {eyebrow} {title} {highlight} {description} {breadcrumbs} />
+
+<section class="container-page pb-20 lg:pb-28">
+  <div data-reveal>
+    <CategoryNav posts={allPosts} active={activeCategory} />
+  </div>
+
+  {
+    featured && (
+      <div class="mt-10">
+        <PostCard post={featured} variant="featured" as="h2" />
+      </div>
+    )
+  }
+
+  {
+    posts.length > 0 ? (
+      <ul class:list={['grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3', featured ? 'mt-5' : 'mt-10']}>
+        {posts.map((post, index) => (
+          <li>
+            <PostCard {post} {index} as="h2" />
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="text-ink-200 mt-12">Todavía no hay entradas en esta categoría.</p>
+    )
+  }
+
+  {page && <Pagination current={page.current} total={page.total} />}
+</section>
+
+<CtaBand
+  title="¿Te ha dado ideas?"
+  highlight="Hablemos de tu marca"
+  description="Cuéntanos qué quieres lograr y te decimos por dónde empezar, sin compromiso."
+  ctaLabel="Contáctanos"
+  ctaHref="/contacto"
+/>

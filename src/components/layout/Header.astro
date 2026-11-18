@@ -1,0 +1,205 @@
+---
+import Logo from '@components/ui/Logo.astro';
+import Icon from '@components/ui/Icon.astro';
+import { NAV_LINKS } from '@data/site';
+import { SERVICES } from '@data/services';
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+---
+
+<header
+  id="site-header"
+  class="fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,box-shadow] duration-300"
+  data-header
+>
+  <div class="container-page flex h-20 items-center justify-between gap-6 lg:h-[88px]">
+    <Logo class="relative z-10" />
+
+    <!-- Navegación de escritorio -->
+    <nav class="hidden lg:block" aria-label="Navegación principal">
+      <ul class="flex items-center gap-8">
+        {
+          NAV_LINKS.map((link) => (
+            <li class="group relative">
+              <a
+                href={link.href}
+                aria-current={isActive(link.href) ? 'page' : undefined}
+                class:list={[
+                  'font-display relative py-2 text-[15px] font-medium transition-colors duration-200',
+                  isActive(link.href) ? 'text-mint-400' : 'text-ink-100 hover:text-mint-400',
+                ]}
+              >
+                {link.label}
+              </a>
+
+              {/* Submenú de servicios */}
+              {link.href === '/servicios' && (
+                <div class="invisible absolute top-full left-1/2 w-64 -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <ul class="border-ink-700 bg-ink-850/95 overflow-hidden rounded-xl border p-2 shadow-2xl shadow-black/60 backdrop-blur-lg">
+                    {SERVICES.map((service) => (
+                      <li>
+                        <a
+                          href={`/servicios/${service.slug}`}
+                          class="text-ink-200 hover:bg-mint-400/10 hover:text-mint-400 block rounded-lg px-4 py-2.5 text-sm transition-colors"
+                        >
+                          {service.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href="/contacto"
+        class="bg-mint-400 text-ink-950 font-display hover:bg-mint-300 hidden items-center gap-2.5 px-7 py-3.5 text-sm font-semibold tracking-wide uppercase transition-all duration-300 hover:shadow-[0_0_30px_-6px_var(--color-mint-400)] sm:inline-flex"
+      >
+        <Icon name="phoneCall" size={18} />
+        Contacto
+      </a>
+
+      <!-- Botón menú móvil -->
+      <button
+        type="button"
+        class="text-ink-100 hover:text-mint-400 relative z-10 -mr-2 p-2 transition-colors lg:hidden"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <Icon name="menu" size={26} class="data-[open]:hidden" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú móvil -->
+  <div
+    id="mobile-menu"
+    class="invisible fixed inset-0 z-40 opacity-0 transition-[opacity,visibility] duration-300 lg:hidden"
+    data-mobile-menu
+  >
+    <div class="bg-ink-950/80 absolute inset-0 backdrop-blur-sm" data-menu-backdrop></div>
+
+    <nav
+      class="bg-ink-900 border-ink-700 absolute top-0 right-0 flex h-full w-[min(88vw,22rem)] translate-x-full flex-col border-l px-7 pt-24 pb-10 transition-transform duration-400 ease-[var(--ease-out-expo)] data-[open]:translate-x-0"
+      aria-label="Navegación móvil"
+      data-menu-panel
+    >
+      <button
+        type="button"
+        class="text-ink-100 hover:text-mint-400 absolute top-6 right-6 p-2 transition-colors"
+        aria-label="Cerrar menú"
+        data-menu-close
+      >
+        <Icon name="close" size={24} />
+      </button>
+
+      <ul class="flex flex-col gap-1">
+        {
+          NAV_LINKS.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-current={isActive(link.href) ? 'page' : undefined}
+                class:list={[
+                  'font-display block border-b border-white/5 py-3.5 text-lg font-semibold transition-colors',
+                  isActive(link.href) ? 'text-mint-400' : 'text-ink-100 hover:text-mint-400',
+                ]}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="text-ink-400 mt-8 mb-3 text-xs font-semibold tracking-[0.18em] uppercase">
+        Servicios
+      </p>
+      <ul class="flex flex-col gap-2.5">
+        {
+          SERVICES.map((service) => (
+            <li>
+              <a
+                href={`/servicios/${service.slug}`}
+                class="text-ink-200 hover:text-mint-400 text-sm transition-colors"
+              >
+                {service.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <a
+        href="/contacto"
+        class="bg-mint-400 text-ink-950 font-display mt-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 text-sm font-semibold tracking-wide uppercase"
+      >
+        <Icon name="phoneCall" size={18} />
+        Contacto
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Header: fondo sólido al hacer scroll + menú móvil accesible.
+  // Vanilla y sin dependencias: se ejecuta una sola vez y pesa ~1 kB.
+  const setup = () => {
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+    const panel = document.querySelector<HTMLElement>('[data-menu-panel]');
+    const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const closers = document.querySelectorAll<HTMLElement>(
+      '[data-menu-close], [data-menu-backdrop]'
+    );
+
+    /* --- Fondo del header --- */
+    if (header) {
+      const solid = ['bg-ink-950/85', 'backdrop-blur-lg', 'shadow-lg', 'shadow-black/40'];
+      const paint = () => {
+        const scrolled = window.scrollY > 24;
+        solid.forEach((cls) => header.classList.toggle(cls, scrolled));
+      };
+      paint();
+      window.addEventListener('scroll', paint, { passive: true });
+    }
+
+    /* --- Menú móvil --- */
+    if (!menu || !panel || !toggle) return;
+
+    const open = () => {
+      menu.classList.remove('invisible', 'opacity-0');
+      panel.dataset.open = '';
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      panel.querySelector<HTMLElement>('a, button')?.focus();
+    };
+
+    const close = () => {
+      menu.classList.add('invisible', 'opacity-0');
+      delete panel.dataset.open;
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      toggle.focus();
+    };
+
+    toggle.addEventListener('click', () =>
+      toggle.getAttribute('aria-expanded') === 'true' ? close() : open()
+    );
+    closers.forEach((el) => el.addEventListener('click', close));
+    menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', close));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') close();
+    });
+  };
+
+  setup();
+</script>

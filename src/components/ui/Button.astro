@@ -1,0 +1,53 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primary' | 'outline' | 'ghost';
+type Size = 'sm' | 'md' | 'lg';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'size'> {
+  href?: string;
+  variant?: Variant;
+  size?: Size;
+  /** Renderiza <button> en vez de <a> */
+  as?: 'a' | 'button';
+  type?: 'button' | 'submit' | 'reset';
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  as,
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = as ?? (href ? 'a' : 'button');
+
+const base =
+  'group relative inline-flex items-center justify-center gap-2.5 font-display font-semibold tracking-wide uppercase transition-all duration-300 ease-[var(--ease-out-expo)] disabled:opacity-50 disabled:pointer-events-none';
+
+const variants: Record<Variant, string> = {
+  primary:
+    'bg-mint-400 text-ink-950 hover:bg-mint-300 hover:shadow-[0_0_30px_-6px_var(--color-mint-400)] active:translate-y-px',
+  outline:
+    'border border-mint-400/60 text-mint-400 hover:border-mint-400 hover:bg-mint-400 hover:text-ink-950',
+  ghost: 'text-ink-100 hover:text-mint-400',
+};
+
+const sizes: Record<Size, string> = {
+  sm: 'px-5 py-2.5 text-xs',
+  md: 'px-7 py-3.5 text-sm',
+  lg: 'px-9 py-4 text-base',
+};
+---
+
+<Tag
+  href={Tag === 'a' ? href : undefined}
+  type={Tag === 'button' ? type : undefined}
+  class:list={[base, variants[variant], sizes[size], className]}
+  {...rest}
+>
+  <slot />
+</Tag>

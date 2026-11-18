@@ -1,0 +1,602 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import type { AiNetworkData, AiServiceId } from '@data/service-pages';
+
+/**
+ * Los seis servicios como una red conectada, no como seis tarjetas sueltas. En
+ * el centro, el negocio (un núcleo que late); a la izquierda, las IA que
+ * atienden y deciden; a la derecha, las que crean a escala. Entre ellos, cables
+ * por los que fluyen los datos: entran por la izquierda, salen por la derecha.
+ *
+ * Cada tarjeta lleva su propia miniatura viva (el chat que escribe, el flujo de
+ * n8n con su pulso, la predicción que continúa la gráfica, la tira de vídeo
+ * con su cabezal, el antes/después, el texto que se redacta).
+ *
+ * Los cables son un SVG de 100×100 estirado (`preserveAspectRatio="none"`) con
+ * `vector-effect: non-scaling-stroke`, así que el trazo no se deforma. Los
+ * extremos caen en el centro de cada fila porque las tres filas miden lo
+ * mismo. Todo es CSS; las miniaturas son decorativas (aria-hidden).
+ */
+
+type Props = AiNetworkData;
+
+const { eyebrow, title, highlight, description, hub, leftLabel, rightLabel, services } =
+  Astro.props;
+
+const LEFT: AiServiceId[] = ['chatbots', 'automatizacion', 'analytics'];
+const RIGHT: AiServiceId[] = ['video', 'imagen', 'contenido'];
+
+const left = LEFT.map((id) => services.find((service) => service.id === id)).filter(
+  (service) => service !== undefined
+);
+const right = RIGHT.map((id) => services.find((service) => service.id === id)).filter(
+  (service) => service !== undefined
+);
+
+/** Extremos de los cables (%): el centro de cada una de las tres filas */
+const ROWS = [16, 50, 84];
+---
+
+<section class="net bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_45%_50%_at_50%_58%,color-mix(in_oklab,var(--color-volt-400)_14%,transparent),color-mix(in_oklab,var(--color-mint-400)_6%,transparent)_50%,transparent_75%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page">
+    <SectionHeading
+      eyebrow={eyebrow}
+      title={title}
+      highlight={highlight}
+      description={description}
+    />
+
+    <!-- Rótulos de cada lado -->
+    <div class="mt-14 hidden gap-0 lg:mt-16 lg:grid lg:grid-cols-[1fr_minmax(15rem,0.7fr)_1fr]">
+      <p class="font-display text-mint-300 text-[11px] font-semibold tracking-[0.2em] uppercase">
+        {leftLabel}
+      </p>
+      <span></span>
+      <p class="font-display text-volt-300 text-right text-[11px] font-semibold tracking-[0.2em] uppercase">
+        {rightLabel}
+      </p>
+    </div>
+
+    <div class="mt-14 grid gap-4 lg:mt-4 lg:grid-cols-[1fr_minmax(15rem,0.7fr)_1fr] lg:gap-0">
+      <!-- ============ Lado izquierdo ============ -->
+      <div class="grid gap-4 lg:grid-rows-3">
+        <p class="font-display text-mint-300 text-[11px] font-semibold tracking-[0.2em] uppercase lg:hidden">
+          {leftLabel}
+        </p>
+        {
+          left.map((service, index) => (
+            <article class="svc svc--left" style={`--i:${index}`} data-reveal>
+              <p class="font-display text-mint-400 text-[10px] font-bold tracking-[0.18em] uppercase">
+                {service.kicker}
+              </p>
+              <h3 class="mt-1.5 text-lg font-bold">{service.title}</h3>
+              <p class="text-ink-200 mt-2 text-[14px] leading-relaxed">{service.text}</p>
+
+              <div class="art mt-4 h-11" aria-hidden="true">
+                {service.id === 'chatbots' && (
+                  <div class="flex h-full items-center gap-2">
+                    <span class="bub bub--1 bg-ink-700 h-6 w-14 rounded-full rounded-bl-sm" />
+                    <span class="bub bub--2 bg-mint-400 h-6 w-20 rounded-full rounded-br-sm" />
+                    <span class="dots ml-auto flex gap-1">
+                      <i /> <i /> <i />
+                    </span>
+                  </div>
+                )}
+
+                {service.id === 'automatizacion' && (
+                  <div class="relative flex h-full items-center justify-between">
+                    <span class="bg-ink-600 absolute inset-x-3 top-1/2 h-px" />
+                    <span class="packet absolute top-1/2 size-2 rounded-full" />
+                    <span class="node border-mint-400/60 bg-ink-900 relative size-6 rounded-md border" />
+                    <span class="node node--2 border-mint-400/60 bg-ink-900 relative size-6 rounded-md border" />
+                    <span class="node node--3 border-volt-400/70 bg-ink-900 relative size-6 rounded-md border" />
+                  </div>
+                )}
+
+                {service.id === 'analytics' && (
+                  <svg viewBox="0 0 200 44" class="h-full w-full" fill="none" preserveAspectRatio="none">
+                    <path
+                      class="line"
+                      d="M2 36 L30 30 L58 33 L86 20 L114 24"
+                      stroke="var(--color-mint-400)"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      vector-effect="non-scaling-stroke"
+                      pathLength="100"
+                    />
+                    <path
+                      class="predict"
+                      d="M114 24 L142 14 L170 9 L198 3"
+                      stroke="var(--color-volt-400)"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-dasharray="3 5"
+                      vector-effect="non-scaling-stroke"
+                    />
+                    <circle class="pulse-dot" cx="198" cy="3" r="3" fill="var(--color-volt-300)" />
+                  </svg>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- ============ Centro: el negocio y los cables ============ -->
+      <div class="relative grid min-h-44 place-items-center py-6 lg:min-h-0 lg:py-0" aria-hidden="true">
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          class="absolute inset-0 hidden size-full max-w-none lg:block"
+          fill="none"
+        >
+          {
+            ROWS.map((y, index) => (
+              <>
+                <path
+                  class="wire"
+                  d={`M0 ${y} C 26 ${y}, 26 50, 50 50`}
+                  vector-effect="non-scaling-stroke"
+                  style={`--i:${index}`}
+                />
+                <path
+                  class="flow flow--in"
+                  d={`M0 ${y} C 26 ${y}, 26 50, 50 50`}
+                  vector-effect="non-scaling-stroke"
+                  style={`--i:${index}`}
+                />
+                <path
+                  class="wire"
+                  d={`M50 50 C 74 50, 74 ${y}, 100 ${y}`}
+                  vector-effect="non-scaling-stroke"
+                />
+                <path
+                  class="flow flow--out"
+                  d={`M50 50 C 74 50, 74 ${y}, 100 ${y}`}
+                  vector-effect="non-scaling-stroke"
+                  style={`--i:${index}`}
+                />
+              </>
+            ))
+          }
+        </svg>
+
+        <div class="hub relative grid size-36 place-items-center rounded-full sm:size-40">
+          <span class="hub__ping hub__ping--1 absolute inset-0 rounded-full"></span>
+          <span class="hub__ping hub__ping--2 absolute inset-0 rounded-full"></span>
+          <span class="hub__core absolute inset-3 rounded-full"></span>
+          <span class="font-display relative px-4 text-center text-[13px] leading-tight font-extrabold text-white">
+            {hub}
+          </span>
+        </div>
+      </div>
+
+      <!-- ============ Lado derecho ============ -->
+      <div class="grid gap-4 lg:grid-rows-3">
+        <p class="font-display text-volt-300 text-[11px] font-semibold tracking-[0.2em] uppercase lg:hidden">
+          {rightLabel}
+        </p>
+        {
+          right.map((service, index) => (
+            <article class="svc svc--right" style={`--i:${index + 3}`} data-reveal>
+              <p class="font-display text-volt-300 text-[10px] font-bold tracking-[0.18em] uppercase">
+                {service.kicker}
+              </p>
+              <h3 class="mt-1.5 text-lg font-bold">{service.title}</h3>
+              <p class="text-ink-200 mt-2 text-[14px] leading-relaxed">{service.text}</p>
+
+              <div class="art mt-4 h-11" aria-hidden="true">
+                {service.id === 'video' && (
+                  <div class="relative flex h-full items-center gap-1">
+                    {Array.from({ length: 9 }, (_, frame) => (
+                      <span
+                        class="frame bg-ink-700 h-full flex-1 rounded-[3px]"
+                        style={`--f:${frame}`}
+                      />
+                    ))}
+                    <span class="playhead bg-volt-300 absolute inset-y-[-3px] w-0.5 rounded-full" />
+                  </div>
+                )}
+
+                {service.id === 'imagen' && (
+                  <div class="wipe relative h-full overflow-hidden rounded-md">
+                    <span class="wipe__a absolute inset-0" />
+                    <span class="wipe__b absolute inset-0" />
+                    <span class="wipe__bar bg-white absolute inset-y-0 w-0.5" />
+                  </div>
+                )}
+
+                {service.id === 'contenido' && (
+                  <div class="flex h-full flex-col justify-center gap-2">
+                    <span class="write bg-ink-400 h-1.5 w-11/12 rounded-full" style="--d:0s" />
+                    <span class="write bg-ink-400 h-1.5 w-3/4 rounded-full" style="--d:0.5s" />
+                    <span class="write bg-volt-400 h-1.5 w-1/2 rounded-full" style="--d:1s" />
+                  </div>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Tarjetas de servicio ---------- */
+  .svc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 1rem;
+    border: 1px solid var(--color-ink-700);
+    background: color-mix(in oklab, var(--color-ink-900) 82%, transparent);
+    padding: 1.25rem;
+    backdrop-filter: blur(6px);
+    transition:
+      translate 0.5s var(--ease-out-expo),
+      border-color 0.4s var(--ease-out-expo),
+      box-shadow 0.4s var(--ease-out-expo);
+  }
+
+  /* Las de la izquierda se iluminan en verde y las de la derecha en violeta */
+  @media (hover: hover) and (pointer: fine) {
+    .svc--left:hover {
+      translate: 0 -3px;
+      border-color: color-mix(in oklab, var(--color-mint-400) 55%, transparent);
+      box-shadow: 0 30px 60px -40px var(--color-mint-400);
+    }
+
+    .svc--right:hover {
+      translate: 0 -3px;
+      border-color: color-mix(in oklab, var(--color-volt-400) 55%, transparent);
+      box-shadow: 0 30px 60px -40px var(--color-volt-400);
+    }
+  }
+
+  /* ---------- Cables ---------- */
+  .wire {
+    stroke: var(--color-ink-600);
+    stroke-width: 1.5;
+  }
+
+  .flow {
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 6 12;
+    filter: drop-shadow(0 0 4px currentColor);
+    animation: flow 1.6s linear infinite;
+    animation-delay: calc(var(--i) * -0.4s);
+  }
+
+  .flow--in {
+    stroke: var(--color-mint-400);
+    color: var(--color-mint-400);
+  }
+
+  .flow--out {
+    stroke: var(--color-volt-400);
+    color: var(--color-volt-400);
+  }
+
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -18;
+    }
+  }
+
+  /* ---------- Núcleo ---------- */
+  .hub__core {
+    background:
+      radial-gradient(circle at 35% 28%, color-mix(in oklab, #fff 40%, transparent), transparent 34%),
+      radial-gradient(circle at 70% 75%, var(--color-volt-600), transparent 62%),
+      radial-gradient(circle at 50% 50%, var(--color-mint-400), var(--color-deep-800) 88%);
+    box-shadow:
+      0 0 50px 4px color-mix(in oklab, var(--color-mint-400) 40%, transparent),
+      0 0 100px 12px color-mix(in oklab, var(--color-volt-400) 25%, transparent);
+    animation: beat 3.2s ease-in-out infinite;
+  }
+
+  .hub__ping {
+    border: 1px solid color-mix(in oklab, var(--color-mint-400) 55%, transparent);
+    opacity: 0;
+    animation: ping 4.5s ease-out infinite;
+  }
+
+  .hub__ping--2 {
+    animation-delay: 2.25s;
+    border-color: color-mix(in oklab, var(--color-volt-400) 55%, transparent);
+  }
+
+  @keyframes beat {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.06);
+    }
+  }
+
+  @keyframes ping {
+    0% {
+      opacity: 0.9;
+      transform: scale(0.8);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+  }
+
+  /* ---------- Miniaturas ---------- */
+  /* Chatbots: las burbujas van y vienen y los puntos rebotan */
+  .bub {
+    animation: bub 5s ease-in-out infinite;
+  }
+
+  .bub--2 {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes bub {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(2px);
+    }
+    20%,
+    70% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .dots i {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-mint-300);
+    animation: hop 1s ease-in-out infinite;
+  }
+
+  .dots i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .dots i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes hop {
+    50% {
+      translate: 0 -4px;
+    }
+  }
+
+  /* n8n: un pulso recorre la cadena de nodos */
+  .packet {
+    left: 0.75rem;
+    translate: -50% -50%;
+    background: var(--color-mint-300);
+    box-shadow: 0 0 10px var(--color-mint-400);
+    animation: travel 3s ease-in-out infinite;
+  }
+
+  @keyframes travel {
+    0% {
+      left: 0.75rem;
+    }
+    100% {
+      left: calc(100% - 0.75rem);
+    }
+  }
+
+  .node {
+    animation: lit 3s ease-in-out infinite;
+  }
+
+  .node--2 {
+    animation-delay: 1.4s;
+  }
+  .node--3 {
+    animation-delay: 2.8s;
+  }
+
+  @keyframes lit {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+    12% {
+      box-shadow: 0 0 14px 1px var(--color-mint-400);
+    }
+    30% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  /* Analytics: la gráfica se dibuja y la predicción sigue en discontinua */
+  .line {
+    stroke-dasharray: 100;
+    animation: trace 5s var(--ease-out-expo) infinite;
+  }
+
+  @keyframes trace {
+    0% {
+      stroke-dashoffset: 100;
+    }
+    40%,
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .predict {
+    animation: fade-in 5s ease infinite;
+  }
+
+  .pulse-dot {
+    animation: fade-in 5s ease infinite, glow 1.6s ease-in-out infinite;
+  }
+
+  @keyframes fade-in {
+    0%,
+    40% {
+      opacity: 0;
+    }
+    60%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes glow {
+    50% {
+      r: 5;
+    }
+  }
+
+  /* Vídeo: la tira se ilumina fotograma a fotograma con el cabezal */
+  .frame {
+    animation: film 4.5s linear infinite;
+    animation-delay: calc(var(--f) * 0.5s - 0.5s);
+  }
+
+  @keyframes film {
+    0%,
+    100% {
+      background: var(--color-ink-700);
+    }
+    8%,
+    16% {
+      background: color-mix(in oklab, var(--color-volt-400) 70%, var(--color-ink-700));
+    }
+    24% {
+      background: var(--color-ink-700);
+    }
+  }
+
+  .playhead {
+    left: 0;
+    box-shadow: 0 0 10px var(--color-volt-400);
+    animation: scrub 4.5s linear infinite;
+  }
+
+  @keyframes scrub {
+    to {
+      left: 100%;
+    }
+  }
+
+  /* Imagen: un barrido revela la versión generada sobre la original */
+  .wipe__a {
+    background: linear-gradient(120deg, var(--color-ink-700), var(--color-ink-600));
+  }
+
+  .wipe__b {
+    background: linear-gradient(120deg, var(--color-volt-600), var(--color-mint-400));
+    clip-path: inset(0 100% 0 0);
+    animation: reveal 4.5s ease-in-out infinite;
+  }
+
+  .wipe__bar {
+    left: 0;
+    box-shadow: 0 0 10px #fff;
+    animation: sweep 4.5s ease-in-out infinite;
+  }
+
+  @keyframes reveal {
+    0%,
+    10% {
+      clip-path: inset(0 100% 0 0);
+    }
+    55%,
+    80% {
+      clip-path: inset(0 0 0 0);
+    }
+    100% {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  @keyframes sweep {
+    0%,
+    10% {
+      left: 0;
+      opacity: 1;
+    }
+    55% {
+      left: calc(100% - 2px);
+      opacity: 1;
+    }
+    60%,
+    100% {
+      left: calc(100% - 2px);
+      opacity: 0;
+    }
+  }
+
+  /* Contenido: las líneas se redactan una tras otra */
+  .write {
+    transform-origin: left;
+    animation: compose 4.5s var(--ease-out-expo) infinite;
+    animation-delay: var(--d);
+  }
+
+  @keyframes compose {
+    0% {
+      scale: 0 1;
+    }
+    25%,
+    88% {
+      scale: 1 1;
+    }
+    100% {
+      scale: 0 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svc {
+      transition: none;
+    }
+
+    .flow,
+    .hub__core,
+    .hub__ping,
+    .bub,
+    .dots i,
+    .packet,
+    .node,
+    .line,
+    .predict,
+    .pulse-dot,
+    .frame,
+    .playhead,
+    .wipe__b,
+    .wipe__bar,
+    .write {
+      animation: none;
+    }
+
+    .hub__ping {
+      display: none;
+    }
+
+    .wipe__b {
+      clip-path: inset(0 0 0 0);
+    }
+
+    .flow {
+      stroke-dasharray: none;
+    }
+  }
+</style>

@@ -1,0 +1,368 @@
+/* ==========================================================================
+   Widget de accesibilidad — reglas globales
+
+   El estado del widget son atributos `data-a11y-*` en <html> (los escribe el
+   script del widget y, antes del primer pintado, un mini-script del <head>).
+   Todo el efecto lo hace este CSS: el JS no toca estilos.
+
+   Están SIN capa (@layer), a propósito: lo que no está en una capa gana a las
+   utilidades de Tailwind (que sí lo están) sin necesidad de `!important`.
+
+   El widget (`#a11y-root`) y la guía de lectura (`#a11y-guide`) quedan fuera de
+   los ajustes de espaciado, filtros y resaltados, para que el panel siga siendo
+   legible sea cual sea la configuración que la persona haya elegido.
+   ========================================================================== */
+
+/* ---------- Tamaño del texto ----------
+   Se escala el tamaño raíz: todo lo que va en rem (casi todo el sitio) crece
+   con él. Los `text-[Npx]` de Tailwind son px fijos, así que se compensan
+   aparte con la misma escala. */
+html[data-a11y-size='1'] {
+  font-size: 112.5%;
+  --a11y-scale: 1.125;
+}
+html[data-a11y-size='2'] {
+  font-size: 125%;
+  --a11y-scale: 1.25;
+}
+html[data-a11y-size='3'] {
+  font-size: 150%;
+  --a11y-scale: 1.5;
+}
+html[data-a11y-size='4'] {
+  font-size: 175%;
+  --a11y-scale: 1.75;
+}
+
+html[data-a11y-size] [class~='text-[9px]'] {
+  font-size: calc(9px * var(--a11y-scale));
+}
+html[data-a11y-size] [class~='text-[10px]'] {
+  font-size: calc(10px * var(--a11y-scale));
+}
+html[data-a11y-size] [class~='text-[11px]'] {
+  font-size: calc(11px * var(--a11y-scale));
+}
+html[data-a11y-size] [class~='text-[12px]'] {
+  font-size: calc(12px * var(--a11y-scale));
+}
+html[data-a11y-size] [class~='text-[13px]'] {
+  font-size: calc(13px * var(--a11y-scale));
+}
+html[data-a11y-size] [class~='text-[14px]'] {
+  font-size: calc(14px * var(--a11y-scale));
+}
+html[data-a11y-size] [class~='text-[15px]'] {
+  font-size: calc(15px * var(--a11y-scale));
+}
+
+/* ---------- Fuente legible (Atkinson Hyperlegible, diseñada para baja visión) ---------- */
+html[data-a11y-font='1'] body > :not(#a11y-guide),
+html[data-a11y-font='1'] body > :not(#a11y-guide) * {
+  font-family: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif;
+  font-synthesis-weight: auto;
+}
+
+/* ---------- Espaciado entre letras y palabras ---------- */
+html[data-a11y-ls='1'] body > :not(#a11y-root, #a11y-guide) * {
+  letter-spacing: 0.05em;
+  word-spacing: 0.1em;
+}
+html[data-a11y-ls='2'] body > :not(#a11y-root, #a11y-guide) * {
+  letter-spacing: 0.1em;
+  word-spacing: 0.18em;
+}
+html[data-a11y-ls='3'] body > :not(#a11y-root, #a11y-guide) * {
+  letter-spacing: 0.16em;
+  word-spacing: 0.28em;
+}
+
+/* ---------- Interlineado ---------- */
+html[data-a11y-lh='1'] body > :not(#a11y-root, #a11y-guide) :where(p, li, a, span, label, button, h1, h2, h3, h4, h5, h6, dd, dt, td, th, summary, blockquote, figcaption) {
+  line-height: 1.7;
+}
+html[data-a11y-lh='2'] body > :not(#a11y-root, #a11y-guide) :where(p, li, a, span, label, button, h1, h2, h3, h4, h5, h6, dd, dt, td, th, summary, blockquote, figcaption) {
+  line-height: 2;
+}
+html[data-a11y-lh='3'] body > :not(#a11y-root, #a11y-guide) :where(p, li, a, span, label, button, h1, h2, h3, h4, h5, h6, dd, dt, td, th, summary, blockquote, figcaption) {
+  line-height: 2.3;
+}
+
+/* ---------- Contraste alto: negro puro, blanco y amarillo ----------
+   Se remapean los tokens del tema: los componentes usan `var(--color-*)`, así
+   que todo el sitio cambia de una vez, incluidos los degradados y los
+   `color-mix()`. El verde de marca pasa a amarillo, que es el par de contraste
+   más alto sobre negro después del blanco. */
+html[data-a11y-contrast='high'] {
+  color-scheme: dark;
+  --color-ink-950: #000000;
+  --color-ink-900: #000000;
+  --color-ink-850: #000000;
+  --color-ink-800: #0a0a0a;
+  --color-ink-700: #3d3d3d;
+  --color-ink-600: #808080;
+  --color-ink-400: #e6e6e6;
+  --color-ink-200: #ffffff;
+  --color-ink-100: #ffffff;
+  --color-deep-900: #000000;
+  --color-deep-800: #0a0a0a;
+  --color-deep-700: #151515;
+  --color-mint-50: #ffffff;
+  --color-mint-100: #fff8c2;
+  --color-mint-200: #fff27a;
+  --color-mint-300: #ffec3d;
+  --color-mint-400: #ffe600;
+  --color-mint-500: #ffd400;
+  --color-mint-600: #c9a800;
+  --color-mint-700: #6b5800;
+  --color-mint-800: #3d3300;
+  --color-mint-900: #1f1a00;
+  --color-volt-300: #9ff3ff;
+  --color-volt-400: #00e5ff;
+  --color-volt-600: #008a99;
+  --color-alert-400: #ff8a8a;
+}
+
+/* ---------- Contraste claro: fondo blanco y texto negro ----------
+   El verde de marca pasa a un verde oscuro que sí llega a 4.5:1 sobre blanco. */
+html[data-a11y-contrast='light'] {
+  color-scheme: light;
+  --color-white: #000000;
+  --color-ink-950: #ffffff;
+  --color-ink-900: #ffffff;
+  --color-ink-850: #f6f6f4;
+  --color-ink-800: #eeeeeb;
+  --color-ink-700: #cbcbc6;
+  --color-ink-600: #8a8a85;
+  --color-ink-400: #4a4a46;
+  --color-ink-200: #1c1c1a;
+  --color-ink-100: #000000;
+  --color-deep-900: #f1f7f5;
+  --color-deep-800: #e4f0ec;
+  --color-deep-700: #d2e5df;
+  --color-mint-50: #ffffff;
+  --color-mint-100: #ffffff;
+  --color-mint-200: #d9f0e9;
+  --color-mint-300: #0b6b58;
+  --color-mint-400: #0b6b58;
+  --color-mint-500: #0b6b58;
+  --color-mint-600: #0b5a4a;
+  --color-mint-700: #0a4a3e;
+  --color-mint-800: #083a31;
+  --color-mint-900: #052a23;
+  --color-volt-300: #4a3bbf;
+  --color-volt-400: #4a3bbf;
+  --color-volt-600: #3a2da0;
+  --color-alert-400: #b3261e;
+}
+
+/* La banda clara de «El logo es la punta» ya es clara: allí el texto debe seguir
+   siendo oscuro aunque el tema global esté invertido. */
+html[data-a11y-contrast='light'] .iceberg .sky {
+  --color-white: #ffffff;
+  --color-ink-950: #000000;
+  --color-ink-600: #1c1c1a;
+  --color-mint-700: #0a4a3e;
+}
+
+/* ---------- Escala de grises e inversión ----------
+   El filtro va sobre los bloques de la página, no sobre <html>: así el widget
+   queda fuera y no se descoloca su posición fija. */
+html[data-a11y-gray='1'] body > :not(#a11y-root, #a11y-guide) {
+  filter: grayscale(1);
+}
+html[data-a11y-invert='1'] body > :not(#a11y-root, #a11y-guide) {
+  filter: invert(1) hue-rotate(180deg);
+}
+html[data-a11y-gray='1'][data-a11y-invert='1'] body > :not(#a11y-root, #a11y-guide) {
+  filter: grayscale(1) invert(1) hue-rotate(180deg);
+}
+/* El fondo del <body> no está dentro del filtro, así que se invierte a mano:
+   si no, el texto (que sí se invierte) quedaría negro sobre negro. */
+html[data-a11y-invert='1'] body {
+  background-color: #ffffff;
+}
+/* Al invertir, las imágenes se reinvierten para que no salgan en negativo */
+html[data-a11y-invert='1'] body > :not(#a11y-root, #a11y-guide) :is(img, video, picture, canvas) {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* ---------- Resaltar enlaces ---------- */
+html[data-a11y-links='1'] body > :not(#a11y-root, #a11y-guide) a[href] {
+  text-decoration: underline !important;
+  text-decoration-thickness: 0.12em !important;
+  text-underline-offset: 0.22em !important;
+  background-color: color-mix(in oklab, #ffdd00 24%, transparent);
+  outline: 2px solid #ffdd00;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ---------- Resaltar títulos ---------- */
+html[data-a11y-headings='1'] body > :not(#a11y-root, #a11y-guide) :is(h1, h2, h3, h4, h5, h6) {
+  outline: 3px dashed #ffdd00;
+  outline-offset: 6px;
+  background-color: color-mix(in oklab, #ffdd00 14%, transparent);
+}
+
+/* ---------- Foco reforzado ---------- */
+html[data-a11y-focus='1'] :focus-visible {
+  outline: 4px solid #ffdd00 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 8px #000000 !important;
+  border-radius: 4px;
+}
+
+/* ---------- Cursor grande ---------- */
+html[data-a11y-cursor='1'],
+html[data-a11y-cursor='1'] body * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 32 32'%3E%3Cpath d='M6 3v22l6-5.4 4 9 4.4-2-4-8.8h8z' fill='black' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      6 3,
+    auto;
+}
+html[data-a11y-cursor='1'] :is(a, button, label, summary, [role='button'], [role='switch'], [role='radio'], select, input[type='radio'], input[type='checkbox']),
+html[data-a11y-cursor='1'] :is(a, button, label, summary, [role='button'], [role='switch'], [role='radio']) * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 32 32'%3E%3Cpath d='M6 3v22l6-5.4 4 9 4.4-2-4-8.8h8z' fill='%23ffdd00' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E")
+      6 3,
+    pointer;
+}
+
+/* ---------- Ocultar imágenes ---------- */
+html[data-a11y-img='1'] body > :not(#a11y-root, #a11y-guide) :is(img, picture, video, canvas) {
+  visibility: hidden;
+}
+html[data-a11y-img='1'] body > :not(#a11y-root, #a11y-guide) :is(.bg-parallax, .stats__bg, .always__bg--photo, .contact-panel__bg) {
+  background-image: none;
+}
+
+/* ---------- Pausar animaciones ----------
+   Equivale a `prefers-reduced-motion: reduce` pero a petición de la persona.
+   Los componentes ya tienen su rama de movimiento reducido; como una media
+   query no se puede activar a mano, aquí se repite lo imprescindible: dejar
+   VISIBLE lo que nace oculto y se anima, y en su estado final lo que se dibuja.
+   Mantener alineado con los bloques `prefers-reduced-motion` de cada componente. */
+html[data-a11y-stop='1'] {
+  scroll-behavior: auto;
+}
+html[data-a11y-stop='1'] *,
+html[data-a11y-stop='1'] *::before,
+html[data-a11y-stop='1'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html[data-a11y-stop='1']::view-transition-group(*),
+html[data-a11y-stop='1']::view-transition-old(*),
+html[data-a11y-stop='1']::view-transition-new(*) {
+  animation: none !important;
+}
+html[data-a11y-stop='1'] [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+/* Nace oculto y se anima → visible */
+html[data-a11y-stop='1'] :is(.word, .feed, .done, .quick, .chat .answer, .panel__toast, .bubble[style*='--i']) {
+  opacity: 1 !important;
+}
+html[data-a11y-stop='1'] :is(.typing, .particle, .confetti, .burst, .hub__ping, .cursor, .caret, .pulse, .iceberg .bubble) {
+  display: none !important;
+}
+/* Se dibuja o se rellena → estado final */
+html[data-a11y-stop='1'] :is(.spark, .speed__arc) {
+  stroke-dashoffset: 0 !important;
+}
+html[data-a11y-stop='1'] .speed__arc {
+  stroke-dashoffset: 8 !important;
+}
+html[data-a11y-stop='1'] .flow:not(.pipe) {
+  stroke-dasharray: none;
+}
+html[data-a11y-stop='1'] .wipe__b {
+  clip-path: inset(0 0 0 0) !important;
+}
+html[data-a11y-stop='1'] :is(.seo__typed) {
+  width: 26ch !important;
+}
+html[data-a11y-stop='1'] .panel__text {
+  width: 21ch !important;
+}
+html[data-a11y-stop='1'] .seo__row {
+  translate: 0 calc(var(--to) * var(--step)) !important;
+}
+html[data-a11y-stop='1'] .seo__pos--from {
+  opacity: 0 !important;
+}
+html[data-a11y-stop='1'] .prog {
+  width: 40% !important;
+}
+html[data-a11y-stop='1'] .runner--slow {
+  left: 15% !important;
+}
+html[data-a11y-stop='1'] .fill--slow {
+  width: 15% !important;
+}
+html[data-a11y-stop='1'] .runner--fast {
+  left: 100% !important;
+}
+html[data-a11y-stop='1'] .fill--fast {
+  width: 100% !important;
+}
+html[data-a11y-stop='1'] .pipe .node {
+  border-color: var(--color-mint-400) !important;
+  background: var(--color-deep-800) !important;
+  color: var(--color-mint-300) !important;
+}
+html[data-a11y-stop='1'] .pipe .rail {
+  transform: scaleX(1) !important;
+}
+/* La marquesina de logos pasa a tira que se recorre a mano, como con movimiento reducido */
+html[data-a11y-stop='1'] .marquesina {
+  overflow-x: auto;
+  mask-image: none;
+}
+html[data-a11y-stop='1'] .marquesina-ficha[aria-hidden='true'] {
+  display: none;
+}
+
+/* ---------- Guía de lectura ---------- */
+#a11y-guide {
+  --gy: 40vh;
+  --gh: 2.4rem;
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.66) 0,
+    rgba(0, 0, 0, 0.66) calc(var(--gy) - var(--gh)),
+    transparent calc(var(--gy) - var(--gh)),
+    transparent calc(var(--gy) + var(--gh)),
+    rgba(0, 0, 0, 0.66) calc(var(--gy) + var(--gh)),
+    rgba(0, 0, 0, 0.66) 100%
+  );
+}
+
+#a11y-guide::before,
+#a11y-guide::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 3px;
+  background: #ffdd00;
+}
+
+#a11y-guide::before {
+  top: calc(var(--gy) - var(--gh) - 3px);
+}
+
+#a11y-guide::after {
+  top: calc(var(--gy) + var(--gh));
+}
+
+@media print {
+  #a11y-root,
+  #a11y-guide {
+    display: none;
+  }
+}

@@ -1,0 +1,69 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<!--
+  Luz ambiental: dos manchas verdes desenfocadas que derivan despacio detrás de una sección.
+  Solo se animan `transform` (compositor, sin repintar). El padre debe ser `relative` y
+  llevar `isolate`; la capa va en `-z-10` y no recibe eventos.
+-->
+<div class:list={['aurora pointer-events-none absolute inset-0 -z-10 overflow-hidden', className]} aria-hidden="true">
+  <span class="aurora__blob aurora__blob--a"></span>
+  <span class="aurora__blob aurora__blob--b"></span>
+</div>
+
+<style>
+  .aurora__blob {
+    position: absolute;
+    width: 46vw;
+    max-width: 46rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    filter: blur(80px);
+    will-change: transform;
+  }
+
+  .aurora__blob--a {
+    top: -12%;
+    left: -10%;
+    background: radial-gradient(circle, color-mix(in oklab, var(--color-mint-400) 26%, transparent), transparent 68%);
+    animation: aurora-a 28s ease-in-out infinite alternate;
+  }
+
+  .aurora__blob--b {
+    right: -12%;
+    bottom: -16%;
+    background: radial-gradient(circle, color-mix(in oklab, var(--color-mint-600) 34%, transparent), transparent 68%);
+    animation: aurora-b 34s ease-in-out infinite alternate;
+  }
+
+  @keyframes aurora-a {
+    to {
+      transform: translate3d(16vw, 12vh, 0) scale(1.18);
+    }
+  }
+
+  @keyframes aurora-b {
+    to {
+      transform: translate3d(-14vw, -10vh, 0) scale(1.12);
+    }
+  }
+
+  /* En móvil el desenfoque animado cuesta batería: se queda quieto y más pequeño */
+  @media (width < 48rem) {
+    .aurora__blob {
+      filter: blur(56px);
+      animation: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .aurora__blob {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import { getServiceImage } from '@data/service-images';
+
+/**
+ * Hueco de imagen reutilizable. Busca `name` en `src/assets/images/<servicio>/`
+ * (ver `data/service-images.ts`): si existe, la pinta optimizada y recortada a
+ * `ratio`; si no, pinta lo que llegue en el slot por defecto (una versión en
+ * CSS) para que la página se vea terminada sin la imagen.
+ *
+ * En `npm run dev` el hueco vacío lleva una etiqueta con el nombre exacto del
+ * archivo que falta. En producción no se ve ninguna marca.
+ */
+
+interface Props {
+  /** Nombre del archivo sin extensión, p. ej. `branding-tarjetas` */
+  name: string;
+  /** Descripción de la imagen real. La versión CSS de reserva es decorativa. */
+  alt: string;
+  /** Proporción del hueco, p. ej. `4/3` */
+  ratio: string;
+  sizes?: string;
+  class?: string;
+}
+
+const {
+  name,
+  alt,
+  ratio,
+  sizes = '(min-width: 1024px) 40vw, 90vw',
+  class: className,
+} = Astro.props;
+
+const source = getServiceImage(name);
+---
+
+<div class:list={['relative overflow-hidden', className]} style={`aspect-ratio:${ratio}`}>
+  {
+    source ? (
+      <Image
+        src={source}
+        alt={alt}
+        widths={[480, 800, 1200]}
+        sizes={sizes}
+        class="size-full object-cover"
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <>
+        <div class="absolute inset-0" aria-hidden="true">
+          <slot />
+        </div>
+        {import.meta.env.DEV && (
+          <span class="border-mint-400/60 text-mint-300 absolute right-1.5 bottom-1.5 z-10 max-w-[90%] truncate border border-dashed bg-black/75 px-1.5 py-0.5 text-[10px] leading-none">
+            Hueco: {name}
+          </span>
+        )}
+      </>
+    )
+  }
+</div>

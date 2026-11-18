@@ -1,0 +1,165 @@
+---
+import Button from '@components/ui/Button.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { ServiceOfferData } from '@data/service-pages';
+
+/**
+ * Cierre de la página: una oferta de entrada concreta y, al lado, una muestra
+ * del entregable. Enseñar el informe convence más que enumerarlo — va rotulado
+ * como ejemplo y con datos de una cuenta de muestra, nunca como un análisis
+ * real de quien está mirando.
+ */
+
+type Props = ServiceOfferData;
+
+const { eyebrow, title, highlight, description, bullets, sample, primary, secondary, note } =
+  Astro.props;
+---
+
+<section id="auditoria" class="bg-ink-950 scroll-mt-28 pb-24 lg:pb-32">
+  <div class="container-page">
+    <div
+      class="bg-deep-900 ring-mint-400/20 relative isolate overflow-hidden p-8 ring-1 ring-inset sm:p-10 lg:p-14"
+      data-reveal
+    >
+      <div
+        class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_80%_at_88%_0%,color-mix(in_oklab,var(--color-mint-400)_20%,transparent),transparent_70%)]"
+        aria-hidden="true"
+      >
+      </div>
+
+      <div class="grid gap-12 lg:grid-cols-[1fr_23rem] lg:items-center lg:gap-16">
+        <div>
+          <p class="font-display text-mint-400 text-sm font-semibold tracking-[0.2em] uppercase">
+            {eyebrow}
+          </p>
+
+          <h2 class="mt-4 text-3xl leading-[1.08] font-extrabold sm:text-4xl lg:text-5xl">
+            {title}
+            <span class="text-mint-400">{highlight}</span>
+          </h2>
+
+          {description && <p class="text-ink-200 mt-5 max-w-xl leading-relaxed">{description}</p>}
+
+          {/* Numeradas, no con "ticks": aquí son los tres pasos del entregable */}
+          <ol class="mt-9 flex flex-col gap-5">
+            {
+              bullets.map((bullet, index) => (
+                <li class="flex items-start gap-4">
+                  <span class="font-display text-mint-400 border-mint-400/30 mt-0.5 shrink-0 border-r pr-4 text-sm font-extrabold">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span class="text-ink-100 leading-relaxed">{bullet}</span>
+                </li>
+              ))
+            }
+          </ol>
+
+          <div class="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <Button href={primary.href} size="lg">{primary.label}</Button>
+
+            {
+              secondary && (
+                <Button
+                  href={secondary.href}
+                  variant="outline"
+                  size="lg"
+                  target={secondary.external ? '_blank' : undefined}
+                  rel={secondary.external ? 'noopener noreferrer' : undefined}
+                >
+                  {secondary.label}
+                </Button>
+              )
+            }
+          </div>
+
+          {
+            note && (
+              <p class="text-ink-400 mt-6 flex items-center gap-2 text-sm">
+                <Icon name="clock" size={15} class="shrink-0" />
+                {note}
+              </p>
+            )
+          }
+        </div>
+
+        {/* ---------- Muestra del informe ---------- */}
+        {
+          sample && (
+            <figure
+              class="report border-ink-700 bg-ink-900 border p-6 shadow-[0_35px_70px_-30px_rgba(0,0,0,0.95)]"
+              aria-label={`${sample.title}. ${sample.badge} ilustrativo del informe que se entrega.`}
+            >
+              <figcaption class="border-ink-700 flex items-start justify-between gap-3 border-b pb-4">
+                <span>
+                  <span class="font-display text-mint-400 flex items-center gap-2 text-sm font-bold">
+                    <Icon name="document" size={15} strokeWidth={1.8} />
+                    {sample.title}
+                  </span>
+                  <span class="text-ink-400 mt-1.5 block text-[11px]">{sample.subject}</span>
+                </span>
+                <span class="font-display border-ink-600 text-ink-400 shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-[0.12em] uppercase">
+                  {sample.badge}
+                </span>
+              </figcaption>
+
+              <ul class="mt-5 flex flex-col gap-4" aria-hidden="true">
+                {sample.rows.map((row) => (
+                  <li>
+                    <div class="flex items-baseline justify-between gap-3">
+                      <span class="text-ink-200 text-[13px]">{row.label}</span>
+                      <span class="font-display text-ink-100 text-[13px] font-bold">
+                        {row.score}
+                        <span class="text-ink-400 font-normal">/{row.max}</span>
+                      </span>
+                    </div>
+                    {/* Puntuación por segmentos: se lee como una ficha, no como una barra de carga */}
+                    <div class="mt-2 flex gap-1">
+                      {Array.from({ length: row.max }, (_, index) => (
+                        <span
+                          class:list={[
+                            'h-1.5 flex-1 rounded-[1px]',
+                            index < row.score ? 'bg-mint-400' : 'bg-ink-700',
+                          ]}
+                        />
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <p class="border-mint-400 text-ink-100 mt-6 border-l-2 pl-4 text-[13px] leading-relaxed">
+                {sample.verdict}
+              </p>
+
+              <p class="border-ink-700 text-mint-400 font-display mt-5 border-t pt-4 text-[11px] font-semibold tracking-[0.08em] uppercase">
+                {sample.footer}
+              </p>
+            </figure>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* La hoja va ligeramente girada, como dejada encima de la mesa.
+     Se endereza al pasar el ratón. */
+  @media (width >= 64rem) {
+    .report {
+      rotate: 1.6deg;
+      transition: rotate 0.5s var(--ease-out-expo);
+    }
+
+    .report:hover {
+      rotate: 0deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .report {
+      transition: none;
+    }
+  }
+</style>

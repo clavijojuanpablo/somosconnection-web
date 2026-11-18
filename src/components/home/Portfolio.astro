@@ -1,0 +1,161 @@
+---
+import Aurora from '@components/ui/Aurora.astro';
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Button from '@components/ui/Button.astro';
+import Icon from '@components/ui/Icon.astro';
+import ProjectCard from '@components/ui/ProjectCard.astro';
+import { HOME_PROJECTS, ACTIVE_CATEGORIES } from '@data/projects';
+
+/** Con una sola categoría real, los filtros no filtran nada: se esconden */
+const showFilters = ACTIVE_CATEGORIES.length > 2;
+---
+
+<section id="portafolio" class="bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
+  <Aurora />
+
+  <div class="container-page">
+    <SectionHeading
+      eyebrow="Portafolio"
+      title="Proyectos"
+      highlight="Destacados"
+      description="Explora una selección de trabajos en los que hemos unido diseño, estrategia y ejecución para construir marcas más sólidas y experiencias digitales con impacto."
+    />
+  </div>
+
+  <!-- Filtros por categoría -->
+  <div class="container-page mt-12" data-reveal hidden={!showFilters}>
+    <ul class="no-scrollbar -mx-5 flex snap-x gap-3 overflow-x-auto px-5 lg:justify-center">
+      {
+        ACTIVE_CATEGORIES.map((category, index) => (
+          <li class="shrink-0 snap-start">
+            <button
+              type="button"
+              class="font-display data-[active]:bg-mint-400 data-[active]:text-ink-950 data-[active]:border-mint-400 border-ink-600 text-ink-200 hover:border-mint-400 hover:text-mint-400 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-300"
+              data-filter={category.id}
+              data-active={index === 0 ? '' : undefined}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+            >
+              {category.label}
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <!-- Carrusel -->
+  <div class="relative mt-12" data-carousel>
+    <button
+      type="button"
+      class="bg-mint-400 text-ink-950 hover:bg-mint-300 absolute top-1/2 left-3 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full transition-all duration-300 disabled:pointer-events-none disabled:opacity-0 lg:left-6"
+      aria-label="Proyectos anteriores"
+      data-carousel-prev
+    >
+      <Icon name="chevronLeft" size={20} />
+    </button>
+
+    <button
+      type="button"
+      class="bg-mint-400 text-ink-950 hover:bg-mint-300 absolute top-1/2 right-3 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full transition-all duration-300 disabled:pointer-events-none disabled:opacity-0 lg:right-6"
+      aria-label="Proyectos siguientes"
+      data-carousel-next
+    >
+      <Icon name="chevronRight" size={20} />
+    </button>
+
+    <ul
+      class="no-scrollbar flex snap-x snap-mandatory items-center gap-4 overflow-x-auto scroll-smooth px-4 pb-2 lg:px-6"
+      data-carousel-track
+      tabindex="0"
+      aria-label="Carrusel de proyectos. Usa las flechas del teclado para desplazarte."
+    >
+      {
+        HOME_PROJECTS.map((project) => {
+          return (
+            <li
+              class:list={[
+                'shrink-0 snap-center',
+                // Los reels son verticales: una columna estrecha, no un tercio de la pantalla
+                project.video ? 'w-[13.5rem] sm:w-[15.5rem] lg:w-[16.5rem]' : 'w-[86vw] sm:w-[62vw] lg:w-[32.4%]',
+              ]}
+              data-project
+              data-category={project.category}
+            >
+              <ProjectCard project={project} showTag={showFilters} sizes="(min-width: 1024px) 32vw, (min-width: 640px) 62vw, 86vw" />
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <p class="text-ink-400 mt-6 text-center text-sm" data-carousel-empty hidden>
+      Todavía no hay proyectos en esta categoría.
+    </p>
+  </div>
+
+  <div class="container-page mt-14 flex justify-center" data-reveal>
+    <Button href="/portafolio" size="lg">Ver Portafolio</Button>
+  </div>
+</section>
+
+<script>
+  /**
+   * Carrusel de portafolio: scroll nativo con snap + filtros por categoría.
+   * Sin librerías; el desplazamiento táctil lo gestiona el navegador.
+   */
+  const root = document.querySelector<HTMLElement>('[data-carousel]');
+
+  if (root) {
+    const track = root.querySelector<HTMLElement>('[data-carousel-track]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]')!;
+    const empty = root.querySelector<HTMLElement>('[data-carousel-empty]')!;
+    const slides = Array.from(track.querySelectorAll<HTMLElement>('[data-project]'));
+    const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+
+    /** Ancho de una tarjeta + hueco: define el salto de las flechas */
+    const step = () => {
+      const visible = slides.find((slide) => !slide.hidden);
+      if (!visible) return track.clientWidth;
+      const gap = parseFloat(getComputedStyle(track).columnGap || '0');
+      return visible.getBoundingClientRect().width + gap;
+    };
+
+    const syncArrows = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max;
+    };
+
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', syncArrows, { passive: true });
+    window.addEventListener('resize', syncArrows, { passive: true });
+
+    filters.forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.filter!;
+
+        filters.forEach((other) => {
+          const isActive = other === button;
+          other.toggleAttribute('data-active', isActive);
+          other.setAttribute('aria-pressed', String(isActive));
+        });
+
+        let shown = 0;
+        slides.forEach((slide) => {
+          const match = target === 'todos' || slide.dataset.category === target;
+          slide.hidden = !match;
+          if (match) shown += 1;
+        });
+
+        empty.hidden = shown > 0;
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+        // El scroll suave es asíncrono: recalcula al terminar
+        setTimeout(syncArrows, 350);
+      });
+    });
+
+    syncArrows();
+  }
+</script>

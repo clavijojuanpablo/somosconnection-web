@@ -1,0 +1,351 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Button from '@components/ui/Button.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { IconName } from '@components/ui/icons';
+import type { AiRaceData } from '@data/service-pages';
+
+/**
+ * «Sin IA vs con IA» como una carrera. Cada tarea del día a día es una prueba
+ * con dos pistas: el corredor sin IA avanza a paso de tortuga mientras el de
+ * la IA cruza la meta, deja un destello y un «listo». Se repite en bucle, cada
+ * tarjeta con su propio desfase, así que la sección respira sin llamar la
+ * atención sobre un solo punto.
+ *
+ * Solo CSS. Las pistas son decorativas (aria-hidden): lo que lee un lector de
+ * pantalla es el texto de cada carril, que lleva todo el significado.
+ */
+
+type Props = AiRaceData;
+
+const { eyebrow, title, highlight, description, slowLabel, fastLabel, rows, cta } = Astro.props;
+
+/** Icono de cada prueba, por orden: mensajes, vídeo, texto y foto */
+const ICONS: IconName[] = ['chat', 'video', 'pencil', 'sparkles'];
+---
+
+<section class="race bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
+  <div class="race__grid absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_55%_40%_at_50%_0%,color-mix(in_oklab,var(--color-volt-400)_14%,transparent),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page">
+    <SectionHeading
+      eyebrow={eyebrow}
+      title={title}
+      highlight={highlight}
+      description={description}
+    />
+
+    <ul class="mt-14 grid gap-5 lg:mt-16 lg:grid-cols-2">
+      {
+        rows.map((row, index) => (
+          <li
+            class="card border-ink-700 bg-ink-900/80 relative overflow-hidden rounded-2xl border p-6 backdrop-blur-sm sm:p-7"
+            style={`--i:${index}`}
+            data-reveal
+          >
+            <div class="flex items-center gap-3">
+              <span class="bg-deep-800 text-mint-400 grid size-9 place-items-center rounded-lg" aria-hidden="true">
+                <Icon name={ICONS[index % ICONS.length]} size={17} strokeWidth={1.8} />
+              </span>
+              <h3 class="text-lg font-bold">{row.topic}</h3>
+            </div>
+
+            {/* Pista sin IA */}
+            <div class="mt-6">
+              <div class="flex items-center gap-3">
+                <span class="font-display text-ink-400 w-14 shrink-0 text-[10px] font-bold tracking-[0.14em] uppercase">
+                  {slowLabel}
+                </span>
+                <span class="track bg-ink-700 relative h-2 flex-1 rounded-full" aria-hidden="true">
+                  <span class="fill fill--slow bg-ink-400/60 absolute inset-y-0 left-0 rounded-full" />
+                  <span class="runner runner--slow bg-ink-200 absolute top-1/2 size-3.5 rounded-full" />
+                  <span class="bg-ink-600 absolute top-1/2 right-0 h-4 w-0.5 -translate-y-1/2" />
+                </span>
+              </div>
+              <p class="text-ink-400 mt-2.5 pl-[4.25rem] text-[13px] leading-snug">{row.slow}</p>
+            </div>
+
+            {/* Pista con IA: el margen deja sitio al «Listo» que salta sobre la meta */}
+            <div class="mt-9">
+              <div class="flex items-center gap-3">
+                <span class="font-display text-mint-400 w-14 shrink-0 text-[10px] font-bold tracking-[0.14em] uppercase">
+                  {fastLabel}
+                </span>
+                <span class="track bg-ink-700 relative h-2 flex-1 rounded-full" aria-hidden="true">
+                  <span class="fill fill--fast absolute inset-y-0 left-0 rounded-full" />
+                  <span class="runner runner--fast absolute top-1/2 size-4 rounded-full">
+                    <span class="burst absolute inset-0 rounded-full" />
+                  </span>
+                  <span class="bg-mint-400 absolute top-1/2 right-0 h-4 w-0.5 -translate-y-1/2" />
+                  <span class="done bg-mint-400 text-ink-950 font-display absolute -top-7 right-0 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold">
+                    <Icon name="check" size={10} strokeWidth={3.5} />
+                    Listo
+                  </span>
+                </span>
+              </div>
+              <p class="mt-2.5 pl-[4.25rem] text-[14px] leading-snug font-medium text-white">
+                {row.fast}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      cta && (
+        <div class="mt-12 flex justify-center" data-reveal>
+          <Button href={cta.href} size="lg">
+            {cta.label}
+          </Button>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .race__grid {
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--color-ink-400) 10%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--color-ink-400) 10%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 75% 65% at 50% 40%, #000, transparent 85%);
+  }
+
+  /* ---------- Corredores ---------- */
+  .runner {
+    left: 0;
+    translate: -50% -50%;
+  }
+
+  .runner--slow {
+    animation: crawl 9s linear infinite;
+    animation-delay: calc(var(--i) * -2.2s);
+  }
+
+  .fill--slow {
+    animation: crawl-fill 9s linear infinite;
+    animation-delay: calc(var(--i) * -2.2s);
+  }
+
+  .runner--fast {
+    background: #fff;
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--color-mint-400) 55%, transparent),
+      0 0 22px 4px var(--color-mint-400);
+    animation: dash 9s var(--ease-out-expo) infinite;
+    animation-delay: calc(var(--i) * -2.2s);
+  }
+
+  .fill--fast {
+    background: linear-gradient(90deg, var(--color-volt-400), var(--color-mint-400));
+    box-shadow: 0 0 14px color-mix(in oklab, var(--color-mint-400) 55%, transparent);
+    animation: dash-fill 9s var(--ease-out-expo) infinite;
+    animation-delay: calc(var(--i) * -2.2s);
+  }
+
+  /* Sin IA: 15 % del camino en todo el ciclo. Con IA: la meta en el 22 %. */
+  @keyframes crawl {
+    0% {
+      left: 0;
+      opacity: 1;
+    }
+    88% {
+      left: 15%;
+      opacity: 1;
+    }
+    94% {
+      left: 15%;
+      opacity: 0;
+    }
+    94.01%,
+    99.9% {
+      left: 0;
+      opacity: 0;
+    }
+    100% {
+      left: 0;
+      opacity: 1;
+    }
+  }
+
+  @keyframes crawl-fill {
+    0% {
+      width: 0;
+      opacity: 1;
+    }
+    88% {
+      width: 15%;
+      opacity: 1;
+    }
+    94% {
+      width: 15%;
+      opacity: 0;
+    }
+    94.01%,
+    99.9% {
+      width: 0;
+      opacity: 0;
+    }
+    100% {
+      width: 0;
+      opacity: 1;
+    }
+  }
+
+  @keyframes dash {
+    0% {
+      left: 0;
+      opacity: 1;
+    }
+    22% {
+      left: 100%;
+      opacity: 1;
+    }
+    88% {
+      left: 100%;
+      opacity: 1;
+    }
+    94% {
+      left: 100%;
+      opacity: 0;
+    }
+    94.01%,
+    99.9% {
+      left: 0;
+      opacity: 0;
+    }
+    100% {
+      left: 0;
+      opacity: 1;
+    }
+  }
+
+  @keyframes dash-fill {
+    0% {
+      width: 0;
+      opacity: 1;
+    }
+    22% {
+      width: 100%;
+      opacity: 1;
+    }
+    88% {
+      width: 100%;
+      opacity: 1;
+    }
+    94% {
+      width: 100%;
+      opacity: 0;
+    }
+    94.01%,
+    99.9% {
+      width: 0;
+      opacity: 0;
+    }
+    100% {
+      width: 0;
+      opacity: 1;
+    }
+  }
+
+  /* Destello al cruzar la meta */
+  .burst {
+    border: 2px solid var(--color-mint-300);
+    opacity: 0;
+    animation: burst 9s ease-out infinite;
+    animation-delay: calc(var(--i) * -2.2s);
+  }
+
+  @keyframes burst {
+    0%,
+    21% {
+      opacity: 0;
+      transform: scale(1);
+    }
+    22% {
+      opacity: 1;
+    }
+    32%,
+    100% {
+      opacity: 0;
+      transform: scale(4.5);
+    }
+  }
+
+  /* «Listo» salta cuando llega y se queda hasta el final del ciclo */
+  .done {
+    opacity: 0;
+    animation: done 9s ease infinite;
+    animation-delay: calc(var(--i) * -2.2s);
+  }
+
+  @keyframes done {
+    0%,
+    21% {
+      opacity: 0;
+      transform: translateY(6px) scale(0.8);
+    }
+    26%,
+    88% {
+      opacity: 1;
+      transform: none;
+    }
+    94%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Al pasar el ratón la tarjeta se ilumina con el degradado de la IA */
+  .card {
+    transition:
+      border-color 0.4s var(--ease-out-expo),
+      box-shadow 0.4s var(--ease-out-expo);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      border-color: color-mix(in oklab, var(--color-mint-400) 45%, transparent);
+      box-shadow: 0 30px 60px -40px var(--color-volt-400);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .runner,
+    .fill,
+    .burst,
+    .done {
+      animation: none;
+    }
+
+    .runner--slow {
+      left: 15%;
+    }
+    .fill--slow {
+      width: 15%;
+    }
+    .runner--fast {
+      left: 100%;
+    }
+    .fill--fast {
+      width: 100%;
+    }
+    .done {
+      opacity: 1;
+    }
+    .burst {
+      display: none;
+    }
+
+    .card {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,173 @@
+---
+import Icon from '@components/ui/Icon.astro';
+
+/**
+ * SEO integrado: alguien escribe una búsqueda y, en bucle, «tu web» sube de la
+ * tercera posición a la primera empujando a las demás. Las filas se colocan
+ * con `--from` / `--to` (posición en la lista) y una sola animación las mueve.
+ */
+const RESULTS = [
+  { name: 'Otro resultado', url: 'competidor.com', from: 0, to: 1, ours: false },
+  { name: 'Otro resultado', url: 'directorio.es', from: 1, to: 2, ours: false },
+  { name: 'Tu web', url: 'tunegocio.com', from: 2, to: 0, ours: true },
+];
+---
+
+<div class="seo" aria-hidden="true">
+  <!-- Buscador -->
+  <div class="border-ink-600 bg-ink-950 flex items-center gap-3 rounded-full border px-4 py-2.5">
+    <Icon name="search" size={15} class="text-ink-400 shrink-0" />
+    <span class="seo__typed font-display block overflow-hidden text-[13px] whitespace-nowrap">
+      la mejor opción cerca de mí
+    </span>
+    <span class="seo__caret bg-mint-400 -ml-2 h-4 w-px"></span>
+  </div>
+
+  <!-- Resultados: se colocan con translate según su posición -->
+  <div class="seo__list relative mt-4 h-[11.6rem]">
+    {
+      RESULTS.map((result) => (
+        <div
+          class:list={[
+            'seo__row absolute inset-x-0 top-0 flex h-[3.5rem] items-center gap-3 rounded-xl border px-4',
+            result.ours
+              ? 'seo__row--ours border-mint-400/60 bg-deep-800'
+              : 'border-ink-700 bg-ink-900',
+          ]}
+          style={`--from:${result.from};--to:${result.to}`}
+        >
+          <span
+            class:list={[
+              'grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-bold',
+              result.ours ? 'bg-mint-400 text-ink-950' : 'bg-ink-700 text-ink-200',
+            ]}
+          >
+            <span class="seo__pos seo__pos--from [grid-area:1/1]">{result.from + 1}</span>
+            <span class="seo__pos seo__pos--to [grid-area:1/1]">{result.to + 1}</span>
+          </span>
+          <span class="min-w-0">
+            <span
+              class:list={[
+                'font-display block truncate text-[13px] font-bold',
+                result.ours && 'text-mint-300',
+              ]}
+            >
+              {result.name}
+            </span>
+            <span class="text-ink-400 block truncate text-[11px]">{result.url}</span>
+          </span>
+          {result.ours && (
+            <span class="font-display text-mint-400 ml-auto text-[10px] font-bold tracking-[0.14em] uppercase">
+              Tu web
+            </span>
+          )}
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .seo__row {
+    --step: 3.9rem;
+    translate: 0 calc(var(--from) * var(--step));
+    animation: climb 10s var(--ease-out-expo) infinite;
+  }
+
+  @keyframes climb {
+    0%,
+    34% {
+      translate: 0 calc(var(--from) * var(--step));
+    }
+    46%,
+    88% {
+      translate: 0 calc(var(--to) * var(--step));
+    }
+    100% {
+      translate: 0 calc(var(--from) * var(--step));
+    }
+  }
+
+  /* La búsqueda se escribe letra a letra y se queda */
+  .seo__typed {
+    width: 0;
+    animation: typing 10s steps(26) infinite;
+  }
+
+  @keyframes typing {
+    0% {
+      width: 0;
+    }
+    26%,
+    90% {
+      width: 26ch;
+    }
+    100% {
+      width: 0;
+    }
+  }
+
+  .seo__caret {
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* El número de posición cambia a la vez que la fila se mueve */
+  .seo__pos--from {
+    animation: pos-from 10s steps(1) infinite;
+  }
+
+  .seo__pos--to {
+    animation: pos-to 10s steps(1) infinite;
+  }
+
+  @keyframes pos-from {
+    0% {
+      opacity: 1;
+    }
+    40% {
+      opacity: 0;
+    }
+    94% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pos-to {
+    0% {
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    94% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seo__row {
+      animation: none;
+      translate: 0 calc(var(--to) * var(--step));
+    }
+
+    .seo__typed {
+      animation: none;
+      width: 26ch;
+    }
+
+    .seo__caret,
+    .seo__pos {
+      animation: none;
+    }
+
+    .seo__pos--from {
+      opacity: 0;
+    }
+  }
+</style>

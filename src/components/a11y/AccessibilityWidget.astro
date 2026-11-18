@@ -1,0 +1,1313 @@
+---
+import '@fontsource/atkinson-hyperlegible/latin-400.css';
+import '@fontsource/atkinson-hyperlegible/latin-700.css';
+import '@/styles/a11y.css';
+import Icon from '@components/ui/Icon.astro';
+import type { IconName } from '@components/ui/icons';
+
+/**
+ * Widget de accesibilidad de Somos Connection: un botón fijo en la esquina
+ * inferior izquierda que abre un panel para adaptar la web a cada persona
+ * (tamaño y espaciado del texto, fuente legible, contraste, escala de grises,
+ * resaltados, foco, cursor grande, guía de lectura, sin animaciones, sin
+ * imágenes y lectura en voz alta), con cuatro perfiles rápidos.
+ *
+ * ARQUITECTURA
+ *  · El estado son atributos `data-a11y-*` en <html>. Todo el efecto lo hacen
+ *    las reglas de `styles/a11y.css`; el JS solo escribe atributos, guarda en
+ *    localStorage y gestiona lo que no se puede hacer con CSS (la guía de
+ *    lectura que sigue al puntero y la voz).
+ *  · Un mini-script en el <head> (BaseLayout) vuelca lo guardado ANTES del
+ *    primer pintado, para que la página no parpadee al cargar.
+ *  · Es de los pocos scripts «imprescindibles» del proyecto: sin JS no habría
+ *    persistencia ni panel. Pesa unos pocos KB y no carga nada hasta que se usa
+ *    (la fuente legible solo se descarga si se activa).
+ *
+ * ACCESIBILIDAD DEL PROPIO WIDGET
+ *  · Botón con `aria-expanded`/`aria-controls`; panel `role="dialog"` no modal
+ *    (se puede seguir usando la página con él abierto, que es justo para lo que
+ *    sirve); Esc lo cierra y devuelve el foco al botón; atajo Alt + A.
+ *  · Interruptores con `role="switch"`, selector de contraste con
+ *    `role="radiogroup"`, perfiles con `aria-pressed`, y una región `aria-live`
+ *    que anuncia cada cambio.
+ *  · Objetivos táctiles de al menos 44 px, tamaños en rem (crece con el ajuste
+ *    de texto) y panel con scroll propio.
+ *  · Va justo después del contenido pero hay un enlace de salto al principio
+ *    del documento ("Abrir opciones de accesibilidad") para quien navega con
+ *    teclado.
+ *  · `#a11y-root` está excluido de los ajustes de espaciado, filtros y
+ *    resaltados, para que el panel siga legible con cualquier configuración.
+ */
+
+interface Toggle {
+  key: string;
+  icon: IconName;
+  label: string;
+  /** Solo se pinta si el navegador lo soporta (p. ej. la voz) */
+  needs?: 'speech';
+}
+
+interface Step {
+  key: string;
+  icon: IconName;
+  label: string;
+  values: string[];
+}
+
+const STEPS: Step[] = [
+  { key: 'size', icon: 'textSize', label: 'Tamaño del texto', values: ['100 %', '112 %', '125 %', '150 %', '175 %'] },
+  { key: 'ls', icon: 'letterSpacing', label: 'Espaciado de letras', values: ['Normal', 'Poco', 'Medio', 'Mucho'] },
+  { key: 'lh', icon: 'lineHeight', label: 'Interlineado', values: ['Normal', 'Amplio', 'Muy amplio', 'Máximo'] },
+];
+
+const GROUPS: { title: string; toggles: Toggle[] }[] = [
+  { title: 'Color', toggles: [
+    { key: 'gray', icon: 'grayscale', label: 'Escala de grises' },
+    { key: 'invert', icon: 'invert', label: 'Invertir colores' },
+  ] },
+  { title: 'Navegación y lectura', toggles: [
+    { key: 'links', icon: 'link', label: 'Resaltar enlaces' },
+    { key: 'headings', icon: 'heading', label: 'Resaltar títulos' },
+    { key: 'focus', icon: 'focus', label: 'Foco reforzado' },
+    { key: 'cursor', icon: 'cursor', label: 'Cursor grande' },
+    { key: 'guide', icon: 'ruler', label: 'Guía de lectura' },
+    { key: 'speak', icon: 'speaker', label: 'Leer en voz alta', needs: 'speech' },
+  ] },
+  { title: 'Movimiento y contenido', toggles: [
+    { key: 'stop', icon: 'pause', label: 'Pausar animaciones' },
+    { key: 'img', icon: 'imageOff', label: 'Ocultar imágenes' },
+  ] },
+];
+
+const CONTRAST = [
+  { value: 'none', label: 'Normal' },
+  { value: 'high', label: 'Alto' },
+  { value: 'light', label: 'Claro' },
+];
+
+/** Perfiles rápidos: cada uno es un conjunto de ajustes que sustituye al actual */
+const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: Record<string, string> }[] = [
+  { id: 'vision', icon: 'eye', label: 'Baja visión', hint: 'Texto grande y contraste alto', set: { size: '3', contrast: 'high', links: '1', focus: '1', cursor: '1' } },
+  { id: 'dislexia', icon: 'typeface', label: 'Dislexia', hint: 'Fuente legible y más aire', set: { font: '1', ls: '2', lh: '2', size: '1', guide: '1' } },
+  { id: 'foco', icon: 'target', label: 'Foco y calma', hint: 'Sin animaciones ni distracciones', set: { stop: '1', guide: '1', headings: '1', links: '1' } },
+  { id: 'motriz', icon: 'keyboard', label: 'Motriz y teclado', hint: 'Foco y cursor reforzados', set: { focus: '1', cursor: '1', links: '1', size: '1' } },
+];
+---
+
+<div id="a11y-root">
+  <!-- Destino del enlace de salto «Abrir opciones de accesibilidad» (BaseLayout). Con JS el
+       clic se intercepta y abre el panel; sin JS el enlace al menos aterriza junto al botón. -->
+  <span id="a11y-widget" tabindex="-1"></span>
+
+  <!-- ============ Botón ============ -->
+  <button
+    id="a11y-trigger"
+    type="button"
+    class="a11y-trigger"
+    aria-expanded="false"
+    aria-controls="a11y-panel"
+    aria-haspopup="dialog"
+  >
+    <span class="a11y-trigger__ring" aria-hidden="true"></span>
+    <Icon name="a11y" size={32} strokeWidth={1.7} />
+    <span class="a11y-trigger__count" data-a11y-count hidden aria-hidden="true">0</span>
+    <span class="sr-only">Opciones de accesibilidad</span>
+    <span class="a11y-trigger__tip" aria-hidden="true">Accesibilidad</span>
+  </button>
+
+  <!-- ============ Panel ============ -->
+  <section
+    id="a11y-panel"
+    class="a11y-panel"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="a11y-title"
+    hidden
+  >
+    <header class="a11y-head">
+      <span class="a11y-head__icon" aria-hidden="true"><Icon name="a11y" size={24} strokeWidth={1.7} /></span>
+      <div class="min-w-0 flex-1">
+        <h2 id="a11y-title" tabindex="-1" class="a11y-head__title">Accesibilidad</h2>
+        <p class="a11y-head__sub">Adapta la web a cómo lees y navegas mejor</p>
+      </div>
+      <button type="button" class="a11y-icon-btn" data-a11y-reset aria-label="Restablecer todos los ajustes">
+        <Icon name="reset" size={18} strokeWidth={1.8} />
+      </button>
+      <button type="button" class="a11y-icon-btn" data-a11y-close aria-label="Cerrar opciones de accesibilidad">
+        <Icon name="close" size={18} strokeWidth={2} />
+      </button>
+    </header>
+
+    <div class="a11y-body">
+      <!-- Perfiles -->
+      <section aria-labelledby="a11y-h-profiles">
+        <h3 id="a11y-h-profiles" class="a11y-h">Perfiles rápidos</h3>
+        <div class="a11y-profiles">
+          {
+            PROFILES.map((profile) => (
+              <button
+                type="button"
+                class="a11y-profile"
+                aria-pressed="false"
+                data-a11y-profile={profile.id}
+                data-set={JSON.stringify(profile.set)}
+                data-label={profile.label}
+              >
+                <Icon name={profile.icon} size={20} strokeWidth={1.7} />
+                <span class="a11y-profile__text">
+                  <span class="a11y-profile__label">{profile.label}</span>
+                  <span class="a11y-profile__hint">{profile.hint}</span>
+                </span>
+              </button>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Texto -->
+      <section aria-labelledby="a11y-h-text">
+        <h3 id="a11y-h-text" class="a11y-h">Texto</h3>
+        <div class="a11y-steps">
+          {
+            STEPS.map((step) => (
+              <div class="a11y-step" data-a11y-step={step.key} data-values={JSON.stringify(step.values)} data-label={step.label}>
+                <span class="a11y-step__icon" aria-hidden="true"><Icon name={step.icon} size={20} strokeWidth={1.7} /></span>
+                <span class="a11y-step__main">
+                  <span class="a11y-step__label" id={`a11y-l-${step.key}`}>{step.label}</span>
+                  <span class="a11y-step__dots" aria-hidden="true">
+                    {step.values.map((_, index) => <i data-dot={index} />)}
+                  </span>
+                </span>
+                <span class="a11y-step__ctrl" role="group" aria-labelledby={`a11y-l-${step.key}`}>
+                  <button type="button" class="a11y-step__btn" data-a11y-step-btn={step.key} data-dir="-1" aria-label={`Reducir: ${step.label}`}>
+                    <Icon name="minus" size={16} strokeWidth={2.4} />
+                  </button>
+                  <output class="a11y-step__value" data-a11y-value>{step.values[0]}</output>
+                  <button type="button" class="a11y-step__btn" data-a11y-step-btn={step.key} data-dir="1" aria-label={`Aumentar: ${step.label}`}>
+                    <Icon name="plus" size={16} strokeWidth={2.4} />
+                  </button>
+                </span>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="a11y-tiles mt-3">
+          <button
+            type="button"
+            role="switch"
+            aria-checked="false"
+            class="a11y-tile"
+            data-a11y-toggle="font"
+            data-label="Fuente legible"
+          >
+            <span class="a11y-tile__top">
+              <Icon name="typeface" size={20} strokeWidth={1.7} />
+              <span class="a11y-sw" aria-hidden="true"></span>
+            </span>
+            <span class="a11y-tile__label">Fuente legible</span>
+            <span class="a11y-tile__state" data-a11y-state>Desactivado</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Contraste -->
+      <section aria-labelledby="a11y-h-color">
+        <h3 id="a11y-h-color" class="a11y-h">Color</h3>
+
+        <div class="a11y-choice" role="radiogroup" aria-labelledby="a11y-l-contrast" data-a11y-choice="contrast" data-label="Contraste">
+          <span class="a11y-choice__label" id="a11y-l-contrast">
+            <Icon name="contrast" size={20} strokeWidth={1.7} />
+            Contraste
+          </span>
+          <div class="a11y-choice__opts">
+            {
+              CONTRAST.map((option) => (
+                <button type="button" role="radio" aria-checked={option.value === 'none' ? 'true' : 'false'} data-value={option.value} data-text={option.label}>
+                  {option.label}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="a11y-tiles mt-3">
+          {
+            GROUPS[0].toggles.map((toggle) => (
+              <button type="button" role="switch" aria-checked="false" class="a11y-tile" data-a11y-toggle={toggle.key} data-label={toggle.label}>
+                <span class="a11y-tile__top">
+                  <Icon name={toggle.icon} size={20} strokeWidth={1.7} />
+                  <span class="a11y-sw" aria-hidden="true"></span>
+                </span>
+                <span class="a11y-tile__label">{toggle.label}</span>
+                <span class="a11y-tile__state" data-a11y-state>Desactivado</span>
+              </button>
+            ))
+          }
+        </div>
+      </section>
+
+      {
+        GROUPS.slice(1).map((group, groupIndex) => (
+          <section aria-labelledby={`a11y-h-g${groupIndex}`}>
+            <h3 id={`a11y-h-g${groupIndex}`} class="a11y-h">{group.title}</h3>
+            <div class="a11y-tiles">
+              {
+                group.toggles.map((toggle) => (
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked="false"
+                    class="a11y-tile"
+                    data-a11y-toggle={toggle.key}
+                    data-label={toggle.label}
+                    data-needs={toggle.needs}
+                  >
+                    <span class="a11y-tile__top">
+                      <Icon name={toggle.icon} size={20} strokeWidth={1.7} />
+                      <span class="a11y-sw" aria-hidden="true"></span>
+                    </span>
+                    <span class="a11y-tile__label">{toggle.label}</span>
+                    <span class="a11y-tile__state" data-a11y-state>Desactivado</span>
+                  </button>
+                ))
+              }
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    <footer class="a11y-foot">
+      <button type="button" class="a11y-reset" data-a11y-reset>
+        <Icon name="reset" size={16} strokeWidth={2} />
+        Restablecer todo
+      </button>
+      <p>
+        Atajo: <kbd>Alt</kbd> + <kbd>A</kbd> ·
+        <a href="/servicios/accesibilidad">Accesibilidad en tu web</a>
+      </p>
+    </footer>
+
+    <p class="sr-only" role="status" aria-live="polite" data-a11y-status></p>
+  </section>
+</div>
+
+<style>
+  /* ---------- Contenedor: ancla las dos piezas fijas ---------- */
+  #a11y-root {
+    --gap: max(1rem, env(safe-area-inset-left));
+    --gap-b: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  /* ---------- Botón ---------- */
+  .a11y-trigger {
+    position: fixed;
+    left: var(--gap);
+    bottom: var(--gap-b);
+    z-index: 70;
+    display: grid;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 9999px;
+    border: 3px solid var(--color-ink-950);
+    background: var(--color-mint-400);
+    color: var(--color-ink-950);
+    box-shadow:
+      0 0 0 2px var(--color-mint-400),
+      0 14px 34px -8px color-mix(in oklab, var(--color-mint-400) 65%, transparent),
+      0 6px 18px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    transition:
+      transform 0.3s var(--ease-out-expo),
+      background-color 0.25s var(--ease-out-expo);
+  }
+
+  .a11y-trigger:hover {
+    transform: scale(1.08);
+    background: var(--color-mint-300);
+  }
+
+  .a11y-trigger:active {
+    transform: scale(0.96);
+  }
+
+  .a11y-trigger:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
+
+  /* Anillo que late: invita a pulsarlo hasta que se abre por primera vez */
+  .a11y-trigger__ring {
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 2px solid var(--color-mint-400);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #a11y-root[data-nudge] .a11y-trigger__ring {
+    animation: a11y-ping 2.4s ease-out 4;
+  }
+
+  @keyframes a11y-ping {
+    0% {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.7);
+    }
+  }
+
+  /* Contador de ajustes activos */
+  .a11y-trigger__count {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.35rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.4rem;
+    height: 1.4rem;
+    padding-inline: 0.3rem;
+    border-radius: 9999px;
+    background: var(--color-ink-950);
+    border: 2px solid var(--color-mint-400);
+    color: var(--color-mint-400);
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .a11y-trigger__count[hidden] {
+    display: none;
+  }
+
+  /* Etiqueta al pasar el ratón; con `nudge` se enseña sola unos segundos */
+  .a11y-trigger__tip {
+    position: absolute;
+    left: calc(100% + 0.75rem);
+    top: 50%;
+    translate: -6px -50%;
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.6rem;
+    background: var(--color-ink-950);
+    color: #fff;
+    border: 1px solid var(--color-ink-600);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.25s var(--ease-out-expo),
+      translate 0.3s var(--ease-out-expo);
+  }
+
+  .a11y-trigger:hover .a11y-trigger__tip,
+  .a11y-trigger:focus-visible .a11y-trigger__tip {
+    opacity: 1;
+    translate: 0 -50%;
+  }
+
+  #a11y-root[data-nudge] .a11y-trigger__tip {
+    animation: a11y-tip 7s ease 1.2s both;
+  }
+
+  @keyframes a11y-tip {
+    0%,
+    100% {
+      opacity: 0;
+      translate: -6px -50%;
+    }
+    8%,
+    88% {
+      opacity: 1;
+      translate: 0 -50%;
+    }
+  }
+
+  #a11y-root:has([aria-expanded='true']) .a11y-trigger__tip {
+    display: none;
+  }
+
+  /* ---------- Panel ---------- */
+  .a11y-panel {
+    position: fixed;
+    left: var(--gap);
+    bottom: calc(var(--gap-b) + 4.6rem);
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    width: min(25rem, calc(100vw - 2 * var(--gap)));
+    max-height: calc(100dvh - var(--gap-b) - 6rem);
+    border-radius: 1.4rem;
+    border: 1px solid var(--color-ink-600);
+    background: var(--color-ink-900);
+    color: var(--color-ink-100);
+    box-shadow:
+      0 40px 90px -20px rgba(0, 0, 0, 0.85),
+      0 0 0 1px color-mix(in oklab, var(--color-mint-400) 18%, transparent);
+    overflow: hidden;
+    transform-origin: bottom left;
+  }
+
+  .a11y-panel[hidden] {
+    display: none;
+  }
+
+  #a11y-root[data-open] .a11y-panel {
+    animation: a11y-open 0.45s var(--ease-out-expo);
+  }
+
+  @keyframes a11y-open {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.94);
+    }
+  }
+
+  /* Cabecera */
+  .a11y-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1.1rem 1.1rem 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-ink-700);
+    background:
+      radial-gradient(
+        ellipse 80% 140% at 0% 0%,
+        color-mix(in oklab, var(--color-mint-400) 20%, transparent),
+        transparent 70%
+      ),
+      var(--color-ink-900);
+  }
+
+  .a11y-head__icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 0.9rem;
+    background: var(--color-mint-400);
+    color: var(--color-ink-950);
+  }
+
+  .a11y-head__title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.1;
+    outline: none;
+  }
+
+  .a11y-head__sub {
+    margin-top: 0.2rem;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    color: var(--color-ink-200);
+  }
+
+  .a11y-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 0.8rem;
+    border: 1px solid var(--color-ink-600);
+    background: var(--color-ink-800);
+    color: var(--color-ink-100);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      color 0.2s var(--ease-out-expo),
+      border-color 0.2s var(--ease-out-expo);
+  }
+
+  .a11y-icon-btn:hover {
+    background: var(--color-mint-400);
+    border-color: var(--color-mint-400);
+    color: var(--color-ink-950);
+  }
+
+  /* Cuerpo con scroll propio */
+  .a11y-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 1.1rem 1.25rem 1.25rem;
+    scrollbar-width: thin;
+  }
+
+  .a11y-h {
+    margin-bottom: 0.7rem;
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-mint-300);
+  }
+
+  /* ---------- Perfiles ---------- */
+  .a11y-profiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .a11y-profile {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    min-height: 4.4rem;
+    padding: 0.8rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--color-ink-600);
+    background: var(--color-ink-800);
+    color: var(--color-ink-100);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--ease-out-expo),
+      border-color 0.25s var(--ease-out-expo),
+      transform 0.25s var(--ease-out-expo);
+  }
+
+  .a11y-profile :global(svg) {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+    color: var(--color-mint-400);
+  }
+
+  .a11y-profile__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .a11y-profile__label {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .a11y-profile__hint {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    color: var(--color-ink-200);
+  }
+
+  .a11y-profile:hover {
+    border-color: var(--color-mint-400);
+    transform: translateY(-1px);
+  }
+
+  .a11y-profile[aria-pressed='true'] {
+    background: color-mix(in oklab, var(--color-mint-400) 16%, var(--color-ink-800));
+    border-color: var(--color-mint-400);
+    box-shadow: inset 0 0 0 1px var(--color-mint-400);
+  }
+
+  /* ---------- Escalones (tamaño, letras, interlineado) ---------- */
+  .a11y-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .a11y-step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 0.75rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--color-ink-600);
+    background: var(--color-ink-800);
+  }
+
+  .a11y-step__icon {
+    color: var(--color-mint-400);
+    flex-shrink: 0;
+  }
+
+  .a11y-step__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .a11y-step__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .a11y-step__dots {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .a11y-step__dots i {
+    display: block;
+    width: 100%;
+    max-width: 1.4rem;
+    height: 0.3rem;
+    border-radius: 9999px;
+    background: var(--color-ink-600);
+    transition: background-color 0.25s var(--ease-out-expo);
+  }
+
+  .a11y-step__dots i[data-on] {
+    background: var(--color-mint-400);
+  }
+
+  .a11y-step__ctrl {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .a11y-step__btn {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.7rem;
+    border: 1px solid var(--color-ink-600);
+    background: var(--color-ink-900);
+    color: var(--color-ink-100);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      color 0.2s var(--ease-out-expo),
+      border-color 0.2s var(--ease-out-expo);
+  }
+
+  .a11y-step__btn:hover:not(:disabled) {
+    background: var(--color-mint-400);
+    border-color: var(--color-mint-400);
+    color: var(--color-ink-950);
+  }
+
+  .a11y-step__btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .a11y-step__value {
+    min-width: 4.1rem;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  /* ---------- Selector de contraste ---------- */
+  .a11y-choice {
+    padding: 0.7rem 0.75rem 0.75rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--color-ink-600);
+    background: var(--color-ink-800);
+  }
+
+  .a11y-choice__label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-ink-100);
+  }
+
+  .a11y-choice__label :global(svg) {
+    color: var(--color-mint-400);
+  }
+
+  .a11y-choice__opts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35rem;
+    padding: 0.25rem;
+    border-radius: 0.8rem;
+    background: var(--color-ink-950);
+  }
+
+  .a11y-choice__opts button {
+    min-height: 2.75rem;
+    border-radius: 0.6rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink-200);
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      color 0.2s var(--ease-out-expo);
+  }
+
+  .a11y-choice__opts button:hover {
+    color: #fff;
+  }
+
+  .a11y-choice__opts button[aria-checked='true'] {
+    background: var(--color-mint-400);
+    color: var(--color-ink-950);
+  }
+
+  /* ---------- Mosaicos con interruptor ---------- */
+  .a11y-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .a11y-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-height: 5.2rem;
+    padding: 0.75rem 0.8rem;
+    border-radius: 0.9rem;
+    border: 1px solid var(--color-ink-600);
+    background: var(--color-ink-800);
+    color: var(--color-ink-100);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.25s var(--ease-out-expo),
+      border-color 0.25s var(--ease-out-expo),
+      color 0.25s var(--ease-out-expo),
+      transform 0.25s var(--ease-out-expo);
+  }
+
+  .a11y-tile[hidden],
+  .a11y-tile[data-unsupported] {
+    display: none;
+  }
+
+  .a11y-tile__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.45rem;
+    color: var(--color-mint-400);
+  }
+
+  .a11y-tile__label {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .a11y-tile__state {
+    font-size: 0.7rem;
+    color: var(--color-ink-200);
+  }
+
+  .a11y-tile:hover {
+    border-color: var(--color-mint-400);
+    transform: translateY(-1px);
+  }
+
+  .a11y-tile[aria-checked='true'] {
+    background: var(--color-mint-400);
+    border-color: var(--color-mint-400);
+    color: var(--color-ink-950);
+  }
+
+  .a11y-tile[aria-checked='true'] .a11y-tile__top,
+  .a11y-tile[aria-checked='true'] .a11y-tile__state {
+    color: var(--color-ink-950);
+  }
+
+  /* El interruptor dibujado */
+  .a11y-sw {
+    position: relative;
+    width: 2.1rem;
+    height: 1.2rem;
+    border-radius: 9999px;
+    background: var(--color-ink-600);
+    transition: background-color 0.25s var(--ease-out-expo);
+  }
+
+  .a11y-sw::after {
+    content: '';
+    position: absolute;
+    top: 0.16rem;
+    left: 0.16rem;
+    width: 0.88rem;
+    height: 0.88rem;
+    border-radius: 9999px;
+    background: #fff;
+    transition: transform 0.3s var(--ease-out-expo);
+  }
+
+  .a11y-tile[aria-checked='true'] .a11y-sw {
+    background: var(--color-ink-950);
+  }
+
+  .a11y-tile[aria-checked='true'] .a11y-sw::after {
+    transform: translateX(0.9rem);
+    background: var(--color-mint-400);
+  }
+
+  /* ---------- Pie ---------- */
+  .a11y-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    padding: 0.85rem 1.25rem 1rem;
+    border-top: 1px solid var(--color-ink-700);
+    background: var(--color-ink-900);
+    font-size: 0.72rem;
+    color: var(--color-ink-200);
+  }
+
+  .a11y-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-ink-600);
+    background: transparent;
+    color: var(--color-ink-100);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out-expo),
+      border-color 0.2s var(--ease-out-expo);
+  }
+
+  .a11y-reset:hover {
+    border-color: var(--color-mint-400);
+    background: color-mix(in oklab, var(--color-mint-400) 14%, transparent);
+  }
+
+  .a11y-foot a {
+    color: var(--color-mint-300);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .a11y-foot kbd {
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--color-ink-600);
+    background: var(--color-ink-800);
+    font-family: inherit;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .a11y-trigger,
+    .a11y-trigger__tip,
+    .a11y-profile,
+    .a11y-tile,
+    .a11y-sw,
+    .a11y-sw::after,
+    .a11y-step__dots i {
+      transition: none;
+    }
+
+    #a11y-root[data-open] .a11y-panel,
+    #a11y-root[data-nudge] .a11y-trigger__ring {
+      animation: none;
+    }
+
+    #a11y-root[data-nudge] .a11y-trigger__tip {
+      animation: none;
+      opacity: 1;
+      translate: 0 -50%;
+    }
+  }
+
+  /* Pantallas muy estrechas: el panel ocupa casi todo el ancho */
+  @media (width < 26rem) {
+    .a11y-tiles,
+    .a11y-profiles {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Lógica del widget de accesibilidad. El estado son atributos `data-a11y-*`
+   * en <html>; el CSS (styles/a11y.css) hace el resto. Aquí solo hay:
+   *  · lectura/escritura del estado (y persistencia en localStorage),
+   *  · sincronía del panel (aria-checked, escalones, perfiles, contador),
+   *  · apertura/cierre con teclado y foco,
+   *  · lo que el CSS no puede hacer: la guía de lectura y la voz.
+   */
+  const STORAGE_KEY = 'somos-a11y';
+
+  const STEP_KEYS = ['size', 'ls', 'lh'] as const;
+  const TOGGLE_KEYS = [
+    'gray',
+    'invert',
+    'font',
+    'links',
+    'headings',
+    'focus',
+    'cursor',
+    'guide',
+    'stop',
+    'img',
+    'speak',
+  ] as const;
+  const KEYS = [...STEP_KEYS, 'contrast', ...TOGGLE_KEYS] as const;
+
+  type Key = (typeof KEYS)[number];
+  type State = Partial<Record<Key, string>>;
+
+  const html = document.documentElement;
+  const widget = document.getElementById('a11y-root');
+
+  if (widget) start(widget);
+
+  function start(root: HTMLElement) {
+    const trigger = root.querySelector<HTMLButtonElement>('#a11y-trigger')!;
+    const panel = root.querySelector<HTMLElement>('#a11y-panel')!;
+    const title = root.querySelector<HTMLElement>('#a11y-title')!;
+    const status = root.querySelector<HTMLElement>('[data-a11y-status]')!;
+    const badge = root.querySelector<HTMLElement>('[data-a11y-count]')!;
+
+    /* ---------- Estado ---------- */
+    const read = (): State => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+        const state: State = {};
+        for (const key of KEYS) {
+          const value = parsed?.[key];
+          if (typeof value === 'string' && value !== '0' && value !== 'none') state[key] = value;
+        }
+        return state;
+      } catch {
+        return {};
+      }
+    };
+
+    let state: State = read();
+
+    const persist = () => {
+      try {
+        if (Object.keys(state).length) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        /* modo privado o almacenamiento bloqueado: el ajuste sigue valiendo en esta visita */
+      }
+    };
+
+    /* ---------- Sincronía del panel ---------- */
+    const sync = () => {
+      for (const key of KEYS) {
+        const value = state[key];
+        if (value) html.setAttribute(`data-a11y-${key}`, value);
+        else html.removeAttribute(`data-a11y-${key}`);
+      }
+
+      root.querySelectorAll<HTMLElement>('[data-a11y-toggle]').forEach((tile) => {
+        const on = Boolean(state[tile.dataset.a11yToggle as Key]);
+        tile.setAttribute('aria-checked', String(on));
+        const label = tile.querySelector('[data-a11y-state]');
+        if (label) label.textContent = on ? 'Activado' : 'Desactivado';
+      });
+
+      root.querySelectorAll<HTMLElement>('[data-a11y-step]').forEach((step) => {
+        const key = step.dataset.a11yStep as Key;
+        const values: string[] = JSON.parse(step.dataset.values ?? '[]');
+        const level = Number(state[key] ?? 0);
+        const output = step.querySelector('[data-a11y-value]');
+        if (output) output.textContent = values[level] ?? values[0];
+        step.querySelectorAll<HTMLElement>('[data-dot]').forEach((dot) => {
+          dot.toggleAttribute('data-on', Number(dot.dataset.dot) <= level && level > 0);
+        });
+        const [less, more] = step.querySelectorAll<HTMLButtonElement>('[data-a11y-step-btn]');
+        less.disabled = level <= 0;
+        more.disabled = level >= values.length - 1;
+      });
+
+      const contrast = state.contrast ?? 'none';
+      root.querySelectorAll<HTMLElement>('[data-a11y-choice] [data-value]').forEach((option) => {
+        option.setAttribute('aria-checked', String(option.dataset.value === contrast));
+      });
+
+      root.querySelectorAll<HTMLElement>('[data-a11y-profile]').forEach((button) => {
+        const set: State = JSON.parse(button.dataset.set ?? '{}');
+        const same =
+          Object.keys(set).length === Object.keys(state).length &&
+          (Object.keys(set) as Key[]).every((key) => state[key] === set[key]);
+        button.setAttribute('aria-pressed', String(same));
+      });
+
+      const count = Object.keys(state).length;
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+      trigger.setAttribute(
+        'aria-label',
+        count ? `Opciones de accesibilidad, ${count} ajustes activos` : 'Opciones de accesibilidad'
+      );
+
+      syncGuide(Boolean(state.guide));
+      syncSpeech(Boolean(state.speak));
+    };
+
+    const commit = (next: State, message?: string) => {
+      state = next;
+      persist();
+      sync();
+      if (message) announce(message);
+    };
+
+    const announce = (message: string) => {
+      status.textContent = '';
+      window.setTimeout(() => (status.textContent = message), 60);
+    };
+
+    /* ---------- Apertura y cierre ---------- */
+    const setOpen = (open: boolean, moveFocus = true) => {
+      panel.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      root.toggleAttribute('data-open', open);
+      if (open) {
+        root.removeAttribute('data-nudge');
+        if (moveFocus) requestAnimationFrame(() => title.focus());
+      }
+    };
+
+    const isOpen = () => !panel.hidden;
+
+    trigger.addEventListener('click', () => setOpen(!isOpen()));
+
+    root.addEventListener('click', (event) => {
+      const target = event.target as Element;
+
+      if (target.closest('[data-a11y-close]')) {
+        setOpen(false);
+        trigger.focus();
+        return;
+      }
+
+      if (target.closest('[data-a11y-reset]')) {
+        commit({}, 'Todos los ajustes se han restablecido');
+        return;
+      }
+
+      const toggle = target.closest<HTMLElement>('[data-a11y-toggle]');
+      if (toggle) {
+        const key = toggle.dataset.a11yToggle as Key;
+        const next = { ...state };
+        const on = !next[key];
+        if (on) next[key] = '1';
+        else delete next[key];
+        commit(next, `${toggle.dataset.label}: ${on ? 'activado' : 'desactivado'}`);
+        return;
+      }
+
+      const stepButton = target.closest<HTMLElement>('[data-a11y-step-btn]');
+      if (stepButton) {
+        const key = stepButton.dataset.a11yStepBtn as Key;
+        const step = root.querySelector<HTMLElement>(`[data-a11y-step="${key}"]`)!;
+        const values: string[] = JSON.parse(step.dataset.values ?? '[]');
+        const level = Math.max(
+          0,
+          Math.min(values.length - 1, Number(state[key] ?? 0) + Number(stepButton.dataset.dir))
+        );
+        const next = { ...state };
+        if (level > 0) next[key] = String(level);
+        else delete next[key];
+        commit(next, `${step.dataset.label}: ${values[level]}`);
+        return;
+      }
+
+      const choice = target.closest<HTMLElement>('[data-a11y-choice] [data-value]');
+      if (choice) {
+        const next = { ...state };
+        if (choice.dataset.value && choice.dataset.value !== 'none') next.contrast = choice.dataset.value;
+        else delete next.contrast;
+        commit(next, `Contraste: ${choice.dataset.text}`);
+        return;
+      }
+
+      const profile = target.closest<HTMLElement>('[data-a11y-profile]');
+      if (profile) {
+        const pressed = profile.getAttribute('aria-pressed') === 'true';
+        const set: State = JSON.parse(profile.dataset.set ?? '{}');
+        commit(pressed ? {} : set, pressed ? 'Perfil desactivado' : `Perfil ${profile.dataset.label} activado`);
+      }
+    });
+
+    /* Cualquier enlace o botón de la página puede abrir el widget: href="#a11y-widget" */
+    document.addEventListener('click', (event) => {
+      const opener = (event.target as Element).closest('[href="#a11y-widget"], [data-a11y-open]');
+      if (!opener) return;
+      event.preventDefault();
+      setOpen(true);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        trigger.focus();
+      }
+
+      /* Alt + A abre o cierra el panel desde cualquier parte */
+      if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === 'a') {
+        event.preventDefault();
+        setOpen(!isOpen());
+        if (!isOpen()) trigger.focus();
+      }
+    });
+
+    /* ---------- Guía de lectura: una banda que sigue al puntero o al foco ---------- */
+    let guide: HTMLElement | null = null;
+
+    const moveGuide = (y: number) => guide?.style.setProperty('--gy', `${y}px`);
+    const onPointer = (event: PointerEvent) => moveGuide(event.clientY);
+    const onTouch = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (touch) moveGuide(touch.clientY);
+    };
+    const onFocus = (event: FocusEvent) => {
+      const element = event.target as HTMLElement | null;
+      if (!element || element.closest('#a11y-root')) return;
+      const box = element.getBoundingClientRect();
+      moveGuide(box.top + box.height / 2);
+    };
+
+    function syncGuide(on: boolean) {
+      if (on && !guide) {
+        guide = document.createElement('div');
+        guide.id = 'a11y-guide';
+        guide.setAttribute('aria-hidden', 'true');
+        document.body.append(guide);
+        document.addEventListener('pointermove', onPointer, { passive: true });
+        document.addEventListener('touchstart', onTouch, { passive: true });
+        document.addEventListener('touchmove', onTouch, { passive: true });
+        document.addEventListener('focusin', onFocus);
+      } else if (!on && guide) {
+        guide.remove();
+        guide = null;
+        document.removeEventListener('pointermove', onPointer);
+        document.removeEventListener('touchstart', onTouch);
+        document.removeEventListener('touchmove', onTouch);
+        document.removeEventListener('focusin', onFocus);
+      }
+    }
+
+    /* ---------- Lectura en voz alta (Web Speech API) ----------
+       Con el modo activo se lee lo que se enfoca con el teclado, lo que se
+       señala con el ratón (con una pausa, para no leer todo lo que se cruza)
+       y lo que se toca en pantallas táctiles. */
+    const speech = 'speechSynthesis' in window ? window.speechSynthesis : null;
+    if (!speech) {
+      root.querySelectorAll<HTMLElement>('[data-needs="speech"]').forEach((tile) => tile.setAttribute('data-unsupported', ''));
+    }
+
+    const READABLE =
+      'h1,h2,h3,h4,h5,h6,p,li,a,button,label,summary,figcaption,td,th,dt,dd,blockquote,[role="button"]';
+    let speaking = false;
+    let lastSpoken: Element | null = null;
+    let hoverTimer: number | undefined;
+
+    const say = (element: Element) => {
+      if (!speech || element === lastSpoken) return;
+      const text = (
+        (element as HTMLElement).innerText ||
+        element.getAttribute('aria-label') ||
+        ''
+      )
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!text) return;
+      lastSpoken = element;
+      speech.cancel();
+      const utterance = new SpeechSynthesisUtterance(text.slice(0, 500));
+      utterance.lang = document.documentElement.lang || 'es-ES';
+      speech.speak(utterance);
+    };
+
+    const readable = (node: EventTarget | null) => {
+      const element = (node as Element | null)?.closest?.(READABLE) ?? null;
+      return element && !element.closest('#a11y-root') ? element : null;
+    };
+
+    const onSpeakOver = (event: MouseEvent) => {
+      const element = readable(event.target);
+      window.clearTimeout(hoverTimer);
+      if (element) hoverTimer = window.setTimeout(() => say(element), 450);
+    };
+    const onSpeakFocus = (event: FocusEvent) => {
+      const element = readable(event.target);
+      if (element) say(element);
+    };
+    const onSpeakClick = (event: MouseEvent) => {
+      const element = readable(event.target);
+      if (element && !element.closest('a,button,summary,label')) {
+        lastSpoken = null;
+        say(element);
+      }
+    };
+
+    function syncSpeech(on: boolean) {
+      if (!speech || on === speaking) return;
+      speaking = on;
+      if (on) {
+        document.addEventListener('mouseover', onSpeakOver);
+        document.addEventListener('focusin', onSpeakFocus);
+        document.addEventListener('click', onSpeakClick);
+        const hello = new SpeechSynthesisUtterance(
+          'Lector activado. Pasa el ratón o enfoca un texto para escucharlo.'
+        );
+        hello.lang = document.documentElement.lang || 'es-ES';
+        speech.speak(hello);
+      } else {
+        document.removeEventListener('mouseover', onSpeakOver);
+        document.removeEventListener('focusin', onSpeakFocus);
+        document.removeEventListener('click', onSpeakClick);
+        window.clearTimeout(hoverTimer);
+        lastSpoken = null;
+        speech.cancel();
+      }
+    }
+
+    /* ---------- Arranque ---------- */
+    sync();
+
+    /* Las páginas que muestran el widget (`data-a11y-nudge`) lo señalan un momento */
+    if (document.querySelector('[data-a11y-nudge]')) {
+      root.setAttribute('data-nudge', '');
+      window.setTimeout(() => root.removeAttribute('data-nudge'), 12000);
+    }
+
+    if (location.hash === '#a11y-widget') setOpen(true, false);
+
+  }
+</script>

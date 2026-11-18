@@ -1,0 +1,161 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '@components/ui/Icon.astro';
+import heroImage from '@assets/images/hero-women.webp';
+---
+
+<section class="relative flex min-h-dvh items-center overflow-hidden pt-28 pb-20 lg:pt-24">
+  <!-- ================= Fondo ================= -->
+  <div class="absolute inset-0 -z-10" aria-hidden="true">
+    <!-- Retrato: se funde con el negro mediante máscara + tinte de marca -->
+    <div class="hero-portrait absolute inset-y-0 right-0 w-full overflow-hidden lg:w-[62%]">
+      <!--
+        En escritorio la caja de la imagen es más ancha que el panel y va anclada a la
+        derecha: el sobrante (negro puro en el original) se recorta por la izquierda.
+        Así el retrato conserva un zoom mínimo en pantallas anchas y bajas, donde el
+        cover por altura lo dejaba pequeño y arrinconado contra el borde.
+      -->
+      <Image
+        src={heroImage}
+        alt=""
+        widths={[640, 1024, 1600]}
+        sizes="(max-width: 1024px) 100vw, 82vw"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        class="absolute inset-y-0 right-0 h-full w-full max-w-none object-cover object-[70%_center] lg:w-[130%] lg:object-right"
+      />
+    </div>
+
+    <!-- Velo negro: garantiza contraste AA del texto sobre la foto -->
+    <div
+      class="absolute inset-0 bg-[linear-gradient(100deg,var(--color-ink-950)_0%,var(--color-ink-950)_38%,color-mix(in_oklab,var(--color-ink-950)_72%,transparent)_58%,transparent_100%)]"
+    >
+    </div>
+
+    <!-- Resplandor verde de marca -->
+    <div
+      class="absolute inset-0 bg-[radial-gradient(ellipse_50%_60%_at_82%_38%,color-mix(in_oklab,var(--color-mint-400)_16%,transparent),transparent_70%)] mix-blend-screen"
+    >
+    </div>
+
+    <!-- Fundido inferior hacia la siguiente sección -->
+    <div
+      class="absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(to_top,var(--color-ink-950),transparent)]"
+    >
+    </div>
+
+    <!-- Grano fino: rompe el banding de los degradados sobre negro -->
+    <div class="hero-grain absolute inset-0 opacity-[0.045]"></div>
+  </div>
+
+  <!-- ================= Contenido ================= -->
+  <div class="container-page relative">
+    <div class="max-w-2xl">
+      <p
+        class="font-display text-mint-400 text-sm font-semibold tracking-[0.28em] uppercase sm:text-base"
+        data-reveal
+      >
+        Agencia de Marketing Digital
+      </p>
+
+      <h1
+        class="mt-6 text-5xl leading-[0.95] font-extrabold tracking-tight uppercase sm:text-6xl lg:text-[5.5rem]"
+        data-reveal
+        style="--reveal-delay:100ms"
+      >
+        Somos lo que<br />
+        <span class="text-mint-400">tu negocio</span><br />
+        necesita
+      </h1>
+
+      <span
+        class="bg-mint-400 mt-8 block h-0.5 w-20"
+        data-reveal
+        style="--reveal-delay:180ms"
+        aria-hidden="true"></span>
+
+      <p
+        class="text-ink-200 mt-8 max-w-xl text-base leading-relaxed sm:text-lg"
+        data-reveal
+        style="--reveal-delay:240ms"
+      >
+        Somos una agencia de marketing digital que combina gestión de redes, desarrollo web,
+        branding e inteligencia artificial para que tu negocio se vea mejor, llegue más lejos y
+        venda más.
+      </p>
+
+      <!-- Disparador del demo reel -->
+      <div class="mt-12 flex items-center gap-5" data-reveal style="--reveal-delay:320ms">
+        <button
+          type="button"
+          class="group bg-mint-400 text-ink-950 focus-visible:outline-mint-400 relative grid size-[74px] shrink-0 place-items-center rounded-full transition-transform duration-300 hover:scale-105"
+          data-open-reel
+          aria-label="Reproducir el demo reel de Somos Connection"
+        >
+          <!-- Pulso: puramente decorativo -->
+          <span
+            class="bg-mint-400/40 absolute inset-0 animate-ping rounded-full [animation-duration:2.6s] motion-reduce:hidden"
+            aria-hidden="true"></span>
+          <Icon name="play" size={26} class="relative translate-x-0.5" />
+        </button>
+
+        <div>
+          <p class="font-display text-base font-bold">¿Te interesa?</p>
+          <span class="bg-ink-600 my-2 block h-px w-32" aria-hidden="true"></span>
+          <p class="text-mint-400 text-[15px]">Demo Reel</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Difumina el borde izquierdo del retrato para que "nazca" del negro */
+  .hero-portrait {
+    -webkit-mask-image: linear-gradient(
+      100deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.35) 22%,
+      #000 55%
+    );
+    mask-image: linear-gradient(100deg, transparent 0%, rgba(0, 0, 0, 0.35) 22%, #000 55%);
+  }
+
+  .hero-portrait :global(img) {
+    /* Empuja el retrato hacia el verde de marca sin lavar los tonos de piel */
+    filter: contrast(1.08) saturate(0.85) brightness(0.92) hue-rotate(-6deg);
+  }
+
+  /* Ruido generado con feTurbulence: 0 peticiones, ~300 bytes */
+  .hero-grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  /* Profundidad: al bajar, el retrato se desplaza y crece un poco, más lento que la página.
+     Scroll-driven animation: CSS puro, sin JS; donde no hay soporte, la imagen se queda quieta. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-portrait :global(img) {
+        animation: hero-drift linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 90vh;
+      }
+    }
+  }
+
+  @keyframes hero-drift {
+    to {
+      transform: translate3d(0, 64px, 0) scale(1.07);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .hero-portrait {
+      -webkit-mask-image: linear-gradient(to top, transparent 4%, #000 45%);
+      mask-image: linear-gradient(to top, transparent 4%, #000 45%);
+      opacity: 0.55;
+    }
+  }
+</style>

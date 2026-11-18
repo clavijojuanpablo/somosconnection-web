@@ -1,0 +1,23 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="E-commerce Nube">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d0c"/>
+      <stop offset="55%" stop-color="#2563a8" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#08211c"/>
+    </linearGradient>
+    <pattern id="d" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#4ecfb0" fill-opacity="0.18"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <rect width="1200" height="800" fill="url(#d)"/>
+  <g fill="none" stroke="#4ecfb0" stroke-opacity="0.55" stroke-width="3">
+    <rect x="300" y="230" width="600" height="360" rx="14"/>
+    <path d="M300 300h600M540 590v40h120v-40M470 630h260"/>
+  </g>
+  <g fill="#4ecfb0" fill-opacity="0.7">
+    <circle cx="336" cy="265" r="7"/><circle cx="362" cy="265" r="7"/><circle cx="388" cy="265" r="7"/>
+  </g>
+  <text x="600" y="440" font-family="Poppins, Segoe UI, sans-serif" font-size="46" font-weight="700" fill="#e4e8e6" text-anchor="middle">E-commerce Nube</text>
+  <text x="600" y="492" font-family="Rubik, Segoe UI, sans-serif" font-size="24" fill="#4ecfb0" text-anchor="middle" letter-spacing="4">SOMOS CONNECTION</text>
+</svg>

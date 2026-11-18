@@ -1,0 +1,82 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { PlatformsData } from '@data/service-pages';
+
+type Props = PlatformsData;
+
+const { eyebrow, title, highlight, description, items } = Astro.props;
+---
+
+<section class="bg-ink-950 py-24 lg:py-32">
+  <div class="container-page">
+    <SectionHeading
+      eyebrow={eyebrow}
+      title={title}
+      highlight={highlight}
+      description={description}
+      align="left"
+    />
+
+    <ul class="mt-14 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-3">
+      {
+        items.map((platform, index) => (
+          <li
+            class="platform group bg-ink-800 relative flex flex-col overflow-hidden p-7 transition-transform duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1.5"
+            style={`--brand:${platform.color};--reveal-delay:${(index % 3) * 90}ms`}
+            data-reveal
+          >
+            {/* Resplandor con el color de la plataforma, solo al pasar el ratón */}
+            <span class="platform__glow pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+            <span class="platform__ring pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+
+            <div class="relative flex items-center gap-4">
+              <span class="platform__icon grid size-12 shrink-0 place-items-center rounded-xl">
+                <Icon name={platform.icon} size={24} />
+              </span>
+              <h3 class="text-lg font-bold">{platform.name}</h3>
+            </div>
+
+            <p class="text-ink-200 relative mt-5 flex-1 text-[15px] leading-relaxed">
+              {platform.angle}
+            </p>
+
+            <ul class="relative mt-6 flex flex-wrap gap-2">
+              {platform.tags.map((tag) => (
+                <li class="platform__tag font-display rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.08em] uppercase">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* El color de marca de cada red llega por --brand desde los datos.
+     Se usa siempre mezclado con el fondo para no romper el contraste del texto. */
+  .platform__icon {
+    background-color: color-mix(in oklab, var(--brand) 16%, transparent);
+    color: var(--brand);
+  }
+
+  .platform__tag {
+    background-color: color-mix(in oklab, var(--brand) 12%, transparent);
+    color: color-mix(in oklab, var(--brand) 70%, white);
+  }
+
+  .platform__glow {
+    background: radial-gradient(
+      ellipse 80% 70% at 15% 0%,
+      color-mix(in oklab, var(--brand) 14%, transparent),
+      transparent 70%
+    );
+  }
+
+  .platform__ring {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 45%, transparent);
+  }
+</style>

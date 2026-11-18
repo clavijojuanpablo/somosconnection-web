@@ -1,0 +1,76 @@
+---
+interface Props {
+  /** Texto pequeño en verde por encima del título */
+  eyebrow?: string;
+  /** Parte del título en blanco */
+  title: string;
+  /** Parte del título en verde (se pinta a continuación) */
+  highlight?: string;
+  description?: string;
+  align?: 'center' | 'left';
+  /** Nivel semántico del encabezado */
+  as?: 'h1' | 'h2' | 'h3';
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  highlight,
+  description,
+  align = 'center',
+  as: Tag = 'h2',
+  class: className,
+}: Props = Astro.props;
+
+const isCenter = align === 'center';
+---
+
+<div
+  class:list={[
+    'flex flex-col',
+    isCenter ? 'items-center text-center' : 'items-start text-left',
+    className,
+  ]}
+>
+  {
+    eyebrow && (
+      <p
+        class="font-display text-sm font-semibold tracking-[0.18em] text-mint-400 uppercase"
+        data-reveal
+      >
+        {eyebrow}
+      </p>
+    )
+  }
+
+  <Tag
+    class="mt-4 text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl"
+    data-reveal
+    style="--reveal-delay:80ms"
+  >
+    {title}
+    {highlight && <span class="text-mint-400"> {highlight}</span>}
+  </Tag>
+
+  <span
+    class="mt-6 block h-0.5 w-16 bg-mint-400"
+    data-reveal
+    style="--reveal-delay:140ms"
+    aria-hidden="true"></span>
+
+  {
+    description && (
+      <p
+        class:list={[
+          'mt-6 text-base leading-relaxed text-ink-200 sm:text-lg',
+          isCenter ? 'max-w-3xl' : 'max-w-xl',
+        ]}
+        data-reveal
+        style="--reveal-delay:200ms"
+      >
+        {description}
+      </p>
+    )
+  }
+</div>

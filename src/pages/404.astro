@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/ui/Button.astro';
+---
+
+<BaseLayout title="Página no encontrada" noindex>
+  <section class="container-page flex min-h-[60dvh] flex-col items-center justify-center py-24 text-center">
+    <p class="font-display text-mint-400 text-8xl font-extrabold lg:text-9xl">404</p>
+
+    <h1 class="mt-6 text-3xl font-extrabold lg:text-4xl">Esta página no existe</h1>
+
+    <p class="text-ink-200 mt-4 max-w-md leading-relaxed">
+      El enlace que has seguido puede estar roto o la página se movió de sitio.
+    </p>
+
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <Button href="/">Ir al inicio</Button>
+      <Button href="/servicios" variant="outline">Ver servicios</Button>
+    </div>
+  </section>
+</BaseLayout>

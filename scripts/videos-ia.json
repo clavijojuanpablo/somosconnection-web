@@ -1,0 +1,17 @@
+{
+  "_nota": "slug → archivo original en docs/referencias/Portafolio IA Diego y segundo del que se saca la portada. Los títulos y categorías viven en src/data/ia-videos.ts.",
+  "primer-reel": { "file": "1er Vídeo.mp4", "posterAt": 9 },
+  "accesibilidad": { "file": "Accesibilidad.mp4", "posterAt": 4 },
+  "beneficios-accesibilidad": { "file": "Beneficios Accesibilidad.mp4", "posterAt": 4 },
+  "cambio-de-personajes": { "file": "Cambio de Personajes.mp4", "posterAt": 3 },
+  "claves-de-accesibilidad": { "file": "Claves de Accesibilidad.mp4", "posterAt": 4 },
+  "colibri": { "file": "Colibrí.mp4", "posterAt": 4 },
+  "cuenta-en-riesgo": { "file": "Cuenta en Riesgo.mp4", "posterAt": 3 },
+  "exclusion-accesibilidad": { "file": "Exclusión - Accesibilidad.mp4", "posterAt": 4 },
+  "ia-en-marketing": { "file": "IA en Marketing.mp4", "posterAt": 3 },
+  "mitos-marketing-digital": { "file": "Mitos Marketing Digital.mp4", "posterAt": 4 },
+  "objetos-hablando": { "file": "Objetos Hablando.mp4", "posterAt": 3 },
+  "pauta-vs-organico": { "file": "Pauta VS Organico.mp4", "posterAt": 4 },
+  "servicios-somos": { "file": "Servicios Somos.mp4", "posterAt": 4 },
+  "somos-noticias": { "file": "Somos Noticias.mp4", "posterAt": 12 }
+}

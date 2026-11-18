@@ -1,0 +1,476 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { BuildData } from '@data/service-pages';
+
+/**
+ * El proceso como una ventana de navegador con pestañas: una por fase. Al
+ * cambiar de pestaña cambia lo que se está construyendo dentro —el mapa de la
+ * web, el diseño, el código, el «Publicar»—, así que el visitante recorre el
+ * proceso en vez de leer una lista de pasos.
+ *
+ * Cero JavaScript: radios ocultos + `:has()`. Los paneles inactivos van en
+ * `display: none`, por eso sus animaciones se reinician cada vez que se abren.
+ * Las cuatro pantallas son mockups decorativos (aria-hidden); el texto de cada
+ * fase, junto a ellos, es lo que leen los lectores de pantalla.
+ */
+
+type Props = BuildData;
+
+const { eyebrow, title, highlight, description, hint, stages, after } = Astro.props;
+
+const SITEMAP = ['Servicios', 'Casos', 'Nosotros', 'Contacto'];
+const CONFETTI = Array.from({ length: 14 }, (_, index) => index);
+const CHECKS = ['Hosting activo', 'Dominio conectado', 'Certificado SSL', 'Analytics midiendo'];
+---
+
+<section class="bg-deep-900 relative isolate overflow-hidden py-24 lg:py-32">
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_85%_0%,color-mix(in_oklab,var(--color-mint-400)_14%,transparent),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+  <div
+    class="absolute inset-x-0 top-0 -z-10 h-32 bg-[linear-gradient(to_bottom,var(--color-ink-950),transparent)]"
+    aria-hidden="true"
+  >
+  </div>
+  <div
+    class="absolute inset-x-0 bottom-0 -z-10 h-32 bg-[linear-gradient(to_top,var(--color-ink-950),transparent)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page">
+    <SectionHeading
+      eyebrow={eyebrow}
+      title={title}
+      highlight={highlight}
+      description={description}
+    />
+
+    <div class="build mt-14 lg:mt-16" data-reveal>
+      {
+        stages.map((stage, index) => (
+          <input
+            type="radio"
+            name="build-stage"
+            id={`build-${stage.id}`}
+            class="sr-only"
+            checked={index === 0}
+          />
+        ))
+      }
+
+      <!-- ============ Ventana ============ -->
+      <div
+        class="border-ink-600 bg-ink-900 overflow-hidden rounded-2xl border shadow-[0_50px_100px_-40px_rgba(0,0,0,0.9)]"
+      >
+        <!-- Pestañas -->
+        <div
+          class="bg-ink-850 border-ink-700 flex items-end gap-3 border-b px-3 pt-3 sm:px-4"
+          role="group"
+          aria-label="Fases del proceso"
+        >
+          <span class="mb-3 hidden gap-1.5 sm:flex" aria-hidden="true">
+            <span class="bg-ink-600 size-2.5 rounded-full"></span>
+            <span class="bg-ink-600 size-2.5 rounded-full"></span>
+            <span class="bg-ink-600 size-2.5 rounded-full"></span>
+          </span>
+
+          <div class="no-scrollbar flex flex-1 items-end gap-1 overflow-x-auto" tabindex="0">
+            {
+              stages.map((stage, index) => (
+                <label
+                  for={`build-${stage.id}`}
+                  class="tab font-display flex min-w-[7.5rem] shrink-0 cursor-pointer items-center gap-2 rounded-t-lg px-3.5 py-3 text-[12px] font-semibold whitespace-nowrap sm:min-w-0 sm:px-5 sm:text-[13px]"
+                  data-tab={stage.id}
+                >
+                  <span class="tab__num text-[11px] font-extrabold">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  {stage.title}
+                </label>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Barra de direcciones -->
+        <div class="border-ink-700 bg-ink-900 flex items-center gap-3 border-b px-4 py-2.5" aria-hidden="true">
+          <Icon name="lock" size={12} strokeWidth={2} class="text-mint-400" />
+          <span class="text-ink-200 text-[11px]">tunegocio.com</span>
+          <span class="text-ink-400 ml-auto hidden text-[11px] sm:block">{hint}</span>
+        </div>
+
+        <!-- Paneles: uno por fase -->
+        {
+          stages.map((stage, index) => (
+            <div class="panel grid gap-x-12 gap-y-8 p-6 sm:p-8 lg:grid-cols-[0.85fr_1.15fr] lg:p-10" data-panel={stage.id}>
+              <div class="flex flex-col justify-center">
+                <p class="font-display text-mint-400/55 text-7xl leading-none font-extrabold">
+                  {String(index + 1).padStart(2, '0')}
+                </p>
+                <p class="font-display text-mint-400 mt-4 text-[11px] font-semibold tracking-[0.16em] uppercase">
+                  {stage.timing}
+                </p>
+                <h3 class="mt-2 text-2xl font-bold sm:text-3xl">{stage.title}</h3>
+                <p class="text-ink-200 mt-4 max-w-md leading-relaxed">{stage.description}</p>
+                <p class="bg-deep-800 text-mint-400 font-display mt-6 inline-flex w-fit items-center gap-2 px-3 py-1.5 text-[11px] font-semibold tracking-[0.06em] uppercase">
+                  <Icon name="check" size={13} strokeWidth={3} />
+                  {stage.deliverable}
+                </p>
+              </div>
+
+              <div
+                class="stage border-ink-700 bg-ink-950 relative min-h-72 overflow-hidden rounded-xl border"
+                aria-hidden="true"
+              >
+                {/* ---- 01 Diagnóstico: el mapa de la web y dos notas ---- */}
+                {stage.id === 'diagnostico' && (
+                  <div class="grid-dots absolute inset-0 flex flex-col items-center justify-center p-6">
+                    <span class="bg-mint-400 text-ink-950 font-display rounded-lg px-5 py-2 text-sm font-bold shadow-[0_0_40px_-8px_var(--color-mint-400)]">
+                      Inicio
+                    </span>
+                    <span class="bg-ink-600 block h-6 w-px"></span>
+                    <div class="border-ink-600 relative grid w-full max-w-md grid-cols-4 gap-2 border-t pt-6">
+                      {SITEMAP.map((page, pageIndex) => (
+                        <span class="site-node relative" style={`--i:${pageIndex}`}>
+                          <span class="bg-ink-600 absolute -top-6 left-1/2 block h-6 w-px"></span>
+                          <span class="border-ink-600 bg-ink-900 font-display block rounded-md border px-1 py-2 text-center text-[11px] font-semibold">
+                            {page}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+
+                    <span class="note bg-mint-200 text-ink-950 font-display absolute top-5 left-5 max-w-[9rem] -rotate-3 p-3 text-[11px] leading-snug font-semibold shadow-lg">
+                      Objetivo: que te escriban más
+                    </span>
+                    <span class="note bg-ink-100 text-ink-950 font-display absolute right-5 bottom-5 max-w-[9rem] rotate-2 p-3 text-[11px] leading-snug font-semibold shadow-lg">
+                      Público: clientes de tu zona
+                    </span>
+                  </div>
+                )}
+
+                {/* ---- 02 Diseño: del boceto a la pantalla con marca ---- */}
+                {stage.id === 'diseno' && (
+                  <div class="grid-dots absolute inset-0 p-6">
+                    <div class="flex h-[calc(100%-4rem)] items-center justify-center gap-4 sm:gap-6">
+                      <div class="border-ink-600 bg-ink-900 aspect-[3/4] h-full max-w-40 rounded-lg border border-dashed p-2.5">
+                        <span class="bg-ink-700 block h-2 w-1/2 rounded-full"></span>
+                        <span class="bg-ink-700 mt-3 block h-16 rounded"></span>
+                        <span class="bg-ink-700 mt-2 block h-1.5 w-full rounded-full"></span>
+                        <span class="bg-ink-700 mt-1.5 block h-1.5 w-2/3 rounded-full"></span>
+                        <span class="bg-ink-700 mt-3 block h-5 w-2/5 rounded-full"></span>
+                      </div>
+
+                      <Icon name="arrowRight" size={22} strokeWidth={2} class="text-mint-400 shrink-0" />
+
+                      <div class="design-screen border-mint-400/40 bg-ink-900 aspect-[3/4] h-full max-w-40 rounded-lg border p-2.5">
+                        <div class="flex items-center gap-1.5">
+                          <span class="from-mint-300 to-mint-600 size-3 rounded bg-gradient-to-br"></span>
+                          <span class="bg-ink-600 h-1.5 w-1/3 rounded-full"></span>
+                        </div>
+                        <span class="hero-art mt-2.5 block h-16 rounded"></span>
+                        <span class="bg-ink-600 mt-2 block h-1.5 w-full rounded-full"></span>
+                        <span class="bg-ink-600 mt-1.5 block h-1.5 w-2/3 rounded-full"></span>
+                        <span class="bg-mint-400 mt-3 block h-5 w-2/5 rounded-full"></span>
+                      </div>
+                    </div>
+
+                    <div class="border-ink-700 bg-ink-900/90 absolute inset-x-6 bottom-5 flex items-center justify-between rounded-lg border px-4 py-2.5 backdrop-blur">
+                      <span class="font-display text-2xl leading-none font-extrabold">Aa</span>
+                      <span class="flex gap-1.5">
+                        <span class="bg-mint-200 size-5 rounded-full"></span>
+                        <span class="bg-mint-400 size-5 rounded-full"></span>
+                        <span class="bg-mint-600 size-5 rounded-full"></span>
+                        <span class="bg-mint-800 size-5 rounded-full"></span>
+                        <span class="bg-ink-950 ring-ink-600 size-5 rounded-full ring-1"></span>
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* ---- 03 Desarrollo: el código y el resultado de compilar ---- */}
+                {stage.id === 'desarrollo' && (
+                  <div class="absolute inset-0 flex flex-col">
+                    <div class="border-ink-700 text-ink-400 flex items-center gap-2 border-b px-4 py-2.5 text-[11px]">
+                      <Icon name="code" size={13} class="text-mint-400" />
+                      index.astro
+                    </div>
+
+                    <div class="code flex-1 overflow-hidden px-4 py-4 font-mono text-[12px] leading-[1.75]"><span class="line" style="--i:0"><span class="ln">1</span><span class="text-mint-400">{'<section'}</span> <span class="text-mint-200">class</span>=<span class="text-ink-100">"hero"</span><span class="text-mint-400">{'>'}</span></span>
+<span class="line" style="--i:1"><span class="ln">2</span>  <span class="text-mint-400">{'<h1>'}</span>Todo lo que necesitas<span class="text-mint-400">{'</h1>'}</span></span>
+<span class="line" style="--i:2"><span class="ln">3</span>  <span class="text-mint-400">{'<a'}</span> <span class="text-mint-200">href</span>=<span class="text-ink-100">"#contacto"</span><span class="text-mint-400">{'>'}</span></span>
+<span class="line" style="--i:3"><span class="ln">4</span>    Pedir presupuesto</span>
+<span class="line" style="--i:4"><span class="ln">5</span>  <span class="text-mint-400">{'</a>'}</span></span>
+<span class="line" style="--i:5"><span class="ln">6</span><span class="text-mint-400">{'</section>'}</span></span>
+<span class="line text-ink-400" style="--i:6"><span class="ln">7</span>{'<!-- SEO, velocidad y panel listos -->'}<span class="caret bg-mint-400 ml-1 inline-block h-3.5 w-[7px] align-middle"></span></span></div>
+
+                    <div class="build-log border-ink-700 bg-ink-900 flex flex-wrap items-center gap-x-5 gap-y-2 border-t px-4 py-3 text-[11px]">
+                      <span class="text-mint-400 font-display flex items-center gap-1.5 font-bold">
+                        <Icon name="check" size={12} strokeWidth={3} />
+                        Build completo
+                      </span>
+                      <span class="text-ink-200">1,4 s</span>
+                      <span class="text-ink-400 ml-auto">SEO · Responsive · Panel</span>
+                    </div>
+                  </div>
+                )}
+
+                {/* ---- 04 Lanzamiento: publicar y confeti ---- */}
+                {stage.id === 'lanzamiento' && (
+                  <div class="absolute inset-0 grid place-items-center p-6">
+                    {CONFETTI.map((piece) => (
+                      <span
+                        class="confetti bg-mint-400 absolute top-1/2 left-1/2 block size-2 rounded-[2px]"
+                        style={`--a:${piece * 25.7}deg;--d:${5.5 + (piece % 4) * 1.6}rem;--c:${piece % 3}`}
+                      />
+                    ))}
+
+                    <div class="relative z-10 flex w-full max-w-xs flex-col items-center text-center">
+                      <span class="live border-mint-400/40 bg-deep-800 font-display flex items-center gap-2 rounded-full border px-4 py-1.5 text-[11px] font-bold tracking-[0.14em] uppercase">
+                        <span class="relative flex size-2.5">
+                          <span class="bg-mint-400/60 absolute inset-0 animate-ping rounded-full motion-reduce:hidden" />
+                          <span class="bg-mint-400 relative size-2.5 rounded-full" />
+                        </span>
+                        Online
+                      </span>
+
+                      <p class="font-display mt-5 text-2xl font-extrabold">tunegocio.com</p>
+
+                      <ul class="mt-5 flex w-full flex-col gap-2 text-left">
+                        {CHECKS.map((check, checkIndex) => (
+                          <li
+                            class="check border-ink-700 bg-ink-900 text-ink-100 flex items-center gap-2.5 rounded-lg border px-3.5 py-2 text-[12px]"
+                            style={`--i:${checkIndex}`}
+                          >
+                            <span class="bg-mint-400 text-ink-950 grid size-4 place-items-center rounded-full">
+                              <Icon name="check" size={10} strokeWidth={3.5} />
+                            </span>
+                            {check}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <!-- Y después del lanzamiento -->
+      <p class="text-ink-200 mt-8 flex items-start gap-3 text-sm leading-relaxed sm:items-center sm:justify-center sm:text-center">
+        <Icon name="shield" size={18} strokeWidth={1.7} class="text-mint-400 mt-0.5 shrink-0 sm:mt-0" />
+        <span><strong class="font-display text-white">{after.title}</strong> {after.text}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Pestañas ---------- */
+  .tab {
+    color: var(--color-ink-400);
+    background: transparent;
+    box-shadow: inset 0 2px 0 transparent;
+    transition:
+      color 0.3s var(--ease-out-expo),
+      background-color 0.3s var(--ease-out-expo);
+  }
+
+  .tab__num {
+    color: color-mix(in oklab, var(--color-mint-400) 70%, transparent);
+  }
+
+  .tab:hover {
+    color: var(--color-ink-100);
+  }
+
+  /* La pestaña activa se funde con la barra de direcciones de debajo */
+  .build:has(#build-diagnostico:checked) [data-tab='diagnostico'],
+  .build:has(#build-diseno:checked) [data-tab='diseno'],
+  .build:has(#build-desarrollo:checked) [data-tab='desarrollo'],
+  .build:has(#build-lanzamiento:checked) [data-tab='lanzamiento'] {
+    color: #fff;
+    background: var(--color-ink-900);
+    box-shadow: inset 0 2px 0 var(--color-mint-400);
+  }
+
+  .build:has(#build-diagnostico:checked) [data-tab='diagnostico'] .tab__num,
+  .build:has(#build-diseno:checked) [data-tab='diseno'] .tab__num,
+  .build:has(#build-desarrollo:checked) [data-tab='desarrollo'] .tab__num,
+  .build:has(#build-lanzamiento:checked) [data-tab='lanzamiento'] .tab__num {
+    color: var(--color-mint-400);
+  }
+
+  /* Foco de teclado: el radio está oculto, así que se pinta en su pestaña */
+  .build:has(#build-diagnostico:focus-visible) [data-tab='diagnostico'],
+  .build:has(#build-diseno:focus-visible) [data-tab='diseno'],
+  .build:has(#build-desarrollo:focus-visible) [data-tab='desarrollo'],
+  .build:has(#build-lanzamiento:focus-visible) [data-tab='lanzamiento'] {
+    outline: 2px solid var(--color-mint-400);
+    outline-offset: -2px;
+  }
+
+  /* ---------- Paneles: solo el de la pestaña marcada ---------- */
+  .panel {
+    display: none;
+  }
+
+  .build:has(#build-diagnostico:checked) [data-panel='diagnostico'],
+  .build:has(#build-diseno:checked) [data-panel='diseno'],
+  .build:has(#build-desarrollo:checked) [data-panel='desarrollo'],
+  .build:has(#build-lanzamiento:checked) [data-panel='lanzamiento'] {
+    display: grid;
+    animation: panel-in 0.5s var(--ease-out-expo);
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+
+  /* ---------- Lienzos ---------- */
+  .grid-dots {
+    background-image: radial-gradient(
+      color-mix(in oklab, var(--color-ink-400) 45%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 18px 18px;
+  }
+
+  .hero-art {
+    background:
+      radial-gradient(
+        ellipse 70% 60% at 25% 20%,
+        color-mix(in oklab, var(--color-mint-400) 34%, transparent),
+        transparent 65%
+      ),
+      linear-gradient(150deg, var(--color-deep-900), var(--color-ink-850));
+  }
+
+  /* 01 · Las notas y las páginas del mapa entran con un pequeño salto */
+  .site-node,
+  .note {
+    animation: pop 0.6s var(--ease-out-expo) backwards;
+    animation-delay: calc(0.15s + var(--i, 0) * 0.1s);
+  }
+
+  .note {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
+
+  /* 02 · La pantalla con marca aparece dibujada */
+  .design-screen {
+    animation: pop 0.8s var(--ease-out-expo) 0.2s backwards;
+  }
+
+  /* 03 · El código se escribe línea a línea */
+  .code {
+    counter-reset: line;
+  }
+
+  .line {
+    display: block;
+    white-space: pre;
+    color: var(--color-ink-200);
+    animation: type-line 0.4s var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i) * 0.22s);
+  }
+
+  .ln {
+    display: inline-block;
+    width: 2ch;
+    margin-right: 1.5ch;
+    color: var(--color-ink-600);
+    text-align: right;
+  }
+
+  @keyframes type-line {
+    from {
+      opacity: 0;
+      translate: -8px 0;
+    }
+  }
+
+  .caret {
+    animation: blink 1s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .build-log {
+    animation: type-line 0.5s var(--ease-out-expo) 1.7s backwards;
+  }
+
+  /* 04 · Las comprobaciones se marcan una a una y salta el confeti */
+  .check {
+    animation: type-line 0.45s var(--ease-out-expo) backwards;
+    animation-delay: calc(0.5s + var(--i) * 0.18s);
+  }
+
+  .confetti {
+    opacity: 0;
+    animation: burst 1.6s var(--ease-out-expo) 0.3s;
+  }
+
+  .confetti:nth-child(3n + 2) {
+    background: var(--color-mint-200);
+  }
+
+  .confetti:nth-child(3n) {
+    background: var(--color-ink-100);
+    border-radius: 9999px;
+  }
+
+  @keyframes burst {
+    0% {
+      opacity: 1;
+      transform: rotate(var(--a)) translateX(0) scale(0.6);
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(var(--a)) translateX(var(--d)) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab,
+    .panel,
+    .site-node,
+    .note,
+    .design-screen,
+    .line,
+    .caret,
+    .build-log,
+    .check,
+    .confetti {
+      animation: none !important;
+      transition: none;
+    }
+
+    .confetti {
+      display: none;
+    }
+  }
+</style>

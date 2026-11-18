@@ -1,0 +1,206 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '@components/ui/Icon.astro';
+import blacksoil from '@assets/images/clientes/blacksoil.webp';
+
+/**
+ * Hero de Marca y Branding: la tarjeta de marca de un caso real, como en la
+ * web original (BLACKSOIL, con su director y su tipografía). Un lienzo oscuro
+ * con el logo dorado en el centro, la tipografía «Aa Bb» flotando arriba y la
+ * paleta abajo.
+ *
+ * Los dorados y el serif son los de la propia marca del cliente, no los de
+ * Somos Connection: por eso viven aquí como variables locales y no como
+ * tokens del sitio. Es decorativo: aria-hidden salvo el logo, que lleva alt.
+ */
+---
+
+<div class="board relative mx-auto w-full max-w-[30rem] pb-10" data-reveal>
+  <!-- Resplandor dorado detrás de la tarjeta -->
+  <div
+    class="board__glow absolute inset-0 -z-10 scale-125 blur-xl"
+    aria-hidden="true"
+  >
+  </div>
+
+  <!-- ============ Tarjeta de marca ============ -->
+  <div
+    class="board__card border-ink-700 bg-ink-900 relative overflow-hidden rounded-2xl border shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]"
+  >
+    <div class="flex items-center justify-between px-5 pt-5">
+      <span
+        class="font-display text-ink-400 text-[10px] font-semibold tracking-[0.2em] uppercase"
+      >
+        Caso · Identidad
+      </span>
+      <span class="board__dot size-2 rounded-full"></span>
+    </div>
+
+    <div class="board__logo relative grid place-items-center px-8 py-10">
+      <Image
+        src={blacksoil}
+        alt="Logotipo de BLACKSOIL, marca a la que diseñamos la identidad"
+        width={360}
+        class="relative w-56 sm:w-64"
+        loading="eager"
+      />
+    </div>
+
+    <div class="border-ink-700 flex items-center gap-3 border-t px-5 py-4" aria-hidden="true">
+      <span
+        class="from-mint-300 to-mint-600 font-display text-ink-950 grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br text-xs font-extrabold"
+      >
+        LT
+      </span>
+      <span class="min-w-0">
+        <span class="font-display block truncate text-[13px] font-bold">Lucas Talamoni</span>
+        <span class="text-ink-400 block text-[11px]">Director ejecutivo · BLACKSOIL</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- ============ Tipografía ============ -->
+  <div
+    class="float-a border-ink-700 bg-ink-900/95 absolute -top-5 -right-1 rounded-xl border px-4 py-3 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur sm:right-0 lg:-right-6"
+    aria-hidden="true"
+  >
+    <p class="text-ink-400 font-display text-[10px] font-semibold tracking-[0.16em] uppercase">
+      Tipografía
+    </p>
+    <p class="board__aa mt-1 font-serif text-[2rem] leading-none">Aa Bb</p>
+  </div>
+
+  <!-- ============ Paleta ============ -->
+  <div
+    class="float-b border-ink-700 bg-ink-900/95 absolute bottom-0 -left-2 rounded-xl border p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur sm:left-0 lg:-left-6"
+    aria-hidden="true"
+  >
+    <p class="text-ink-400 font-display mb-2.5 flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.16em] uppercase">
+      <Icon name="sparkles" size={12} class="text-mint-400" />
+      Paleta
+    </p>
+    <div class="flex gap-1.5">
+      <span class="swatch swatch--gold size-8 rounded-full" style="--i:0"></span>
+      <span class="swatch swatch--deep size-8 rounded-full" style="--i:1"></span>
+      <span class="swatch swatch--night size-8 rounded-full" style="--i:2"></span>
+      <span class="swatch swatch--cream size-8 rounded-full" style="--i:3"></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .board {
+    --gold: #e6b02f;
+    --gold-deep: #a67a1c;
+    --night: #14100a;
+    --cream: #f4e6c1;
+  }
+
+  .board__glow {
+    background: radial-gradient(
+      ellipse 55% 50% at 50% 45%,
+      color-mix(in oklab, var(--gold) 24%, transparent),
+      transparent 70%
+    );
+  }
+
+  /* El logo es dorado sobre transparente: se asienta sobre un foco cálido */
+  .board__logo {
+    background:
+      radial-gradient(
+        ellipse 60% 70% at 50% 50%,
+        color-mix(in oklab, var(--gold) 14%, transparent),
+        transparent 75%
+      ),
+      linear-gradient(180deg, var(--color-ink-900), var(--night));
+  }
+
+  .board__dot {
+    background: var(--gold);
+    box-shadow: 0 0 12px var(--gold);
+    animation: breathe 3.6s ease-in-out infinite;
+  }
+
+  /* «Aa Bb» alterna entre el dorado y el crema de la paleta */
+  .board__aa {
+    color: var(--gold);
+    animation: aa 6s ease-in-out infinite;
+  }
+
+  @keyframes aa {
+    0%,
+    100% {
+      color: var(--gold);
+    }
+    50% {
+      color: var(--cream);
+    }
+  }
+
+  .swatch {
+    animation: pulse-swatch 4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.35s);
+  }
+
+  .swatch--gold {
+    background: var(--gold);
+  }
+  .swatch--deep {
+    background: var(--gold-deep);
+  }
+  .swatch--night {
+    background: var(--night);
+    box-shadow: inset 0 0 0 1px var(--color-ink-600);
+  }
+  .swatch--cream {
+    background: var(--cream);
+  }
+
+  @keyframes pulse-swatch {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.14);
+    }
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .float-a {
+    animation: float-y 6s ease-in-out infinite;
+  }
+
+  .float-b {
+    animation: float-y 7.5s ease-in-out infinite reverse;
+  }
+
+  @keyframes float-y {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .float-a,
+    .float-b,
+    .swatch,
+    .board__dot,
+    .board__aa {
+      animation: none;
+    }
+  }
+</style>

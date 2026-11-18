@@ -1,0 +1,130 @@
+---
+import Icon from '@components/ui/Icon.astro';
+import { DEMO_REEL } from '@data/site';
+
+/**
+ * Modal del demo reel.
+ *
+ * Coste inicial = 0 KB: el <iframe> de YouTube (o el <video>) no existe en el
+ * HTML, se inyecta al abrir y se destruye al cerrar (así se detiene el audio).
+ * Usa <dialog> nativo: foco atrapado, Escape y backdrop los da el navegador.
+ */
+const { youtubeId, selfHostedSrc, title } = DEMO_REEL;
+---
+
+<dialog
+  class="reel-dialog w-[min(92vw,68rem)] rounded-xl border border-white/10 bg-transparent p-0 backdrop:bg-black/85 backdrop:backdrop-blur-sm"
+  aria-label={title}
+  data-reel-dialog
+  data-youtube-id={youtubeId}
+  data-video-src={selfHostedSrc}
+>
+  <button
+    type="button"
+    class="text-ink-100 hover:text-mint-400 absolute -top-11 right-0 p-2 transition-colors"
+    aria-label="Cerrar el vídeo"
+    data-reel-close
+  >
+    <Icon name="close" size={26} />
+  </button>
+
+  <div class="bg-ink-950 relative aspect-video w-full overflow-hidden rounded-xl" data-reel-slot>
+    <!-- El reproductor se inyecta aquí al abrir -->
+  </div>
+</dialog>
+
+<style>
+  .reel-dialog {
+    overflow: visible;
+    max-width: none;
+    max-height: none;
+    /* El preflight de Tailwind pone margin:0 a todo y deja el <dialog> pegado
+       a la esquina superior izquierda: hay que devolverle el auto que lo centra */
+    margin: auto;
+  }
+
+  .reel-dialog[open] {
+    animation: reel-in 0.32s var(--ease-out-expo);
+  }
+
+  .reel-dialog::backdrop {
+    animation: reel-fade 0.32s ease;
+  }
+
+  @keyframes reel-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+  }
+
+  @keyframes reel-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reel-dialog[open],
+    .reel-dialog::backdrop {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-reel-dialog]');
+  const slot = dialog?.querySelector<HTMLElement>('[data-reel-slot]');
+  const triggers = document.querySelectorAll<HTMLElement>('[data-open-reel]');
+
+  if (dialog && slot && triggers.length) {
+    const { youtubeId, videoSrc } = dialog.dataset;
+
+    const buildPlayer = () => {
+      // Un MP4 propio siempre gana: cero cookies y cero JS de terceros
+      if (videoSrc) {
+        const video = document.createElement('video');
+        video.src = videoSrc;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.className = 'h-full w-full';
+        return video;
+      }
+
+      const iframe = document.createElement('iframe');
+      // youtube-nocookie: no deja cookies de seguimiento hasta la reproducción
+      iframe.src = `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1`;
+      iframe.title = dialog.getAttribute('aria-label') ?? 'Vídeo';
+      iframe.allow =
+        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      iframe.className = 'h-full w-full border-0';
+      return iframe;
+    };
+
+    const open = () => {
+      slot.replaceChildren(buildPlayer());
+      dialog.showModal();
+      document.body.style.overflow = 'hidden';
+    };
+
+    const close = () => {
+      dialog.close();
+    };
+
+    // Al cerrar (botón, Escape o clic fuera) se destruye el reproductor
+    dialog.addEventListener('close', () => {
+      slot.replaceChildren();
+      document.body.style.overflow = '';
+    });
+
+    // Clic en el backdrop: el <dialog> ocupa solo la caja del vídeo
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+
+    dialog.querySelector('[data-reel-close]')?.addEventListener('click', close);
+    triggers.forEach((trigger) => trigger.addEventListener('click', open));
+  }
+</script>

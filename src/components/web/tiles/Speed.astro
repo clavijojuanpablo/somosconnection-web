@@ -1,0 +1,72 @@
+---
+/**
+ * Velocidad extrema: un cuentasegundos que se llena y se queda en «< 2 s».
+ * Va sobre el mosaico de verde sólido, así que todo es negro (ink-950).
+ */
+---
+
+<div class="speed relative mx-auto grid size-44 place-items-center sm:size-48" aria-hidden="true">
+  <svg viewBox="0 0 120 120" class="absolute inset-0 size-full -rotate-90" fill="none">
+    <circle cx="60" cy="60" r="52" stroke="rgba(0,0,0,0.16)" stroke-width="9"></circle>
+    <circle
+      class="speed__arc"
+      cx="60"
+      cy="60"
+      r="52"
+      stroke="var(--color-ink-950)"
+      stroke-width="9"
+      stroke-linecap="round"
+      pathLength="100"
+      stroke-dasharray="100"></circle>
+  </svg>
+
+  <!-- Marcas del cuadrante -->
+  <svg viewBox="0 0 120 120" class="absolute inset-0 size-full" fill="none">
+    {
+      Array.from({ length: 12 }, (_, index) => (
+        <line
+          x1="60"
+          y1="4"
+          x2="60"
+          y2="9"
+          stroke="rgba(0,0,0,0.35)"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          transform={`rotate(${index * 30} 60 60)`}
+        />
+      ))
+    }
+  </svg>
+
+  <p class="font-display text-ink-950 text-center leading-none font-extrabold">
+    <span class="text-5xl">&lt;2</span><span class="ml-0.5 text-2xl">s</span>
+  </p>
+</div>
+
+<style>
+  /* El arco se llena rápido y se queda: es la promesa, no una carga */
+  .speed__arc {
+    stroke-dashoffset: 100;
+    animation: fill 4.5s var(--ease-out-expo) infinite;
+  }
+
+  @keyframes fill {
+    0% {
+      stroke-dashoffset: 100;
+    }
+    18%,
+    88% {
+      stroke-dashoffset: 8;
+    }
+    100% {
+      stroke-dashoffset: 100;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .speed__arc {
+      animation: none;
+      stroke-dashoffset: 8;
+    }
+  }
+</style>

@@ -1,0 +1,191 @@
+/* ==========================================================================
+   Entradas del blog: tipografía del cuerpo (.post-prose) y barra de lectura.
+   Todo en rem para que el widget de accesibilidad (tamaño de texto) lo escale.
+   Los colores salen de los tokens de global.css, así que el remapeo de
+   contraste del widget también los alcanza.
+   ========================================================================== */
+
+.post-prose {
+  font-size: 1.125rem;
+  line-height: 1.85;
+  color: var(--color-ink-100);
+  overflow-wrap: break-word;
+}
+
+@media (width >= 64rem) {
+  .post-prose {
+    font-size: 1.1875rem;
+  }
+}
+
+.post-prose > :first-child {
+  margin-top: 0;
+}
+
+.post-prose p {
+  margin-block: 1.35em;
+}
+
+/* Entradilla: el primer párrafo hace de resumen y se lee más grande */
+.post-prose > p:first-of-type {
+  color: #fff;
+  font-size: 1.15em;
+  line-height: 1.7;
+  font-weight: 400;
+}
+
+.post-prose h2 {
+  margin-top: 2.9em;
+  margin-bottom: 0.8em;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: #fff;
+  scroll-margin-top: 6.5rem;
+}
+
+@media (width >= 64rem) {
+  .post-prose h2 {
+    font-size: 2rem;
+  }
+}
+
+/* La misma barra verde que firma los títulos de toda la web */
+.post-prose h2::before {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 2px;
+  margin-bottom: 0.9rem;
+  background: var(--color-mint-400);
+}
+
+/* Textos legales: sin entradilla grande y con subtítulos más contenidos, para que un documento
+   largo se lea como documento y no como un artículo editorial */
+.post-prose--legal > p:first-of-type {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.post-prose--legal h2 {
+  margin-top: 2.4em;
+  font-size: 1.5rem;
+}
+
+@media (width >= 64rem) {
+  .post-prose--legal h2 {
+    font-size: 1.625rem;
+  }
+}
+
+.post-prose h3 {
+  margin-top: 2.2em;
+  margin-bottom: 0.6em;
+  font-size: 1.35rem;
+  line-height: 1.3;
+  color: #fff;
+  scroll-margin-top: 6.5rem;
+}
+
+.post-prose strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.post-prose a {
+  color: var(--color-mint-400);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-mint-400) 40%, transparent);
+  text-underline-offset: 0.2em;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+
+.post-prose a:hover {
+  color: var(--color-mint-300);
+  text-decoration-color: currentColor;
+}
+
+.post-prose ul,
+.post-prose ol {
+  margin-block: 1.4em;
+  padding-left: 1.5em;
+}
+
+.post-prose ul {
+  list-style: disc;
+}
+
+.post-prose ol {
+  list-style: decimal;
+}
+
+.post-prose li {
+  margin-block: 0.6em;
+  padding-left: 0.3em;
+}
+
+.post-prose li::marker {
+  color: var(--color-mint-400);
+}
+
+.post-prose ol > li::marker {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.post-prose blockquote {
+  margin-block: 2em;
+  padding-left: 1.4rem;
+  border-left: 3px solid var(--color-mint-400);
+  color: #fff;
+  font-style: italic;
+}
+
+.post-prose hr {
+  margin-block: 3em;
+  border: 0;
+  border-top: 1px solid var(--color-ink-600);
+}
+
+/* Banners e ilustraciones del cuerpo: a todo el ancho de la columna */
+.post-prose img {
+  width: 100%;
+  height: auto;
+  margin-block: 2.5em;
+  background: var(--color-ink-800);
+}
+
+/* --------------------------------------------------------------------------
+   Barra de progreso de lectura: CSS puro con scroll-driven animations.
+   Donde no hay soporte (o el usuario pide menos movimiento) no se muestra.
+   -------------------------------------------------------------------------- */
+.read-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 70;
+    height: 3px;
+    background: var(--color-mint-400);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    animation: read-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .read-progress {
+      display: none;
+    }
+  }
+}
+
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}

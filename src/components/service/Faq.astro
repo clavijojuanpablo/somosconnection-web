@@ -1,0 +1,110 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { FaqData } from '@data/service-pages';
+
+/**
+ * Preguntas frecuentes con <details>/<summary>: acordeón accesible y sin una
+ * línea de JavaScript. Emite además el JSON-LD de FAQPage, que es lo que
+ * Google usa para los resultados enriquecidos.
+ */
+
+type Props = FaqData;
+
+const { eyebrow, title, highlight, description, items } = Astro.props;
+---
+
+<section class="bg-ink-950 py-24 lg:py-32">
+  <div class="container-page grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+    <div class="lg:sticky lg:top-32 lg:self-start">
+      <SectionHeading
+        eyebrow={eyebrow}
+        title={title}
+        highlight={highlight}
+        description={description}
+        align="left"
+      />
+    </div>
+
+    <ul class="flex flex-col">
+      {
+        items.map((item, index) => (
+          <li class="border-ink-700 border-b" data-reveal style={`--reveal-delay:${index * 60}ms`}>
+            <details class="faq group">
+              <summary class="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-left">
+                <h3 class="font-display text-lg font-bold transition-colors group-open:text-mint-400">
+                  {item.question}
+                </h3>
+                <span class="faq__toggle border-ink-600 text-mint-400 group-open:bg-mint-400 group-open:text-ink-950 group-open:border-mint-400 mt-0.5 grid size-8 shrink-0 place-items-center rounded-full border transition-colors duration-300">
+                  <Icon name="chevronRight" size={14} strokeWidth={2.4} />
+                </span>
+              </summary>
+
+              <p class="text-ink-200 max-w-2xl pr-14 pb-7 leading-relaxed">{item.answer}</p>
+            </details>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script
+  type="application/ld+json"
+  is:inline
+  set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  })}
+/>
+
+<style>
+  /* Oculta el triángulo nativo en Safari */
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* La flecha apunta hacia abajo cerrada y hacia arriba abierta */
+  .faq__toggle :global(svg) {
+    rotate: 90deg;
+    transition: rotate 0.3s var(--ease-out-expo);
+  }
+
+  .faq[open] .faq__toggle :global(svg) {
+    rotate: -90deg;
+  }
+
+  /* Despliegue suave donde el navegador lo soporta (Chrome/Edge, Safari 18+).
+     Donde no, el acordeón sigue funcionando: solo abre de golpe. */
+  @supports (interpolate-size: allow-keywords) {
+    .faq {
+      /* Propiedad heredada: habilita interpolar hasta `auto` en el contenido */
+      interpolate-size: allow-keywords;
+    }
+
+    .faq::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size 0.35s var(--ease-out-expo),
+        content-visibility 0.35s;
+      transition-behavior: allow-discrete;
+    }
+
+    .faq[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq__toggle :global(svg),
+    .faq::details-content {
+      transition: none;
+    }
+  }
+</style>

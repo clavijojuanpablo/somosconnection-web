@@ -1,0 +1,58 @@
+{
+  "primer-reel": {
+    "duration": 43,
+    "mb": 3.8
+  },
+  "accesibilidad": {
+    "duration": 57,
+    "mb": 4.9
+  },
+  "beneficios-accesibilidad": {
+    "duration": 53,
+    "mb": 4
+  },
+  "cambio-de-personajes": {
+    "duration": 46,
+    "mb": 3.9
+  },
+  "claves-de-accesibilidad": {
+    "duration": 73,
+    "mb": 7.3
+  },
+  "colibri": {
+    "duration": 40,
+    "mb": 6.4
+  },
+  "cuenta-en-riesgo": {
+    "duration": 46,
+    "mb": 3.7
+  },
+  "exclusion-accesibilidad": {
+    "duration": 42,
+    "mb": 3.4
+  },
+  "ia-en-marketing": {
+    "duration": 61,
+    "mb": 5.5
+  },
+  "mitos-marketing-digital": {
+    "duration": 67,
+    "mb": 6.8
+  },
+  "objetos-hablando": {
+    "duration": 46,
+    "mb": 2.9
+  },
+  "pauta-vs-organico": {
+    "duration": 51,
+    "mb": 4.5
+  },
+  "servicios-somos": {
+    "duration": 60,
+    "mb": 5.3
+  },
+  "somos-noticias": {
+    "duration": 56,
+    "mb": 3.6
+  }
+}

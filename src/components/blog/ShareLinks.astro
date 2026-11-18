@@ -1,0 +1,40 @@
+---
+import Icon from '@components/ui/Icon.astro';
+import type { IconName } from '@components/ui/icons';
+
+interface Props {
+  url: string;
+  title: string;
+}
+
+const { url, title } = Astro.props;
+const u = encodeURIComponent(url);
+
+// Enlaces de compartir estándar: sin scripts ni píxeles de terceros en la página.
+const networks: { name: string; icon: IconName; href: string }[] = [
+  { name: 'LinkedIn', icon: 'linkedin', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+  { name: 'Facebook', icon: 'facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+  { name: 'WhatsApp', icon: 'whatsapp', href: `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}` },
+];
+---
+
+<div>
+  <p class="font-display text-mint-400 text-xs font-semibold tracking-[0.22em] uppercase">Compartir</p>
+  <ul class="mt-4 flex gap-2">
+    {
+      networks.map((network) => (
+        <li>
+          <a
+            href={network.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Compartir en ${network.name} (se abre en una pestaña nueva)`}
+            class="text-ink-200 hover:text-ink-950 hover:bg-mint-400 grid size-11 place-items-center ring-1 ring-white/15 transition-colors duration-300 ring-inset"
+          >
+            <Icon name={network.icon} size={18} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

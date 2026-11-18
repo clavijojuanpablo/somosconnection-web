@@ -1,0 +1,112 @@
+---
+import { getImage } from 'astro:assets';
+import Icon from '@components/ui/Icon.astro';
+import statsImage from '@assets/images/stats-bg.webp';
+import { STATS } from '@data/stats';
+
+// getImage optimiza la imagen aunque se use como background-image en CSS
+const bgDesktop = await getImage({ src: statsImage, width: 1920, format: 'webp', quality: 72 });
+const bgMobile = await getImage({ src: statsImage, width: 900, format: 'webp', quality: 68 });
+---
+
+<section
+  class="stats relative isolate overflow-hidden py-20 lg:py-24"
+  style={`--bg-desktop:url(${bgDesktop.src}); --bg-mobile:url(${bgMobile.src});`}
+  aria-label="Somos Connection en cifras"
+>
+  <!-- Capa de imagen fija: el contenido baja, el fondo no -->
+  <div class="stats__bg bg-parallax absolute inset-0 -z-10" aria-hidden="true"></div>
+
+  <!-- Tintado de marca + oscurecido para contraste del texto -->
+  <div
+    class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--color-deep-900)_92%,transparent)_0%,color-mix(in_oklab,var(--color-ink-950)_78%,transparent)_55%,color-mix(in_oklab,var(--color-ink-950)_88%,transparent)_100%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page">
+    <dl class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4">
+      {
+        STATS.map((stat, index) => (
+          <div
+            class="flex flex-col items-center text-center"
+            data-reveal
+            style={`--reveal-delay:${index * 90}ms`}
+          >
+            <Icon name={stat.icon} size={44} strokeWidth={1.3} class="text-mint-400" />
+
+            <dd class="mt-5 flex items-start font-display text-5xl font-extrabold lg:text-6xl">
+              <span data-counter data-to={stat.value}>
+                0
+              </span>
+              <span class="text-mint-400 ml-1 text-2xl lg:text-3xl">{stat.suffix}</span>
+            </dd>
+
+            <dt class="mt-3 max-w-[10rem] font-display text-base font-semibold leading-snug">
+              {stat.label}
+            </dt>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .stats__bg {
+    background-image: var(--bg-mobile);
+  }
+
+  @media (width >= 48rem) {
+    .stats__bg {
+      background-image: var(--bg-desktop);
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Contadores: arrancan cuando la sección entra en pantalla.
+   * requestAnimationFrame con easing; respeta prefers-reduced-motion.
+   */
+  const counters = document.querySelectorAll<HTMLElement>('[data-counter]');
+
+  if (counters.length) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const run = (el: HTMLElement) => {
+      const target = Number(el.dataset.to ?? 0);
+
+      if (reduced) {
+        el.textContent = String(target);
+        return;
+      }
+
+      const duration = 1600;
+      const start = performance.now();
+
+      const tick = (now: number) => {
+        const progress = Math.min((now - start) / duration, 1);
+        // easeOutExpo
+        const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+        el.textContent = String(Math.round(target * eased));
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+
+      requestAnimationFrame(tick);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          run(entry.target as HTMLElement);
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.4 }
+    );
+
+    counters.forEach((el) => observer.observe(el));
+  }
+</script>

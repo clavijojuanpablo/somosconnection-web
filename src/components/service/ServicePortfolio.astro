@@ -1,0 +1,148 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Button from '@components/ui/Button.astro';
+import Icon from '@components/ui/Icon.astro';
+import ProjectCard from '@components/ui/ProjectCard.astro';
+import { PUBLISHED_PROJECTS } from '@data/projects';
+import type { ServicePortfolioData } from '@data/service-pages';
+
+/**
+ * Portafolio de una página de servicio: los proyectos de `projects.ts` que
+ * pertenecen a `category`, sin filtros (ya vienen filtrados por el servicio).
+ *
+ * Es el mismo componente para las cinco páginas de servicio: solo cambia el
+ * `category` de los datos. Con tres proyectos o menos se pinta una rejilla —
+ * un carrusel de dos tarjetas queda cojo—; a partir de cuatro, carrusel con
+ * scroll nativo y snap, igual que en la home.
+ *
+ * Si el servicio todavía no tiene proyectos, la sección no se pinta: así
+ * podemos publicar una página antes de que lleguen las imágenes del cliente.
+ *
+ * Requiere que la página monte <Lightbox /> y <ProjectViewer /> una vez.
+ */
+
+type Props = ServicePortfolioData;
+
+const { eyebrow, title, highlight, description, category, cta } = Astro.props;
+
+const items = PUBLISHED_PROJECTS.filter((project) => project.category === category);
+const useCarousel = items.length > 3;
+
+/** Con pocos proyectos la rejilla se estrecha para no dejar huecos vacíos */
+const gridClass = [
+  'container-page grid gap-6',
+  items.length === 1 && 'mx-auto max-w-2xl',
+  items.length === 2 && 'mx-auto max-w-5xl sm:grid-cols-2',
+  items.length >= 3 && 'sm:grid-cols-2 lg:grid-cols-3',
+];
+---
+
+{
+  items.length > 0 && (
+    <section id="portafolio" class="bg-ink-950 relative overflow-hidden py-24 lg:py-32">
+      <div class="container-page">
+        <SectionHeading
+          eyebrow={eyebrow}
+          title={title}
+          highlight={highlight}
+          description={description}
+        />
+      </div>
+
+      <div class="relative mt-14 lg:mt-16" data-service-carousel={useCarousel ? '' : undefined}>
+        {useCarousel && (
+          <>
+            <button
+              type="button"
+              class="bg-mint-400 text-ink-950 hover:bg-mint-300 absolute top-1/2 left-3 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full transition-all duration-300 disabled:pointer-events-none disabled:opacity-0 lg:left-6"
+              aria-label="Proyectos anteriores"
+              data-carousel-prev
+            >
+              <Icon name="chevronLeft" size={20} />
+            </button>
+
+            <button
+              type="button"
+              class="bg-mint-400 text-ink-950 hover:bg-mint-300 absolute top-1/2 right-3 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full transition-all duration-300 disabled:pointer-events-none disabled:opacity-0 lg:right-6"
+              aria-label="Proyectos siguientes"
+              data-carousel-next
+            >
+              <Icon name="chevronRight" size={20} />
+            </button>
+          </>
+        )}
+
+        <ul
+          class:list={
+            useCarousel
+              ? ['no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 lg:px-6']
+              : gridClass
+          }
+          data-carousel-track={useCarousel ? '' : undefined}
+          tabindex={useCarousel ? 0 : undefined}
+          aria-label={
+            useCarousel
+              ? 'Carrusel de proyectos. Usa las flechas del teclado para desplazarte.'
+              : undefined
+          }
+        >
+          {items.map((project, index) => {
+
+            return (
+              <li
+                class:list={[useCarousel && 'w-[86vw] shrink-0 snap-center sm:w-[62vw] lg:w-[32.4%]']}
+                data-reveal={useCarousel ? undefined : ''}
+                style={useCarousel ? undefined : `--reveal-delay:${(index % 3) * 90}ms`}
+              >
+                <ProjectCard project={project} />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {cta && (
+        <div class="container-page mt-14 flex justify-center" data-reveal>
+          <Button href={cta.href} variant="outline" size="lg">
+            {cta.label}
+          </Button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+<script>
+  /**
+   * Carrusel de las páginas de servicio: scroll nativo con snap.
+   * querySelectorAll para que la página pueda montar más de uno sin colisiones.
+   */
+  document.querySelectorAll<HTMLElement>('[data-service-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-carousel-track]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
+
+    if (!track || !prev || !next) return;
+
+    /** Ancho de una tarjeta + hueco: define el salto de las flechas */
+    const step = () => {
+      const slide = track.querySelector<HTMLElement>('li');
+      if (!slide) return track.clientWidth;
+      const gap = parseFloat(getComputedStyle(track).columnGap || '0');
+      return slide.getBoundingClientRect().width + gap;
+    };
+
+    const syncArrows = () => {
+      const max = track.scrollWidth - track.clientWidth - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max;
+    };
+
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', syncArrows, { passive: true });
+    window.addEventListener('resize', syncArrows, { passive: true });
+
+    syncArrows();
+  });
+</script>

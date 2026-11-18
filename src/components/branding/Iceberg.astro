@@ -1,0 +1,304 @@
+---
+import type { IcebergData } from '@data/service-pages';
+
+/**
+ * «El logo es la punta del iceberg.» Es la única sección clara de la página
+ * a propósito: rompe el negro del sitio igual que la marca rompe con la
+ * competencia. Arriba, un cielo pálido con la punta (lo que se ve: logotipo,
+ * colores, tipografía); en la línea de flotación, olas que se mueven; debajo,
+ * el agua profunda con lo que de verdad se siente (confianza, personalidad,
+ * coherencia…) en un cuerpo de hielo translúcido con burbujas subiendo.
+ *
+ * Solo CSS: la punta y el cuerpo son `clip-path`, las olas un SVG repetido que
+ * se desplaza medio ancho (el periodo encaja exacto, sin salto) y las burbujas
+ * son círculos con una animación de ascenso. Todo lo animado es decorativo.
+ */
+
+type Props = IcebergData;
+
+const { eyebrow, title, highlight, description, seen, felt } = Astro.props;
+
+/** Posición y ritmo de las burbujas: fijas, para que el render sea estable */
+const BUBBLES = [
+  { x: 6, size: 6, delay: 0, dur: 9 },
+  { x: 14, size: 10, delay: 2.5, dur: 11 },
+  { x: 27, size: 5, delay: 5, dur: 8 },
+  { x: 41, size: 8, delay: 1.2, dur: 10 },
+  { x: 58, size: 6, delay: 3.8, dur: 9.5 },
+  { x: 71, size: 11, delay: 0.6, dur: 12 },
+  { x: 83, size: 5, delay: 6.2, dur: 8.5 },
+  { x: 93, size: 8, delay: 2, dur: 10.5 },
+];
+
+/** Un periodo de ola cada 300 px: 8 periodos, el desplazamiento de -50 % cae exacto */
+const WAVE =
+  'M0 24 Q75 0 150 24 T300 24 T450 24 T600 24 T750 24 T900 24 T1050 24 T1200 24 T1350 24 T1500 24 T1650 24 T1800 24 T1950 24 T2100 24 T2250 24 T2400 24 V48 H0 Z';
+---
+
+<section class="iceberg relative isolate overflow-hidden">
+  <!-- ================= Cielo ================= -->
+  <div class="sky relative pt-24 lg:pt-32">
+    <div class="container-page text-center">
+      <p
+        class="font-display text-mint-700 text-sm font-semibold tracking-[0.2em] uppercase"
+        data-reveal
+      >
+        {eyebrow}
+      </p>
+
+      <h2
+        class="text-ink-950 mx-auto mt-4 max-w-3xl text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl"
+        data-reveal
+        style="--reveal-delay:80ms"
+      >
+        {title}
+        <span class="text-mint-700 block">{highlight}</span>
+      </h2>
+
+      <p
+        class="text-ink-600 mx-auto mt-6 max-w-xl text-base leading-relaxed sm:text-lg"
+        data-reveal
+        style="--reveal-delay:160ms"
+      >
+        {description}
+      </p>
+
+      <!-- Lo que se ve -->
+      <div class="mt-12 flex flex-col items-center gap-3" data-reveal style="--reveal-delay:220ms">
+        <p class="font-display text-ink-600 text-[11px] font-semibold tracking-[0.2em] uppercase">
+          {seen.label}
+        </p>
+        <ul class="flex flex-wrap justify-center gap-2">
+          {
+            seen.items.map((item) => (
+              <li class="bg-ink-950 font-display rounded-full px-4 py-1.5 text-[12px] font-semibold text-white">
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Orilla: la punta del iceberg asoma; las olas la cubren por la base -->
+    <div class="shore relative mx-auto mt-6 h-40 w-full max-w-5xl" aria-hidden="true">
+      <div class="tip absolute bottom-0 left-1/2 h-36 w-[15rem] -translate-x-1/2 sm:w-[18rem]">
+        <span
+          class="bg-ink-950 absolute top-[36%] left-1/2 grid size-9 -translate-x-1/2 place-items-center rounded-full"
+        >
+          <span class="bg-mint-400 size-3 rounded-full"></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Olas: dos capas a distinta velocidad -->
+    <div class="waves relative -mt-9 h-12 overflow-hidden" aria-hidden="true">
+      <svg viewBox="0 0 2400 48" preserveAspectRatio="none" class="wave wave--back absolute bottom-0 left-0 h-full w-[200%] max-w-none">
+        <path d={WAVE}></path>
+      </svg>
+      <svg viewBox="0 0 2400 48" preserveAspectRatio="none" class="wave wave--front absolute bottom-0 left-0 h-full w-[200%] max-w-none">
+        <path d={WAVE}></path>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ================= Mar ================= -->
+  <div class="sea relative pb-24 lg:pb-32">
+    <!-- Rayos de luz que bajan desde la superficie -->
+    <div class="rays pointer-events-none absolute inset-x-0 top-0 h-[28rem]" aria-hidden="true"></div>
+
+    <!-- Burbujas -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {
+        BUBBLES.map((bubble) => (
+          <span
+            class="bubble absolute bottom-0 block rounded-full"
+            style={`left:${bubble.x}%;width:${bubble.size}px;height:${bubble.size}px;--delay:${bubble.delay}s;--dur:${bubble.dur}s`}
+          />
+        ))
+      }
+    </div>
+
+    <div class="container-page relative pt-2">
+      <p
+        class="font-display text-mint-300 text-center text-[11px] font-semibold tracking-[0.2em] uppercase"
+        data-reveal
+      >
+        {felt.label}
+      </p>
+
+      <div class="relative mx-auto mt-6 max-w-5xl">
+        <!-- Cuerpo del iceberg bajo el agua (solo en pantallas anchas) -->
+        <div class="body pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
+        </div>
+
+        <ul class="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5 lg:px-[5%] lg:py-14">
+          {
+            felt.layers.map((layer, index) => (
+              <li
+                class="layer border-mint-400/20 bg-ink-950/45 rounded-2xl border p-6 backdrop-blur-sm"
+                style={`--i:${index}`}
+                data-reveal
+              >
+                <span class="font-display text-mint-400/50 text-xs font-extrabold">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <h3 class="mt-2 text-lg font-bold">{layer.title}</h3>
+                <p class="text-ink-200 mt-2 text-[15px] leading-relaxed">{layer.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Cielo ---------- */
+  .sky {
+    background: linear-gradient(
+      180deg,
+      var(--color-mint-50) 0%,
+      var(--color-mint-100) 70%,
+      var(--color-mint-200) 100%
+    );
+  }
+
+  /* ---------- Punta: un polígono de hielo que flota ---------- */
+  .tip {
+    background: linear-gradient(
+      165deg,
+      #fff 0%,
+      var(--color-mint-50) 45%,
+      var(--color-mint-200) 100%
+    );
+    clip-path: polygon(0 100%, 16% 58%, 31% 66%, 50% 4%, 67% 46%, 82% 34%, 100% 100%);
+    filter: drop-shadow(0 12px 24px color-mix(in oklab, var(--color-mint-700) 30%, transparent));
+    animation: bob 7s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  /* ---------- Olas ---------- */
+  .wave {
+    animation: drift 14s linear infinite;
+  }
+
+  .wave path {
+    fill: var(--color-deep-800);
+  }
+
+  .wave--back {
+    animation-duration: 22s;
+    animation-direction: reverse;
+  }
+
+  .wave--back path {
+    fill: color-mix(in oklab, var(--color-mint-400) 45%, var(--color-deep-800));
+  }
+
+  @keyframes drift {
+    to {
+      translate: -50% 0;
+    }
+  }
+
+  /* ---------- Mar ---------- */
+  .sea {
+    background: linear-gradient(
+      180deg,
+      var(--color-deep-800) 0%,
+      var(--color-deep-900) 35%,
+      var(--color-ink-950) 100%
+    );
+  }
+
+  .rays {
+    background:
+      conic-gradient(
+        from 180deg at 50% 0%,
+        transparent 0deg,
+        color-mix(in oklab, var(--color-mint-400) 12%, transparent) 8deg,
+        transparent 16deg,
+        transparent 24deg,
+        color-mix(in oklab, var(--color-mint-400) 9%, transparent) 30deg,
+        transparent 40deg,
+        transparent 320deg,
+        color-mix(in oklab, var(--color-mint-400) 9%, transparent) 330deg,
+        transparent 340deg,
+        color-mix(in oklab, var(--color-mint-400) 12%, transparent) 352deg,
+        transparent 360deg
+      );
+    mask-image: linear-gradient(to bottom, #000, transparent 90%);
+  }
+
+  .bubble {
+    background: color-mix(in oklab, var(--color-mint-200) 55%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-mint-100) 60%, transparent);
+    opacity: 0;
+    animation: rise var(--dur) ease-in infinite;
+    animation-delay: var(--delay);
+  }
+
+  @keyframes rise {
+    0% {
+      opacity: 0;
+      transform: translateY(0) translateX(0);
+    }
+    12% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-34rem) translateX(14px);
+    }
+  }
+
+  /* El cuerpo sumergido: el mismo iceberg, más ancho y traslúcido */
+  .body {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-mint-400) 16%, transparent),
+      color-mix(in oklab, var(--color-mint-400) 4%, transparent)
+    );
+    clip-path: polygon(24% 0, 76% 0, 100% 24%, 94% 70%, 66% 100%, 30% 96%, 4% 66%, 0 26%);
+  }
+
+  /* Cada capa se mece un poco, a su ritmo, como si estuviera bajo el agua */
+  .layer {
+    animation: sway 8s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -1.3s);
+  }
+
+  @keyframes sway {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tip,
+    .wave,
+    .bubble,
+    .layer {
+      animation: none;
+    }
+
+    .bubble {
+      display: none;
+    }
+  }
+</style>

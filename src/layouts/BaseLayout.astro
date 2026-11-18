@@ -1,0 +1,113 @@
+---
+import '@fontsource/poppins/latin-400.css';
+import '@fontsource/poppins/latin-600.css';
+import '@fontsource/poppins/latin-700.css';
+import '@fontsource/poppins/latin-800.css';
+import '@fontsource-variable/rubik';
+import '@/styles/global.css';
+
+// Precarga de las dos fuentes que pinta el primer viewport (H1 + cuerpo).
+// Sin esto el navegador no las descubre hasta parsear el CSS y el LCP se retrasa.
+import poppinsBold from '@fontsource/poppins/files/poppins-latin-800-normal.woff2?url';
+import rubikVariable from '@fontsource-variable/rubik/files/rubik-latin-wght-normal.woff2?url';
+
+import SEO from '@components/seo/SEO.astro';
+import Header from '@components/layout/Header.astro';
+import Footer from '@components/layout/Footer.astro';
+import AccessibilityWidget from '@components/a11y/AccessibilityWidget.astro';
+import { SITE } from '@data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  /** Fecha de publicación ISO (solo entradas de blog) */
+  publishedTime?: string;
+  noindex?: boolean;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  /** El hero de inicio se mete debajo del header transparente */
+  headerOverlap?: boolean;
+}
+
+const { headerOverlap = false, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE.lang} class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content={SITE.themeColor} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="preload" href={poppinsBold} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={rubikVariable} as="font" type="font/woff2" crossorigin />
+
+    <SEO {...seo} />
+
+    <!-- Ajustes de accesibilidad guardados: se aplican ANTES del primer pintado
+         para que la página no parpadee. El estado son atributos data-a11y-* en
+         <html>; ver components/a11y/AccessibilityWidget.astro. -->
+    <script is:inline>
+      try {
+        var saved = JSON.parse(localStorage.getItem('somos-a11y') || '{}');
+        for (var key in saved) {
+          if (/^[a-z]+$/.test(key)) document.documentElement.setAttribute('data-a11y-' + key, String(saved[key]));
+        }
+      } catch (e) {}
+    </script>
+  </head>
+
+  <body class="bg-ink-950 flex min-h-dvh flex-col">
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    <a href="#a11y-widget" class="skip-link">Abrir opciones de accesibilidad</a>
+
+    <Header />
+
+    <main id="main" class:list={['flex-1', !headerOverlap && 'pt-20 lg:pt-[88px]']}>
+      <slot />
+    </main>
+
+    <Footer />
+
+    <!-- Widget de accesibilidad: botón fijo abajo a la izquierda en todas las páginas -->
+    <AccessibilityWidget />
+
+    <script>
+      /**
+       * Animaciones de entrada al hacer scroll.
+       * Un único IntersectionObserver para toda la página; deja de observar
+       * cada elemento tras revelarlo. Se desactiva con prefers-reduced-motion.
+       */
+      const reveal = () => {
+        const targets = document.querySelectorAll('[data-reveal]');
+        if (!targets.length) return;
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          targets.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            });
+          },
+          { rootMargin: '0px 0px -12% 0px', threshold: 0.05 }
+        );
+
+        targets.forEach((el) => observer.observe(el));
+      };
+
+      reveal();
+    </script>
+  </body>
+</html>

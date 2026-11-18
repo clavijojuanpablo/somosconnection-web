@@ -1,0 +1,58 @@
+---
+import Icon from '@components/ui/Icon.astro';
+import { countByCategory, type BlogPost } from '@data/blog';
+
+interface Props {
+  posts: BlogPost[];
+  /** slug de la categoría activa; sin valor = «Todas» */
+  active?: string;
+}
+
+const { posts, active } = Astro.props;
+const categories = countByCategory(posts);
+const chip =
+  'font-display inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold tracking-wide transition-colors duration-300';
+---
+
+<nav aria-label="Categorías del blog">
+  <ul class="flex flex-wrap gap-2.5">
+    <li>
+      <a
+        href="/blog"
+        aria-current={!active ? 'page' : undefined}
+        class:list={[
+          chip,
+          !active
+            ? 'bg-mint-400 text-ink-950'
+            : 'text-ink-200 hover:text-mint-400 hover:ring-mint-400 ring-1 ring-white/15 ring-inset',
+        ]}
+      >
+        Todas
+        <span class:list={['text-xs', !active ? 'text-ink-950/70' : 'text-ink-400']}>{posts.length}</span>
+      </a>
+    </li>
+    {
+      categories.map((category) => {
+        const isActive = active === category.slug;
+        return (
+          <li>
+            <a
+              href={`/blog/categoria/${category.slug}`}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                chip,
+                isActive
+                  ? 'bg-mint-400 text-ink-950'
+                  : 'text-ink-200 hover:text-mint-400 hover:ring-mint-400 ring-1 ring-white/15 ring-inset',
+              ]}
+            >
+              <Icon name={category.icon} size={16} />
+              {category.label}
+              <span class:list={['text-xs', isActive ? 'text-ink-950/70' : 'text-ink-400']}>{category.count}</span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>

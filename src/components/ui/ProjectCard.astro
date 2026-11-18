@@ -1,0 +1,108 @@
+---
+import { Image } from 'astro:assets';
+import type { HTMLAttributes } from 'astro/types';
+import Icon from '@components/ui/Icon.astro';
+import { getCategory, type Project } from '@data/projects';
+
+interface Props {
+  project: Project;
+  /** Pinta la etiqueta de categoría: solo tiene sentido si el portafolio mezcla categorías */
+  showTag?: boolean;
+  /** `sizes` de la portada, según el ancho que ocupe la tarjeta en cada sitio */
+  sizes?: string;
+}
+
+const { project, showTag = false, sizes = '(min-width: 1024px) 420px, (min-width: 640px) 50vw, 90vw' } = Astro.props;
+
+const category = getCategory(project.category);
+const cover = project.image;
+const isReel = Boolean(project.video);
+const hasViewer = Boolean(project.pages?.length);
+const coverUrl = typeof cover === 'string' ? cover : cover.src;
+// Los reels son verticales (9:16); los proyectos web y de redes, apaisados
+const imageClass = [
+  'w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100',
+  isReel ? 'aspect-[9/16]' : 'aspect-[16/10]',
+].join(' ');
+const widths = isReel ? [240, 360, 480] : [480, 800, 1200];
+const imageSizes = isReel ? '(min-width: 1024px) 420px, (min-width: 640px) 50vw, 240px' : sizes;
+
+// Reel → reproductor de reels; con capturas de página completa → visor de proyectos; si no, Lightbox.
+const triggerProps: HTMLAttributes<'button'> = isReel
+  ? { 'data-reel-open': project.video!.slug, 'aria-haspopup': 'dialog' }
+  : hasViewer
+    ? { 'data-project-open': project.id, 'aria-haspopup': 'dialog' }
+    : {
+        'data-lightbox-item': '',
+        'data-src': coverUrl,
+        'data-alt': project.alt,
+        'data-caption': project.title,
+        'data-tag': category?.label,
+      };
+
+const label = isReel
+  ? `Ver el reel ${project.title}, ${project.video!.duration}`
+  : hasViewer
+    ? `Ver el proyecto ${project.title}`
+    : `Ampliar el proyecto ${project.title}`;
+---
+
+<button type="button" class="group bg-ink-800 relative block w-full overflow-hidden text-left" aria-label={label} {...triggerProps}>
+  {
+    typeof cover === 'string' ? (
+      <img
+        src={cover}
+        alt={isReel ? '' : project.alt}
+        width={project.width}
+        height={project.height}
+        loading="lazy"
+        decoding="async"
+        class={imageClass}
+      />
+    ) : (
+      <Image src={cover} alt={isReel ? '' : project.alt} {widths} sizes={imageSizes} loading="lazy" decoding="async" class={imageClass} />
+    )
+  }
+
+  {
+    isReel ? (
+      <>
+        {/* Reel: el botón de reproducir se ve siempre (es vídeo, no una imagen que ampliar) y lleva su duración */}
+        <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+          <span class="bg-mint-400 text-ink-950 grid size-14 place-items-center rounded-full shadow-xl shadow-black/50 transition-transform duration-300 group-hover:scale-110">
+            <Icon name="play" size={22} class="translate-x-0.5" />
+          </span>
+        </span>
+        <span class="font-display bg-ink-950/80 absolute top-3 right-3 px-2 py-1 text-xs font-semibold backdrop-blur-sm" aria-hidden="true">
+          {project.video!.duration}
+        </span>
+      </>
+    ) : (
+      /* Velo + lupa al pasar el ratón o enfocar con teclado */
+      <span
+        class="absolute inset-0 grid place-items-center bg-black/45 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+        aria-hidden="true"
+      >
+        <span class="bg-mint-400 text-ink-950 grid size-14 place-items-center rounded-full">
+          <Icon name="expand" size={22} />
+        </span>
+      </span>
+    )
+  }
+
+  {
+    showTag && (
+      <span
+        class="font-display absolute top-0 left-0 px-3 py-1.5 text-xs font-bold tracking-[0.12em] text-white uppercase"
+        style={`background-color:${category?.color}`}
+      >
+        {category?.label}
+      </span>
+    )
+  }
+
+  <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-5 pt-14">
+    <span class="font-display block text-base font-bold">{project.title}</span>
+    <span class="text-ink-200 mt-0.5 block text-sm">{project.client}</span>
+  </span>
+</button>

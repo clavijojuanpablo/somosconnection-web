@@ -1,0 +1,290 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Icon from '@components/ui/Icon.astro';
+import CtaBand from '@components/ui/CtaBand.astro';
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import PostCard from '@components/blog/PostCard.astro';
+import TableOfContents from '@components/blog/TableOfContents.astro';
+import ShareLinks from '@components/blog/ShareLinks.astro';
+import AuthorBox from '@components/blog/AuthorBox.astro';
+import { SITE } from '@data/site';
+import {
+  BLOG_AUTHOR,
+  categoryHref,
+  formatDate,
+  getPosts,
+  getRelated,
+  readingTime,
+  type BlogPost,
+} from '@data/blog';
+import '@/styles/blog.css';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    // `posts` va de más reciente a más antigua: i-1 es la siguiente, i+1 la anterior.
+    props: { post, newer: posts[i - 1], older: posts[i + 1], related: getRelated(post, posts) },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+  newer?: BlogPost;
+  older?: BlogPost;
+  related: BlogPost[];
+}
+
+const { post, newer, older, related } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, excerpt, image, category, date, updated, author } = post.data;
+
+const url = new URL(`/blog/${post.id}`, SITE.url).href;
+const minutes = readingTime(post);
+// Índice solo si el artículo tiene estructura suficiente para merecerlo.
+const toc = headings.filter((h) => h.depth === 2);
+const hasToc = toc.length >= 3;
+
+// Imagen para redes (1200x630) distinta de la que se ve en la página.
+const og = image ? (await getImage({ src: image, width: 1200, height: 630, format: 'jpg' })).src : undefined;
+
+const crumbs = [
+  { name: 'Inicio', item: SITE.url },
+  { name: 'Blog', item: `${SITE.url}/blog` },
+  { name: category, item: new URL(categoryHref(category), SITE.url).href },
+  { name: title },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${url}#article`,
+    headline: title,
+    description: excerpt,
+    inLanguage: SITE.lang,
+    datePublished: date.toISOString(),
+    dateModified: (updated ?? date).toISOString(),
+    ...(og ? { image: new URL(og, SITE.url).href } : {}),
+    articleSection: category,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    author: { '@type': 'Person', name: author ?? BLOG_AUTHOR.name, jobTitle: BLOG_AUTHOR.role },
+    publisher: { '@id': `${SITE.url}/#organization` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      ...(crumb.item ? { item: crumb.item } : {}),
+    })),
+  },
+];
+---
+
+<BaseLayout {title} description={excerpt} image={og} type="article" publishedTime={date.toISOString()} {schema}>
+  <div class="read-progress" aria-hidden="true"></div>
+
+  <article>
+    <header class="relative isolate overflow-hidden pt-28 pb-10 lg:pt-36 lg:pb-14">
+      <div
+        class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_80%_at_50%_0%,color-mix(in_oklab,var(--color-mint-400)_13%,transparent),transparent_70%)]"
+        aria-hidden="true"
+      >
+      </div>
+
+      <div class="container-page">
+        <div class="mx-auto max-w-[63rem]">
+          <nav aria-label="Ruta de navegación">
+            <ol class="text-ink-400 flex flex-wrap items-center gap-2 text-sm">
+              <li><a href="/" class="hover:text-mint-400 transition-colors">Inicio</a></li>
+              <li aria-hidden="true"><Icon name="chevronRight" size={14} /></li>
+              <li><a href="/blog" class="hover:text-mint-400 transition-colors">Blog</a></li>
+              <li aria-hidden="true"><Icon name="chevronRight" size={14} /></li>
+              <li><a href={categoryHref(category)} class="hover:text-mint-400 transition-colors">{category}</a></li>
+            </ol>
+          </nav>
+
+          <a
+            href={categoryHref(category)}
+            class="font-display bg-mint-400 text-ink-950 hover:bg-mint-300 mt-8 inline-block px-3 py-1.5 text-xs font-bold tracking-[0.12em] uppercase transition-colors"
+          >
+            {category}
+          </a>
+
+          <h1 class="mt-5 max-w-[50rem] text-4xl leading-[1.1] font-extrabold sm:text-5xl lg:text-[3.25rem]">{title}</h1>
+
+          <span class="bg-mint-400 mt-7 block h-0.5 w-16" aria-hidden="true"></span>
+
+          <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <div class="flex items-center gap-3">
+              {
+                (author ?? BLOG_AUTHOR.name) === BLOG_AUTHOR.name && (
+                  <Image
+                    src={BLOG_AUTHOR.photo}
+                    alt=""
+                    width={96}
+                    height={96}
+                    class="size-12 rounded-full object-cover object-top"
+                  />
+                )
+              }
+              <div class="leading-tight">
+                <p class="font-semibold">{author ?? BLOG_AUTHOR.name}</p>
+                <p class="text-ink-400 text-sm">{BLOG_AUTHOR.role}</p>
+              </div>
+            </div>
+
+            <p class="text-ink-200 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              <span class="flex items-center gap-2">
+                <Icon name="calendar" size={16} class="text-mint-400" />
+                <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+              </span>
+              <span class="flex items-center gap-2">
+                <Icon name="clock" size={16} class="text-mint-400" />
+                {minutes} min de lectura
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    {
+      image && (
+        <div class="container-page">
+          <div class="mx-auto max-w-[63rem] overflow-hidden">
+            <Image
+              src={image}
+              alt=""
+              width={1280}
+              height={720}
+              widths={[640, 960, 1280]}
+              sizes="(min-width: 1024px) 1024px, 100vw"
+              loading="eager"
+              fetchpriority="high"
+              class="aspect-[16/9] w-full object-cover"
+            />
+          </div>
+        </div>
+      )
+    }
+
+    <div class="container-page mt-12 lg:mt-16">
+      <div class="mx-auto max-w-[63rem] xl:grid xl:grid-cols-[minmax(0,44rem)_15rem] xl:gap-16">
+        <div class="max-w-[44rem] min-w-0">
+          {
+            hasToc && (
+              <details class="bg-ink-800 mb-10 ring-1 ring-white/10 ring-inset xl:hidden">
+                <summary class="font-display flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-sm font-semibold tracking-wide uppercase">
+                  En este artículo
+                  <Icon name="plus" size={16} class="text-mint-400" />
+                </summary>
+                <div class="px-5 pb-5">
+                  <ol class="space-y-1 border-l border-white/10">
+                    {toc.map((heading) => (
+                      <li>
+                        <a
+                          href={`#${heading.slug}`}
+                          class="text-ink-200 hover:text-mint-400 -ml-px block border-l border-transparent py-2.5 pl-4 text-sm leading-snug hover:border-current"
+                        >
+                          {heading.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </details>
+            )
+          }
+
+          <div class="post-prose">
+            <Content />
+          </div>
+
+          <div class="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-white/10 pt-8 xl:hidden">
+            <ShareLinks {url} {title} />
+            <a
+              href={categoryHref(category)}
+              class="font-display text-mint-400 hover:text-mint-300 text-sm font-semibold tracking-wide uppercase"
+            >
+              Más de {category}
+            </a>
+          </div>
+
+          <div class="mt-12"><AuthorBox name={author} /></div>
+        </div>
+
+        <aside class="hidden xl:block" aria-label="Navegación del artículo">
+          <div class="sticky top-28 space-y-10">
+            {hasToc && <TableOfContents headings={toc} />}
+            <ShareLinks {url} {title} />
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    {
+      (newer || older) && (
+        <nav class="container-page mt-16 lg:mt-24" aria-label="Más entradas">
+          <ul class="mx-auto grid max-w-[63rem] grid-cols-1 gap-px bg-white/10 sm:grid-cols-2">
+            <li class="bg-ink-950">
+              {older && (
+                <a href={`/blog/${older.id}`} class="group hover:bg-ink-850 block h-full p-6 transition-colors lg:p-8">
+                  <span class="font-display text-ink-400 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase">
+                    <Icon name="arrowLeft" size={14} />
+                    Entrada anterior
+                  </span>
+                  <span class="group-hover:text-mint-400 font-display mt-3 line-clamp-2 block text-lg font-bold transition-colors">
+                    {older.data.title}
+                  </span>
+                </a>
+              )}
+            </li>
+            <li class="bg-ink-950">
+              {newer && (
+                <a
+                  href={`/blog/${newer.id}`}
+                  class="group hover:bg-ink-850 block h-full p-6 text-left transition-colors sm:text-right lg:p-8"
+                >
+                  <span class="font-display text-ink-400 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] uppercase sm:justify-end">
+                    Entrada siguiente
+                    <Icon name="arrowRight" size={14} />
+                  </span>
+                  <span class="group-hover:text-mint-400 font-display mt-3 line-clamp-2 block text-lg font-bold transition-colors">
+                    {newer.data.title}
+                  </span>
+                </a>
+              )}
+            </li>
+          </ul>
+        </nav>
+      )
+    }
+  </article>
+
+  <section class="container-page py-20 lg:py-28" aria-label="Sigue leyendo">
+    <SectionHeading eyebrow="Blog" title="Sigue" highlight="leyendo" />
+    <ul class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        related.map((item, index) => (
+          <li>
+            <PostCard post={item} {index} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <CtaBand
+    title="¿Hablamos de"
+    highlight="tu proyecto?"
+    description="Cuéntanos qué quieres lograr y te decimos por dónde empezar, sin compromiso."
+    ctaLabel="Contáctanos"
+    ctaHref="/contacto"
+  />
+</BaseLayout>

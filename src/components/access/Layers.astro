@@ -1,0 +1,645 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { IconName } from '@components/ui/icons';
+import type { AccessLayersData } from '@data/service-pages';
+
+/**
+ * «Accesibilidad de principio a fin» como cuatro capas apiladas. Al hacer
+ * scroll, cada tarjeta se queda pegada arriba (`position: sticky`) y la
+ * siguiente se desliza por encima, como capas de una misma web: auditoría,
+ * legal, contenido y monitorización. Sin JavaScript. En móvil las tarjetas
+ * van una tras otra, sin apilarse, para que el contenido no se tape.
+ *
+ * Cada capa lleva su miniatura viva: un informe cuyos errores se corrigen y
+ * cuyo contador baja a cero, un escudo con las normativas en órbita, los tipos
+ * de contenido accesible con unos subtítulos que se escriben, y un radar de
+ * monitorización con el historial de escaneos.
+ *
+ * Las miniaturas son decorativas (aria-hidden): el texto y la lista de cada
+ * capa llevan el significado. Prefijo `.ly` para no chocar con otros
+ * componentes.
+ */
+
+type Props = AccessLayersData;
+
+const { eyebrow, title, highlight, description, layers } = Astro.props;
+
+const TONES = [
+  'bg-ink-900 border-ink-700',
+  'bg-deep-900 border-mint-400/20',
+  'bg-ink-850 border-ink-600',
+  'bg-deep-800 border-mint-400/30',
+];
+
+const AUDIT_ROWS = ['Contraste de color', 'Textos alternativos', 'Etiquetas de formulario', 'Navegación con teclado'];
+const NORMS = ['WCAG 2.2 AA', 'EAA', 'ADA', 'Sección 508'];
+const KINDS: { icon: IconName; label: string }[] = [
+  { icon: 'document', label: 'PDF accesible' },
+  { icon: 'video', label: 'Subtítulos' },
+  { icon: 'speaker', label: 'Audiodescripción' },
+  { icon: 'eye', label: 'Texto alternativo' },
+  { icon: 'pencil', label: 'Lenguaje claro' },
+];
+const WEEKS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
+---
+
+<section class="ly bg-ink-950 relative isolate py-24 lg:py-32">
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_50%_30%_at_50%_0%,color-mix(in_oklab,var(--color-mint-400)_10%,transparent),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page">
+    <SectionHeading
+      eyebrow={eyebrow}
+      title={title}
+      highlight={highlight}
+      description={description}
+    />
+
+    <ol class="mt-16 lg:mt-20">
+      {
+        layers.map((layer, index) => (
+          <li
+            class="ly-item mb-6 lg:sticky lg:top-[calc(6rem+var(--i)*1.2rem)] lg:mb-10"
+            style={`--i:${index}`}
+          >
+            <article
+              class:list={[
+                'ly-card grid gap-10 rounded-3xl border p-7 shadow-[0_-24px_50px_-30px_rgba(0,0,0,0.9)] sm:p-9 lg:min-h-[25rem] lg:grid-cols-[1fr_0.9fr] lg:items-center lg:gap-14 lg:p-12',
+                TONES[index % TONES.length],
+              ]}
+            >
+              <div>
+                <p class="flex items-center gap-4">
+                  <span class="ly-num font-display text-6xl leading-none font-extrabold">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span class="font-display text-mint-400 text-[11px] font-bold tracking-[0.2em] uppercase">
+                    {layer.kicker}
+                  </span>
+                </p>
+
+                <h3 class="mt-5 text-2xl leading-tight font-bold sm:text-3xl">{layer.title}</h3>
+                <p class="text-ink-200 mt-4 max-w-md leading-relaxed">{layer.text}</p>
+
+                <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2.5">
+                  {
+                    layer.points.map((point) => (
+                      <li class="text-ink-100 flex items-center gap-2 text-[14px]">
+                        <Icon name="check" size={14} strokeWidth={3} class="text-mint-400 shrink-0" />
+                        {point}
+                      </li>
+                    ))
+                  }
+                </ul>
+              </div>
+
+              <!-- Miniatura viva -->
+              <div class="min-h-64" aria-hidden="true">
+                {layer.id === 'auditoria' && (
+                  <div class="audit border-ink-600 bg-ink-950/80 rounded-2xl border p-5">
+                    <div class="border-ink-700 flex items-end justify-between gap-4 border-b pb-4">
+                      <span>
+                        <span class="font-display text-ink-200 block text-[10px] font-semibold tracking-[0.16em] uppercase">
+                          Informe WCAG 2.2 AA
+                        </span>
+                        <span class="text-ink-400 mt-1 block text-[11px]">Barreras detectadas</span>
+                      </span>
+                      <span class="audit__count font-display text-5xl leading-none font-extrabold" />
+                    </div>
+
+                    <ul class="mt-4 flex flex-col gap-2.5">
+                      {AUDIT_ROWS.map((row, rowIndex) => (
+                        <li class="audit__row flex items-center justify-between gap-3 text-[12px]" style={`--r:${rowIndex}`}>
+                          <span>{row}</span>
+                          <span class="audit__pill relative h-6 w-[5.6rem] shrink-0">
+                            <span class="audit__pill--bad font-display text-alert-400 border-alert-400/50 absolute inset-0 grid place-items-center rounded-full border text-[10px] font-bold uppercase">
+                              Error
+                            </span>
+                            <span class="audit__pill--ok font-display bg-mint-400 text-ink-950 absolute inset-0 flex items-center justify-center gap-1 rounded-full text-[10px] font-bold uppercase">
+                              <Icon name="check" size={11} strokeWidth={3.5} />
+                              Corregido
+                            </span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <span class="bg-ink-700 mt-5 block h-1.5 overflow-hidden rounded-full">
+                      <span class="audit__bar from-alert-400 to-mint-400 block h-full rounded-full bg-gradient-to-r" />
+                    </span>
+                  </div>
+                )}
+
+                {layer.id === 'legal' && (
+                  <div class="legal relative mx-auto grid size-64 place-items-center lg:size-72">
+                    <span class="border-ink-600 absolute inset-2 rounded-full border border-dashed" />
+                    <span class="border-mint-400/30 absolute inset-[3.4rem] rounded-full border" />
+                    <span class="bg-mint-400 text-ink-950 relative z-10 grid size-24 place-items-center rounded-full shadow-[0_0_60px_-6px_var(--color-mint-400)]">
+                      <Icon name="shield" size={44} strokeWidth={1.5} />
+                    </span>
+                    <div class="legal__ring absolute inset-0">
+                      {NORMS.map((norm, normIndex) => (
+                        <span class="legal__slot" style={`--a:${normIndex * 90}deg`}>
+                          <span class="legal__chip border-mint-400/50 bg-ink-900 text-mint-300 font-display rounded-full border px-3 py-1.5 text-[11px] font-bold whitespace-nowrap">
+                            {norm}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {layer.id === 'contenido' && (
+                  <div class="flex flex-col gap-4">
+                    <ul class="flex flex-wrap gap-2.5">
+                      {KINDS.map((kind, kindIndex) => (
+                        <li
+                          class="kind border-ink-600 bg-ink-950/80 text-ink-100 flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-[12px] font-semibold"
+                          style={`--k:${kindIndex}`}
+                        >
+                          <Icon name={kind.icon} size={16} strokeWidth={1.7} class="text-mint-400" />
+                          {kind.label}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div class="border-ink-600 relative overflow-hidden rounded-xl border bg-gradient-to-br from-deep-700 to-ink-950 p-4 pt-24">
+                      <span class="border-ink-400 text-ink-200 font-display absolute top-3 left-3 rounded border px-1.5 py-0.5 text-[10px] font-bold">
+                        CC
+                      </span>
+                      <span class="cap bg-ink-950/85 inline-block max-w-full rounded-md px-3 py-1.5 text-[13px] leading-snug font-medium text-white">
+                        <span class="cap__text block overflow-hidden whitespace-nowrap">
+                          Bienvenidos a Clínica Aurora, su clínica de confianza.
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {layer.id === 'monitor' && (
+                  <div class="flex flex-col items-center gap-6">
+                    <div class="radar border-mint-400/40 relative size-52 rounded-full border">
+                      <span class="border-mint-400/20 absolute inset-6 rounded-full border" />
+                      <span class="border-mint-400/20 absolute inset-[3.2rem] rounded-full border" />
+                      <span class="bg-mint-400/25 absolute top-1/2 left-0 h-px w-full" />
+                      <span class="bg-mint-400/25 absolute top-0 left-1/2 h-full w-px" />
+                      <span class="radar__sweep absolute inset-0 rounded-full" />
+                      <span class="blip absolute top-[26%] left-[62%] size-2 rounded-full" style="--d:0.4s" />
+                      <span class="blip absolute top-[64%] left-[30%] size-2 rounded-full" style="--d:1.9s" />
+                      <span class="blip absolute top-[46%] left-[72%] size-2 rounded-full" style="--d:3.1s" />
+                    </div>
+
+                    <ol class="grid w-full max-w-sm grid-cols-8 gap-1.5">
+                      {WEEKS.map((week, weekIndex) => (
+                        <li
+                          class="wk border-ink-600 text-ink-400 relative grid aspect-square place-items-center rounded-lg border text-[10px] font-bold"
+                          style={`--w:${weekIndex}`}
+                        >
+                          <span class="wk__label">{week}</span>
+                          <Icon name="check" size={14} strokeWidth={3.5} class="wk__ok text-ink-950 absolute" />
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                )}
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<!-- El contador del informe es un entero animado: hay que registrarlo -->
+<style is:global>
+  @property --err {
+    syntax: '<integer>';
+    inherits: false;
+    initial-value: 12;
+  }
+</style>
+
+<style>
+  .ly-num {
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in oklab, var(--color-mint-400) 55%, transparent);
+  }
+
+  /* ---------- 01 Auditoría ---------- */
+  .audit__count {
+    color: var(--color-mint-400);
+    counter-reset: err var(--err);
+    animation: audit-count 10s linear infinite;
+  }
+
+  .audit__count::after {
+    content: counter(err);
+  }
+
+  @keyframes audit-count {
+    0%,
+    8% {
+      --err: 12;
+    }
+    68%,
+    92% {
+      --err: 0;
+    }
+    100% {
+      --err: 12;
+    }
+  }
+
+  .audit__pill--ok,
+  .audit__pill--bad {
+    animation-duration: 10s;
+    animation-iteration-count: infinite;
+  }
+
+  .audit__pill--ok {
+    opacity: 0;
+  }
+
+  /* Cada fila se corrige a su hora: la 1.ª en el 14 %, la 2.ª en el 28 %… */
+
+  .audit__row:nth-child(1) .audit__pill--bad {
+    animation-name: bad-1;
+  }
+  .audit__row:nth-child(1) .audit__pill--ok {
+    animation-name: ok-1;
+  }
+  .audit__row:nth-child(2) .audit__pill--bad {
+    animation-name: bad-2;
+  }
+  .audit__row:nth-child(2) .audit__pill--ok {
+    animation-name: ok-2;
+  }
+  .audit__row:nth-child(3) .audit__pill--bad {
+    animation-name: bad-3;
+  }
+  .audit__row:nth-child(3) .audit__pill--ok {
+    animation-name: ok-3;
+  }
+  .audit__row:nth-child(4) .audit__pill--bad {
+    animation-name: bad-4;
+  }
+  .audit__row:nth-child(4) .audit__pill--ok {
+    animation-name: ok-4;
+  }
+
+  @keyframes bad-1 {
+    0%,
+    13% {
+      opacity: 1;
+    }
+    14%,
+    93% {
+      opacity: 0;
+    }
+    94%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes ok-1 {
+    0%,
+    13% {
+      opacity: 0;
+    }
+    14%,
+    93% {
+      opacity: 1;
+    }
+    94%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes bad-2 {
+    0%,
+    27% {
+      opacity: 1;
+    }
+    28%,
+    93% {
+      opacity: 0;
+    }
+    94%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes ok-2 {
+    0%,
+    27% {
+      opacity: 0;
+    }
+    28%,
+    93% {
+      opacity: 1;
+    }
+    94%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes bad-3 {
+    0%,
+    41% {
+      opacity: 1;
+    }
+    42%,
+    93% {
+      opacity: 0;
+    }
+    94%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes ok-3 {
+    0%,
+    41% {
+      opacity: 0;
+    }
+    42%,
+    93% {
+      opacity: 1;
+    }
+    94%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes bad-4 {
+    0%,
+    55% {
+      opacity: 1;
+    }
+    56%,
+    93% {
+      opacity: 0;
+    }
+    94%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes ok-4 {
+    0%,
+    55% {
+      opacity: 0;
+    }
+    56%,
+    93% {
+      opacity: 1;
+    }
+    94%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .audit__bar {
+    width: 0;
+    animation: fill 10s linear infinite;
+  }
+
+  @keyframes fill {
+    0% {
+      width: 4%;
+    }
+    62%,
+    93% {
+      width: 100%;
+    }
+    100% {
+      width: 4%;
+    }
+  }
+
+  /* ---------- 02 Legal: normativas en órbita ---------- */
+  .legal__ring {
+    animation: spin 30s linear infinite;
+  }
+
+  .legal__slot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform: rotate(var(--a)) translateX(var(--rad, 5.6rem));
+  }
+
+  @media (width >= 64rem) {
+    .legal__slot {
+      --rad: 8.4rem;
+    }
+  }
+
+  /* Cada chip contra-gira para no ir boca abajo mientras orbita */
+  .legal__chip {
+    position: absolute;
+    translate: -50% -50%;
+    rotate: calc(var(--a) * -1);
+    animation: spin-rev 30s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes spin-rev {
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+
+  /* ---------- 03 Contenido ---------- */
+  .kind {
+    animation: bob 5s ease-in-out infinite;
+    animation-delay: calc(var(--k) * -0.9s);
+  }
+
+  @keyframes bob {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -5px;
+    }
+  }
+
+  .cap__text {
+    width: 0;
+    animation: caption 9s steps(46) infinite;
+  }
+
+  @keyframes caption {
+    0% {
+      width: 0;
+    }
+    50%,
+    88% {
+      width: 46ch;
+    }
+    100% {
+      width: 0;
+    }
+  }
+
+  /* ---------- 04 Monitorización ---------- */
+  .radar__sweep {
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      transparent 280deg,
+      color-mix(in oklab, var(--color-mint-400) 55%, transparent) 360deg
+    );
+    animation: spin 4s linear infinite;
+  }
+
+  .blip {
+    background: var(--color-mint-300);
+    box-shadow: 0 0 12px var(--color-mint-400);
+    opacity: 0;
+    animation: blip 4s ease-out infinite;
+    animation-delay: var(--d);
+  }
+
+  @keyframes blip {
+    0%,
+    30% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    36% {
+      opacity: 1;
+      transform: scale(1.4);
+    }
+    80%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .wk {
+    animation: wk 10s ease infinite;
+    animation-delay: calc(var(--w) * 0.8s);
+  }
+
+  .wk__ok {
+    opacity: 0;
+    animation: wk-ok 10s ease infinite;
+    animation-delay: calc(var(--w) * 0.8s);
+  }
+
+  .wk__label {
+    animation: wk-label 10s ease infinite;
+    animation-delay: calc(var(--w) * 0.8s);
+  }
+
+  @keyframes wk {
+    0%,
+    4% {
+      background: transparent;
+      border-color: var(--color-ink-600);
+    }
+    8%,
+    80% {
+      background: var(--color-mint-400);
+      border-color: var(--color-mint-400);
+    }
+    90%,
+    100% {
+      background: transparent;
+      border-color: var(--color-ink-600);
+    }
+  }
+
+  @keyframes wk-ok {
+    0%,
+    6% {
+      opacity: 0;
+    }
+    9%,
+    80% {
+      opacity: 1;
+    }
+    90%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes wk-label {
+    0%,
+    6% {
+      opacity: 1;
+    }
+    9%,
+    80% {
+      opacity: 0;
+    }
+    90%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .audit__count,
+    .audit__pill--bad,
+    .audit__pill--ok,
+    .audit__bar,
+    .legal__ring,
+    .legal__chip,
+    .kind,
+    .cap__text,
+    .radar__sweep,
+    .blip,
+    .wk,
+    .wk__ok,
+    .wk__label {
+      animation: none;
+    }
+
+    .audit__count {
+      --err: 0;
+    }
+    .audit__pill--bad {
+      opacity: 0;
+    }
+    .audit__pill--ok {
+      opacity: 1;
+    }
+    .audit__bar {
+      width: 100%;
+    }
+    .cap__text {
+      width: 46ch;
+    }
+    .wk {
+      background: var(--color-mint-400);
+      border-color: var(--color-mint-400);
+    }
+    .wk__ok {
+      opacity: 1;
+    }
+    .wk__label {
+      opacity: 0;
+    }
+    .blip {
+      display: none;
+    }
+  }
+</style>

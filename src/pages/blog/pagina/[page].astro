@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import BlogListing from '@components/blog/BlogListing.astro';
+import { getPosts, getPageCount, POSTS_PER_PAGE, type BlogPost } from '@data/blog';
+
+export async function getStaticPaths() {
+  const allPosts = await getPosts();
+  const total = getPageCount(allPosts.length);
+
+  // La página 1 es /blog; aquí solo de la 2 en adelante.
+  return Array.from({ length: total - 1 }, (_, i) => i + 2).map((page) => ({
+    params: { page: String(page) },
+    props: {
+      allPosts,
+      page,
+      total,
+      posts: allPosts.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE),
+    },
+  }));
+}
+
+interface Props {
+  allPosts: BlogPost[];
+  posts: BlogPost[];
+  page: number;
+  total: number;
+}
+
+const { allPosts, posts, page, total } = Astro.props;
+---
+
+<BaseLayout
+  title={`Blog · Página ${page}`}
+  description={`Entradas del blog de Somos Connection sobre marketing digital, redes sociales, IA y accesibilidad. Página ${page} de ${total}.`}
+>
+  <BlogListing
+    {allPosts}
+    {posts}
+    title="Ideas que"
+    highlight="Conectan"
+    description={`Página ${page} de ${total}.`}
+    breadcrumbs={[{ label: 'Blog', href: '/blog' }, { label: `Página ${page}` }]}
+    page={{ current: page, total }}
+  />
+</BaseLayout>

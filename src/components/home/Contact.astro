@@ -1,0 +1,276 @@
+---
+import { getImage } from 'astro:assets';
+import Icon from '@components/ui/Icon.astro';
+import contactBg from '@assets/images/contact-bg.webp';
+import { CONTACT, FORM_ENDPOINT, SITE } from '@data/site';
+
+const details = [
+  {
+    icon: 'location' as const,
+    label: 'Ubicación',
+    value: CONTACT.addressShort,
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT.address)}`,
+    external: true,
+  },
+  {
+    icon: 'phone' as const,
+    label: 'Teléfono',
+    value: CONTACT.phone,
+    href: `tel:${CONTACT.phoneHref}`,
+    external: false,
+  },
+  {
+    icon: 'mail' as const,
+    label: 'Correo Electrónico',
+    value: CONTACT.email,
+    href: `mailto:${CONTACT.email}`,
+    external: false,
+  },
+];
+
+const fieldClass =
+  'w-full rounded-sm border border-mint-400 bg-transparent px-4 py-3 text-ink-100 placeholder:text-ink-400 transition-colors duration-200';
+const labelClass = 'mb-2 block font-display text-sm font-medium text-mint-400';
+
+/**
+ * Mapamundi punteado del fondo. getImage lo optimiza aunque se use como background-image.
+ *
+ * El archivo del cliente venía con el mapa ocupando solo el 48 % del lienzo (763x549
+ * dentro de 1600x1067) y salía diminuto; el de `src/assets` ya está recortado a su
+ * contenido, por eso `background-size: contain` lo deja a la escala de la referencia.
+ * La calidad es baja a propósito: es una textura al 6 % de opacidad y no se le ve la
+ * compresión. Si vuelve a llegar un original, pásalo antes por `trim`.
+ */
+// 763 es el ancho nativo del recorte: pedir más solo reescala y engorda el archivo.
+// A este peso (46 kB) una segunda variante para móvil no compensa el CSS extra.
+const bg = await getImage({ src: contactBg, width: 763, format: 'webp', quality: 60 });
+---
+
+<section id="contacto" class="bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
+  <div class="container-page">
+    {/* Las dos columnas comparten contenedor: el mapamundi punteado va detrás de ambas.
+        El fondo es `absolute`, así que no cuenta como celda de la rejilla. */}
+    <div
+      class="contact-panel relative isolate grid items-center gap-14 lg:grid-cols-2 lg:gap-16"
+      style={`--bg:url(${bg.src});`}
+    >
+      <div
+        class="contact-panel__bg absolute -inset-x-6 -inset-y-10 -z-10 lg:-inset-x-16 lg:-inset-y-14"
+        aria-hidden="true"
+      >
+      </div>
+
+      <!-- ============ Formulario ============ -->
+      <div class="border-mint-400 bg-ink-900/50 border p-7 sm:p-10" data-reveal>
+        <form
+          class="flex flex-col gap-5"
+          data-contact-form
+          data-endpoint={FORM_ENDPOINT}
+          novalidate
+        >
+          <div>
+            <label class={labelClass} for="nombre">Nombre</label>
+            <input
+              class={fieldClass}
+              type="text"
+              id="nombre"
+              name="nombre"
+              placeholder="Juan Rodriguez"
+              autocomplete="name"
+              required
+              minlength="2"
+            />
+          </div>
+
+          <div>
+            <label class={labelClass} for="email">Correo Electrónico</label>
+            <input
+              class={fieldClass}
+              type="email"
+              id="email"
+              name="email"
+              placeholder="juan.rodriguez@gmail.com"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div>
+            <label class={labelClass} for="whatsapp">WhatsApp</label>
+            <input
+              class={fieldClass}
+              type="tel"
+              id="whatsapp"
+              name="whatsapp"
+              placeholder="+34 312 999 4543"
+              autocomplete="tel"
+              inputmode="tel"
+            />
+          </div>
+
+          <div>
+            <label class={labelClass} for="mensaje">¿En qué te podemos ayudar?</label>
+            <textarea
+              class={`${fieldClass} min-h-40 resize-y`}
+              id="mensaje"
+              name="mensaje"
+              placeholder="Necesito cotizar un servicio de página web"
+              required
+              minlength="10"></textarea>
+          </div>
+
+          <!-- Trampa antispam: invisible para personas, irresistible para bots -->
+          <input
+            type="text"
+            name="empresa_web"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+            class="absolute -left-[9999px] size-0 opacity-0"
+          />
+
+          <button
+            type="submit"
+            class="bg-mint-400 text-ink-950 font-display hover:bg-mint-300 mt-2 w-full px-6 py-4 text-sm font-bold tracking-wide uppercase transition-all duration-300 hover:shadow-[0_0_30px_-8px_var(--color-mint-400)] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Enviar Mensaje
+          </button>
+
+          {/* Información básica de protección de datos (primera capa), junto al punto donde se recogen */}
+          <p class="text-ink-400 text-sm leading-relaxed">
+            Al enviar el formulario aceptas que usemos tus datos para responderte. Responsable: {SITE.name}. Más
+            información en la
+            <a href="/politica-de-privacidad" class="text-mint-400 underline underline-offset-4 hover:text-mint-300">
+              política de privacidad</a
+            >.
+          </p>
+
+          <p
+            class="hidden text-sm"
+            data-form-status
+            role="status"
+            aria-live="polite"
+          >
+          </p>
+        </form>
+      </div>
+
+      <!-- ============ Datos de contacto ============ -->
+      <div data-reveal style="--reveal-delay:120ms">
+        <p class="font-display text-mint-400 text-lg font-semibold">
+          ¿Listo para hacer crecer tu marca?
+        </p>
+
+        <h2 class="mt-4 text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl">
+          Habla con<br /><span class="text-mint-400">Nosotros.</span>
+        </h2>
+
+        <span class="bg-mint-400 mt-6 block h-0.5 w-16" aria-hidden="true"></span>
+
+        <p class="text-ink-200 mt-6 max-w-md leading-relaxed">
+          Cuéntanos en qué estás trabajando y te decimos cómo podemos ayudarte. Sin compromisos,
+          sin rodeos.
+        </p>
+
+        <ul class="mt-10 flex flex-col gap-7">
+          {
+            details.map((detail) => (
+              <li class="flex items-start gap-5">
+                <Icon name={detail.icon} size={38} strokeWidth={1.3} class="text-mint-400 mt-1 shrink-0" />
+                <div>
+                  <p class="font-display text-lg font-bold">{detail.label}</p>
+                  <a
+                    href={detail.href}
+                    target={detail.external ? '_blank' : undefined}
+                    rel={detail.external ? 'noopener noreferrer' : undefined}
+                    class="text-ink-200 hover:text-mint-400 mt-1 block max-w-sm leading-relaxed transition-colors"
+                  >
+                    {detail.value}
+                  </a>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Mapamundi punteado detrás de las dos columnas. La máscara radial disuelve el
+     borde del rectángulo para que la textura no acabe en un corte recto. */
+  .contact-panel__bg {
+    background-image: var(--bg);
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+    -webkit-mask-image: radial-gradient(ellipse 82% 78% at 50% 50%, #000 45%, transparent 92%);
+    mask-image: radial-gradient(ellipse 82% 78% at 50% 50%, #000 45%, transparent 92%);
+  }
+</style>
+
+<script>
+  /**
+   * Envío del formulario sin recargar la página.
+   * Validación nativa + honeypot. Si no hay endpoint configurado,
+   * se avisa en pantalla en vez de fingir un envío correcto.
+   */
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    const say = (message: string, ok: boolean) => {
+      status.textContent = message;
+      status.classList.remove('hidden');
+      status.classList.toggle('text-mint-400', ok);
+      status.classList.toggle('text-red-400', !ok);
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      // Honeypot relleno => bot: se simula éxito y no se envía nada
+      const data = new FormData(form);
+      if (data.get('empresa_web')) return;
+
+      const endpoint = form.dataset.endpoint;
+      if (!endpoint) {
+        say(
+          'El formulario aún no tiene endpoint configurado. Escríbenos a info@somosconnection.com mientras tanto.',
+          false
+        );
+        return;
+      }
+
+      submit.disabled = true;
+      const original = submit.textContent;
+      submit.textContent = 'Enviando…';
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+        });
+
+        if (!response.ok) throw new Error(String(response.status));
+
+        form.reset();
+        say('¡Mensaje enviado! Te responderemos lo antes posible.', true);
+      } catch {
+        say('No hemos podido enviar el mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.', false);
+      } finally {
+        submit.disabled = false;
+        submit.textContent = original;
+      }
+    });
+  }
+</script>

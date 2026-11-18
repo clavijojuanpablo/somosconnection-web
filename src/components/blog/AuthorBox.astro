@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { BLOG_AUTHOR } from '@data/blog';
+
+interface Props {
+  /** Nombre que consta en la entrada; si es la autora habitual se muestra su ficha completa */
+  name?: string;
+}
+
+const { name = BLOG_AUTHOR.name } = Astro.props;
+const isKnown = name === BLOG_AUTHOR.name;
+---
+
+<aside class="bg-deep-800 ring-mint-400/15 flex flex-col items-start gap-5 p-6 ring-1 ring-inset sm:flex-row sm:items-center sm:p-8" aria-label="Autoría">
+  {
+    isKnown && (
+      <Image
+        src={BLOG_AUTHOR.photo}
+        alt=""
+        width={160}
+        height={160}
+        class="size-20 shrink-0 rounded-full object-cover object-top sm:size-24"
+        loading="lazy"
+      />
+    )
+  }
+  <div class="min-w-0">
+    <p class="font-display text-mint-400 text-xs font-semibold tracking-[0.22em] uppercase">Escrito por</p>
+    <p class="font-display mt-1 text-xl font-bold">{name}</p>
+    {isKnown && <p class="text-ink-200 mt-0.5">{BLOG_AUTHOR.role} en Somos Connection</p>}
+    <a
+      href="/blog"
+      class="text-mint-400 hover:text-mint-300 mt-3 inline-block text-sm font-semibold underline-offset-4 hover:underline"
+    >
+      Ver todas las entradas
+    </a>
+  </div>
+</aside>

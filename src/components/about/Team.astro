@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import Icon from '@components/ui/Icon.astro';
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import { TEAM } from '@data/team';
+
+/** Rejilla de 4 columnas con tarjetas de 2: si el equipo es impar, la última se centra. */
+const lastIsAlone = TEAM.length % 2 === 1;
+---
+
+<section id="equipo" class="bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
+  <!-- Resplandor de marca a la derecha, donde la referencia lleva el colibrí -->
+  <div
+    class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_45%_60%_at_85%_35%,color-mix(in_oklab,var(--color-mint-400)_11%,transparent),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page">
+    <SectionHeading
+      eyebrow="Nuestro Equipo"
+      title="Conoce Nuestros"
+      highlight="Líderes."
+      description="Un equipo apasionado por la estrategia, la creatividad y la tecnología. Trabajamos juntos para ayudar a las marcas a crecer y conectar mejor con su audiencia."
+    />
+
+    <ul class="mt-16 grid gap-6 lg:mt-20 lg:grid-cols-4">
+      {
+        TEAM.map((member, index) => {
+          const alone = lastIsAlone && index === TEAM.length - 1;
+
+          return (
+            <li
+              class:list={['lg:col-span-2', alone && 'lg:col-start-2']}
+              data-reveal
+              style={`--reveal-delay:${(index % 2) * 90}ms`}
+            >
+              <article class="group bg-ink-800 ring-mint-400/0 hover:ring-mint-400/40 flex h-full flex-col overflow-hidden ring-1 transition-[background-color,box-shadow] duration-500 ease-[var(--ease-out-expo)] ring-inset hover:bg-ink-700 sm:flex-row">
+                {/* Retrato: caja que se estira a la altura de la tarjeta, con halo verde detrás */}
+                <div class="relative min-h-64 w-full shrink-0 overflow-hidden sm:min-h-52 sm:w-[44%]">
+                  <span
+                    class="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,color-mix(in_oklab,var(--color-mint-400)_30%,transparent),transparent_62%)]"
+                    aria-hidden="true"
+                  />
+
+                  {member.photo ? (
+                    <Image
+                      src={member.photo}
+                      alt={`${member.name}, ${member.role} en Somos Connection`}
+                      widths={[320, 640]}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 44vw, 15rem"
+                      loading="lazy"
+                      decoding="async"
+                      class="absolute inset-0 h-full w-full object-cover object-top grayscale"
+                    />
+                  ) : (
+                    <span
+                      class="font-display text-mint-400/35 absolute inset-0 grid place-items-center text-6xl font-extrabold"
+                      aria-hidden="true"
+                    >
+                      {member.name.charAt(0)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Ficha */}
+                <div class="flex flex-1 flex-col justify-center p-7 lg:p-8">
+                  <h3 class="text-2xl font-bold">{member.name}</h3>
+                  <p class="text-mint-400 mt-1 text-[15px]">{member.role}</p>
+                  <p class="text-ink-200 mt-4 leading-relaxed">{member.bio}</p>
+
+                  {member.linkedin && (
+                    <a
+                      href={member.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-mint-400 hover:text-mint-300 mt-5 inline-flex w-fit transition-colors"
+                    >
+                      <Icon name="linkedin" size={20} title={`LinkedIn de ${member.name}`} />
+                    </a>
+                  )}
+                </div>
+              </article>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>

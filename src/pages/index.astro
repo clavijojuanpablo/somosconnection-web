@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Hero from '@components/home/Hero.astro';
+import Services from '@components/home/Services.astro';
+import Stats from '@components/home/Stats.astro';
+import Portfolio from '@components/home/Portfolio.astro';
+import ReelPlayer from '@components/ia/ReelPlayer.astro';
+import Testimonials from '@components/home/Testimonials.astro';
+import Contact from '@components/home/Contact.astro';
+import VideoModal from '@components/home/VideoModal.astro';
+import Lightbox from '@components/ui/Lightbox.astro';
+import ProjectViewer from '@components/ui/ProjectViewer.astro';
+import { SERVICES } from '@data/services';
+import { SITE } from '@data/site';
+
+// Catálogo de servicios para los resultados enriquecidos de Google
+const servicesSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Servicios de Somos Connection',
+  itemListElement: SERVICES.map((service, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    item: {
+      '@type': 'Service',
+      name: service.title,
+      description: service.description,
+      url: `${SITE.url}/servicios/${service.slug}`,
+      provider: { '@id': `${SITE.url}/#organization` },
+    },
+  })),
+};
+---
+
+<BaseLayout
+  description={SITE.description}
+  schema={servicesSchema}
+  headerOverlap
+>
+  <Hero />
+  <Services />
+  <Stats />
+  <Portfolio />
+  <Testimonials />
+  <Contact />
+
+  <!-- Overlays: se montan una vez para toda la página -->
+  <VideoModal />
+  <Lightbox />
+  <ProjectViewer />
+  <ReelPlayer />
+</BaseLayout>

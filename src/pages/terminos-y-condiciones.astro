@@ -1,0 +1,143 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import LegalPage from '@components/legal/LegalPage.astro';
+import { CONTACT, SITE } from '@data/site';
+import { LEGAL } from '@data/legal';
+
+const { holder } = LEGAL;
+---
+
+<BaseLayout
+  title="Términos y Condiciones"
+  description="Condiciones de uso del sitio web de Somos Connection: uso permitido, propiedad intelectual, responsabilidad y legislación aplicable."
+>
+  <LegalPage
+    title="Términos y"
+    highlight="Condiciones"
+    description="Las reglas básicas para usar este sitio web, explicadas sin letra pequeña."
+    breadcrumbLabel="Términos y Condiciones"
+    other={{ label: 'Políticas de Privacidad', href: '/politica-de-privacidad' }}
+  >
+    <p>
+      Estos términos regulan el acceso y el uso del sitio web {SITE.url.replace('https://', '')} (en adelante, «el sitio»).
+      Al navegar por él o usar cualquiera de sus funciones, aceptas lo que se explica a continuación. Si no estás de acuerdo,
+      te pedimos que no lo utilices.
+    </p>
+
+    <h2 id="titular">1. Quiénes somos</h2>
+    <p>En cumplimiento del artículo 10 de la Ley 34/2002 (LSSI-CE), te informamos de que el titular del sitio es:</p>
+    <ul>
+      <li><strong>Titular:</strong> {holder.legalName || holder.name}</li>
+      {holder.taxId && <li><strong>NIF/CIF:</strong> {holder.taxId}</li>}
+      {holder.registry && <li><strong>Registro:</strong> {holder.registry}</li>}
+      <li><strong>Domicilio:</strong> {CONTACT.address}</li>
+      <li><strong>Correo electrónico:</strong> <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+      <li><strong>Teléfono:</strong> <a href={`tel:${CONTACT.phoneHref}`}>{CONTACT.phone}</a></li>
+    </ul>
+
+    <h2 id="objeto">2. Objeto del sitio</h2>
+    <p>
+      El sitio presenta a {SITE.name}, una agencia de marketing digital, y recoge información sobre nuestros servicios, nuestro
+      equipo, nuestro portafolio y nuestro blog. También ofrece un formulario para que puedas contactar con nosotros. Navegar
+      por el sitio es gratuito.
+    </p>
+
+    <h2 id="servicios">3. Información sobre nuestros servicios</h2>
+    <p>
+      Las páginas de servicios (redes sociales, páginas web, marca y branding, inteligencia artificial y accesibilidad)
+      describen lo que hacemos con carácter informativo. <strong>No constituyen una oferta vinculante ni un presupuesto.</strong>
+      Cualquier servicio se contrata por separado, mediante una propuesta o un contrato que detallará el alcance, los plazos,
+      el precio y las condiciones aplicables, y que prevalecerá sobre lo que se diga en el sitio.
+    </p>
+    <p>
+      Los ejemplos, simulaciones y demostraciones visuales que verás en el sitio (como los mockups, los chats de prueba, los
+      informes de muestra o las conversaciones de ejemplo) son ilustrativos y no corresponden a clientes reales. Los resultados
+      de cada proyecto dependen de muchos factores y no se pueden garantizar de antemano.
+    </p>
+
+    <h2 id="uso">4. Uso del sitio</h2>
+    <p>Te comprometes a usar el sitio de forma lícita y respetuosa. En concreto, te comprometes a no:</p>
+    <ul>
+      <li>usarlo para fines ilegales, fraudulentos o contrarios a la buena fe;</li>
+      <li>intentar acceder sin permiso a sus sistemas, o dañar, sobrecargar o inutilizar su funcionamiento;</li>
+      <li>enviar a través del formulario spam, publicidad no solicitada o contenido ilícito, ofensivo o que vulnere derechos de terceros;</li>
+      <li>suplantar la identidad de otra persona o facilitar datos falsos;</li>
+      <li>extraer de forma masiva o automatizada los contenidos del sitio sin nuestra autorización.</li>
+    </ul>
+    <p>
+      Podemos bloquear el acceso o ignorar los mensajes de quien incumpla estas reglas.
+    </p>
+
+    <h2 id="propiedad-intelectual">5. Propiedad intelectual e industrial</h2>
+    <p>
+      Los textos, el diseño, el código, los logotipos, las imágenes, los vídeos y el resto de contenidos del sitio son de
+      {SITE.name} o se usan con licencia o permiso de sus titulares, y están protegidos por la normativa de propiedad
+      intelectual e industrial. Los logotipos y trabajos de clientes que aparecen en el sitio pertenecen a sus respectivos
+      propietarios y se muestran con fines de referencia.
+    </p>
+    <p>
+      Puedes compartir los enlaces a nuestras páginas y citar fragmentos breves de nuestro blog, siempre que menciones la
+      fuente y enlaces al contenido original. Cualquier otra reproducción, distribución, comunicación pública o transformación
+      de los contenidos necesita nuestra autorización previa y por escrito.
+    </p>
+
+    <h2 id="accesibilidad">6. Accesibilidad del sitio</h2>
+    <p>
+      Nos tomamos en serio que el sitio pueda usarlo todo el mundo. Incluye un panel de ajustes de accesibilidad (tamaño de
+      texto, contraste, espaciado, lectura en voz alta y otros) como ayuda complementaria, y seguimos trabajando para mejorar su
+      accesibilidad de forma continua. No podemos garantizar que no exista ningún fallo. Si encuentras una barrera o tienes
+      dificultades para usar algo, escríbenos a <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> y lo corregiremos o te
+      daremos la información por otra vía.
+    </p>
+
+    <h2 id="enlaces">7. Enlaces y contenidos de terceros</h2>
+    <p>
+      El sitio contiene enlaces a páginas de terceros (como nuestras redes sociales) y carga contenido de otros servicios (como
+      el mapa y el vídeo de presentación). No controlamos esos sitios ni sus contenidos, y no nos hacemos responsables de ellos
+      ni de sus políticas. Su uso se rige por las condiciones de cada servicio.
+    </p>
+    <p>
+      Puedes enlazar a nuestro sitio siempre que no sugieras una relación, aval o patrocinio que no exista, ni lo hagas desde
+      páginas con contenido ilícito, ofensivo o contrario a la moral y al orden público.
+    </p>
+
+    <h2 id="responsabilidad">8. Responsabilidad</h2>
+    <p>
+      Hacemos lo posible por que la información del sitio sea correcta y esté actualizada, pero puede contener errores u
+      omisiones y la ofrecemos con carácter general e informativo: no sustituye al asesoramiento profesional (jurídico, fiscal
+      o de otro tipo) que cada caso pueda necesitar. Tampoco garantizamos que el sitio esté siempre disponible ni libre de
+      fallos o de elementos dañinos.
+    </p>
+    <p>
+      En la medida en que la ley lo permita, {SITE.name} no responde de los daños derivados del uso del sitio o de la
+      imposibilidad de usarlo, salvo en caso de dolo o negligencia grave. Nada de lo aquí dispuesto limita los derechos que
+      la ley reconoce a los consumidores y usuarios, ni la responsabilidad que no pueda excluirse legalmente.
+    </p>
+
+    <h2 id="datos-personales">9. Protección de datos</h2>
+    <p>
+      Tratamos tus datos personales conforme a lo que explicamos en nuestra
+      <a href="/politica-de-privacidad">Política de Privacidad</a>, que forma parte de estos términos.
+    </p>
+
+    <h2 id="modificaciones">10. Cambios en estos términos y en el sitio</h2>
+    <p>
+      Podemos modificar estos términos, así como los contenidos y el funcionamiento del sitio, cuando lo consideremos
+      necesario o lo exija la ley. Los cambios se aplican desde su publicación, con la fecha de revisión indicada arriba. Te
+      recomendamos revisar esta página de vez en cuando.
+    </p>
+
+    <h2 id="legislacion">11. Legislación aplicable y jurisdicción</h2>
+    <p>
+      Estos términos se rigen por la legislación española. Para cualquier controversia, las partes se someten a los juzgados y
+      tribunales del domicilio de {SITE.name} ({CONTACT.locality}, {CONTACT.region}), salvo que la ley establezca otro fuero
+      imperativo; en particular, si eres consumidor o usuario, podrás acudir a los tribunales de tu domicilio.
+    </p>
+
+    <h2 id="contacto">12. Contacto</h2>
+    <p>
+      Para cualquier duda sobre estos términos, escríbenos a <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> o llámanos
+      al <a href={`tel:${CONTACT.phoneHref}`}>{CONTACT.phone}</a>.
+    </p>
+  </LegalPage>
+</BaseLayout>

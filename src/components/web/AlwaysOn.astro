@@ -1,0 +1,195 @@
+---
+import { getImage } from 'astro:assets';
+import Icon from '@components/ui/Icon.astro';
+import { getServiceImage } from '@data/service-images';
+import type { AlwaysOnData } from '@data/service-pages';
+
+/**
+ * «Tú duermes, tu web vende»: una banda a sangre que rompe el ritmo de la
+ * página. A la izquierda el reloj y el titular; a la derecha, notificaciones
+ * de ejemplo que van llegando de madrugada (WhatsApp, un formulario, un
+ * pedido, una visita desde Google).
+ *
+ * El fondo es un HUECO PARA IMAGEN: `src/assets/images/web/<image>.webp`
+ * (ver LEEME.md). Mientras no exista, pinta un cielo nocturno en CSS, así que
+ * la banda se publica igual. En desarrollo se muestra un aviso con el nombre
+ * exacto del archivo que falta.
+ */
+
+type Props = AlwaysOnData;
+
+const { eyebrow, title, highlight, description, clock, events, note, image } = Astro.props;
+
+const source = getServiceImage(image);
+const bgDesktop = source
+  ? await getImage({ src: source, width: 1920, format: 'webp', quality: 72 })
+  : undefined;
+const bgMobile = source
+  ? await getImage({ src: source, width: 900, format: 'webp', quality: 68 })
+  : undefined;
+---
+
+<section
+  class="always relative isolate overflow-hidden py-24 lg:py-32"
+  style={bgDesktop && bgMobile
+    ? `--bg-desktop:url(${bgDesktop.src}); --bg-mobile:url(${bgMobile.src});`
+    : undefined}
+>
+  {/* Capa de imagen (o cielo nocturno en CSS si todavía no hay imagen) */}
+  <div
+    class:list={['always__bg absolute inset-0 -z-20', source ? 'always__bg--photo bg-parallax' : 'always__sky']}
+    aria-hidden="true"
+  >
+  </div>
+
+  {/* Velo: oscurece a la izquierda, donde va el texto */}
+  <div
+    class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,color-mix(in_oklab,var(--color-ink-950)_90%,transparent)_0%,color-mix(in_oklab,var(--color-deep-900)_62%,transparent)_55%,color-mix(in_oklab,var(--color-ink-950)_78%,transparent)_100%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  {
+    !source && import.meta.env.DEV && (
+      <p class="border-mint-400/60 text-mint-300 absolute top-4 right-4 z-10 max-w-xs border border-dashed bg-black/70 px-3 py-2 text-[11px] leading-snug">
+        Hueco de imagen: <strong>src/assets/images/web/{image}.webp</strong> (1920×1080). Ver LEEME.md.
+      </p>
+    )
+  }
+
+  <div class="container-page grid items-center gap-14 lg:grid-cols-[1fr_0.9fr] lg:gap-20">
+    <div>
+      <p
+        class="font-display text-mint-400 flex items-center gap-3 text-sm font-semibold tracking-[0.22em] uppercase"
+        data-reveal
+      >
+        <Icon name="moon" size={18} strokeWidth={1.8} />
+        {eyebrow}
+      </p>
+
+      {/* El reloj: solo decoración, la hora no significa nada por sí sola */}
+      <p
+        class="font-display always__clock mt-6 text-[5.5rem] leading-none font-extrabold tracking-tight sm:text-[8rem] lg:text-[9.5rem]"
+        aria-hidden="true"
+        data-reveal
+        style="--reveal-delay:60ms"
+      >
+        {clock}
+      </p>
+
+      <h2
+        class="mt-4 text-3xl leading-[1.08] font-extrabold sm:text-4xl lg:text-5xl"
+        data-reveal
+        style="--reveal-delay:120ms"
+      >
+        {title}
+        <span class="text-mint-400 block">{highlight}</span>
+      </h2>
+
+      <p
+        class="text-ink-200 mt-6 max-w-lg text-base leading-relaxed sm:text-lg"
+        data-reveal
+        style="--reveal-delay:180ms"
+      >
+        {description}
+      </p>
+    </div>
+
+    <div>
+      <ul class="flex flex-col gap-3" aria-label="Ejemplos de lo que llega mientras duermes">
+        {
+          events.map((event, index) => (
+            <li
+              class="feed border-ink-600/80 bg-ink-900/75 flex items-center gap-4 rounded-2xl border p-4 backdrop-blur-md"
+              style={`--i:${index}`}
+            >
+              <span class="bg-deep-800 text-mint-400 grid size-11 shrink-0 place-items-center rounded-xl">
+                <Icon name={event.icon} size={20} strokeWidth={1.7} />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="font-display block text-sm font-bold">{event.title}</span>
+                <span class="text-ink-200 mt-0.5 block truncate text-[13px]">{event.detail}</span>
+              </span>
+              <span class="font-display text-ink-400 shrink-0 self-start text-[11px] font-semibold">
+                {event.time}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="text-ink-400 mt-5 text-xs leading-relaxed">{note}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Imagen real cuando existe: móvil pequeña, escritorio grande */
+  .always__bg--photo {
+    background-image: var(--bg-mobile);
+  }
+
+  @media (width >= 48rem) {
+    .always__bg--photo {
+      background-image: var(--bg-desktop);
+    }
+  }
+
+  /* Cielo nocturno de reserva: horizonte verde y estrellas */
+  .always__sky {
+    background:
+      radial-gradient(1px 1px at 12% 22%, #fff 60%, transparent),
+      radial-gradient(1px 1px at 28% 68%, #fff 50%, transparent),
+      radial-gradient(1.5px 1.5px at 41% 14%, #fff 70%, transparent),
+      radial-gradient(1px 1px at 57% 46%, #fff 50%, transparent),
+      radial-gradient(1.5px 1.5px at 73% 20%, #fff 65%, transparent),
+      radial-gradient(1px 1px at 86% 58%, #fff 55%, transparent),
+      radial-gradient(1px 1px at 93% 12%, #fff 60%, transparent),
+      radial-gradient(1px 1px at 5% 80%, #fff 45%, transparent),
+      radial-gradient(
+        ellipse 90% 55% at 50% 118%,
+        color-mix(in oklab, var(--color-mint-400) 26%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(180deg, var(--color-ink-950), var(--color-deep-900));
+  }
+
+  /* Reloj: relleno hueco, solo contorno verde */
+  .always__clock {
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-mint-400);
+    text-shadow: 0 0 60px color-mix(in oklab, var(--color-mint-400) 35%, transparent);
+  }
+
+  /* Las notificaciones entran una a una y se van, en bucle. El retraso de
+     cada una sale de --i, así que el conjunto parece un flujo continuo. */
+  .feed {
+    animation: feed-in 14s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 2.2s);
+    opacity: 0;
+  }
+
+  @keyframes feed-in {
+    0% {
+      opacity: 0;
+      transform: translateY(22px) scale(0.96);
+    }
+    5%,
+    80% {
+      opacity: 1;
+      transform: none;
+    }
+    90%,
+    100% {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .feed {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>

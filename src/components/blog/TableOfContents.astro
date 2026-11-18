@@ -1,0 +1,29 @@
+---
+interface Props {
+  headings: { slug: string; text: string }[];
+  /** Rótulo del índice; «En este artículo» en el blog, «En este documento» en los textos legales */
+  title?: string;
+}
+
+const { headings, title = 'En este artículo' } = Astro.props;
+---
+
+<nav aria-labelledby="toc-title">
+  <p id="toc-title" class="font-display text-mint-400 text-xs font-semibold tracking-[0.22em] uppercase">
+    {title}
+  </p>
+  <ol class="mt-4 space-y-1 border-l border-white/10">
+    {
+      headings.map((heading) => (
+        <li>
+          <a
+            href={`#${heading.slug}`}
+            class="text-ink-200 hover:text-mint-400 hover:border-mint-400 -ml-px block border-l border-transparent py-1.5 pl-4 text-sm leading-snug transition-colors duration-300"
+          >
+            {heading.text}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>

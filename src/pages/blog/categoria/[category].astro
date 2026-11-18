@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import BlogListing from '@components/blog/BlogListing.astro';
+import { BLOG_CATEGORIES, getPosts, type BlogCategory, type BlogPost } from '@data/blog';
+
+export async function getStaticPaths() {
+  const allPosts = await getPosts();
+
+  return BLOG_CATEGORIES.flatMap((category) => {
+    const posts = allPosts.filter((post) => post.data.category === category.label);
+    // Una categoría sin entradas no genera página.
+    return posts.length ? [{ params: { category: category.slug }, props: { category, posts, allPosts } }] : [];
+  });
+}
+
+interface Props {
+  category: BlogCategory;
+  posts: BlogPost[];
+  allPosts: BlogPost[];
+}
+
+const { category, posts, allPosts } = Astro.props;
+---
+
+<BaseLayout title={`${category.label} · Blog`} description={category.description}>
+  <BlogListing
+    {allPosts}
+    {posts}
+    activeCategory={category.slug}
+    eyebrow="Blog"
+    title={category.label}
+    description={category.description}
+    breadcrumbs={[{ label: 'Blog', href: '/blog' }, { label: category.label }]}
+  />
+</BaseLayout>

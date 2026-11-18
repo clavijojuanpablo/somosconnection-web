@@ -1,0 +1,30 @@
+# build output
+dist/
+.output/
+
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# jetbrains setting folder
+.idea/
+
+# originales de vídeo (554 MB, alguno de 158 MB: GitHub rechaza archivos de más de 100 MB).
+# La web usa las versiones comprimidas de public/video/ia; se regeneran con scripts/preparar-videos.mjs.
+docs/referencias/Portafolio IA Diego/

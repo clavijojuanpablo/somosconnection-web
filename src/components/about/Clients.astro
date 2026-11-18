@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import { CLIENTS } from '@data/clients';
+
+/**
+ * El track lleva dos copias idénticas de la lista: al desplazarlo un -50% exacto
+ * la segunda queda donde estaba la primera y el bucle no tiene costura. Para que
+ * ese -50% sea exacto, la separación entre logos va como padding de cada ficha
+ * (no como `gap`), así el ancho del track es justo 2 x 9 fichas iguales.
+ */
+const LOOP = [...CLIENTS, ...CLIENTS];
+---
+
+<section class="bg-ink-950 py-16 lg:py-20" aria-labelledby="clientes-titulo">
+  <div class="container-page">
+    <h2
+      id="clientes-titulo"
+      class="font-display text-ink-400 text-center text-xs font-semibold tracking-[0.28em] uppercase"
+      data-reveal
+    >
+      Marcas que confían en nosotros
+    </h2>
+  </div>
+
+  {/* A sangre, como la referencia: los logos entran y salen por los bordes de la pantalla */}
+  <div class="marquesina mt-10 lg:mt-12" data-reveal style="--reveal-delay:120ms">
+    <ul class="marquesina-pista">
+      {
+        LOOP.map((client, index) => {
+          const copia = index >= CLIENTS.length;
+
+          return (
+            <li class="marquesina-ficha" aria-hidden={copia ? 'true' : undefined}>
+              <Image
+                src={client.logo}
+                alt={copia ? '' : client.name}
+                widths={[220, 440]}
+                sizes="14rem"
+                loading="lazy"
+                decoding="async"
+                class="h-16 w-full object-contain opacity-80 transition-[opacity,transform] duration-300 ease-[var(--ease-out-expo)] hover:scale-105 hover:opacity-100 lg:h-20"
+              />
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .marquesina {
+    /* Un ciclo completo = las 9 marcas pasando de largo */
+    --duracion: 48s;
+    /* Ancho del difuminado lateral */
+    --desvanecido: 3rem;
+    position: relative;
+    overflow: hidden;
+    /* Difumina los extremos para que los logos no aparezcan cortados de golpe */
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--desvanecido),
+      #000 calc(100% - var(--desvanecido)),
+      transparent
+    );
+  }
+
+  .marquesina-pista {
+    display: flex;
+    width: max-content;
+    animation: desliza var(--duracion) linear infinite;
+  }
+
+  /* Al pasar el ratón o al llegar con el tabulador se congela: da tiempo a leer la marca */
+  .marquesina:hover .marquesina-pista,
+  .marquesina:focus-within .marquesina-pista {
+    animation-play-state: paused;
+  }
+
+  .marquesina-ficha {
+    flex: 0 0 auto;
+    width: 12.5rem;
+    padding-inline: 1.75rem;
+  }
+
+  @media (width >= 64rem) {
+    .marquesina {
+      --desvanecido: 7rem;
+    }
+
+    .marquesina-ficha {
+      width: 17rem;
+      padding-inline: 2.5rem;
+    }
+  }
+
+  @keyframes desliza {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Sin movimiento: se quita la copia duplicada y la franja se recorre a mano */
+  @media (prefers-reduced-motion: reduce) {
+    .marquesina {
+      overflow-x: auto;
+      mask-image: none;
+    }
+
+    .marquesina-pista {
+      animation: none;
+    }
+
+    .marquesina-ficha[aria-hidden='true'] {
+      display: none;
+    }
+  }
+</style>

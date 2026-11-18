@@ -1,0 +1,68 @@
+---
+import Icon from '@components/ui/Icon.astro';
+
+/**
+ * Soporte post-lanzamiento: una conversación que se va escribiendo sola. El
+ * cliente pide un cambio y contestan que ya está hecho. Es el «no
+ * desaparecemos después de entregar» de la web original, en forma de chat.
+ */
+const MESSAGES = [
+  { from: 'client', text: '¿Podéis cambiar el banner de la home por el de la campaña?' },
+  { from: 'agency', text: 'Hecho. Ya está online.' },
+  { from: 'client', text: 'Perfecto, gracias.' },
+] as const;
+---
+
+<div class="chat mx-auto flex w-full max-w-sm flex-col gap-2.5" aria-hidden="true">
+  {
+    MESSAGES.map((message, index) => (
+      <div
+        class:list={[
+          'bubble max-w-[85%] rounded-2xl px-4 py-2.5 text-[13px] leading-snug',
+          message.from === 'client'
+            ? 'bg-ink-700 text-ink-100 self-start rounded-bl-md'
+            : 'bg-mint-400 text-ink-950 self-end rounded-br-md font-medium',
+        ]}
+        style={`--i:${index}`}
+      >
+        {message.text}
+        {message.from === 'agency' && (
+          <Icon name="check" size={12} strokeWidth={3} class="ml-1.5 inline-block align-[-1px]" />
+        )}
+      </div>
+    ))
+  }
+
+</div>
+
+<style>
+  /* Cada burbuja entra a su hora dentro de un ciclo de 10 s y se va al final */
+  .bubble {
+    opacity: 0;
+    animation: bubble 10s var(--ease-out-expo) infinite;
+    animation-delay: calc(var(--i) * 1.7s);
+  }
+
+  @keyframes bubble {
+    0% {
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+    }
+    6%,
+    78% {
+      opacity: 1;
+      transform: none;
+    }
+    90%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubble {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>

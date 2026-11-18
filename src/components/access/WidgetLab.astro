@@ -1,0 +1,335 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Button from '@components/ui/Button.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { IconName } from '@components/ui/icons';
+import type { AccessLabData, AccessSandboxOption } from '@data/service-pages';
+
+/**
+ * El widget, explicado con las manos. A la izquierda, lo que promete
+ * (características de la web original, la línea de instalación y el botón
+ * para abrir el widget REAL, el de la esquina inferior izquierda). A la
+ * derecha, un banco de pruebas: una web de muestra a propósito mal hecha
+ * (letra pequeña, gris claro sobre gris claro, enlace sin subrayar) que se
+ * arregla al activar cada ajuste, para ver el efecto sin salir de la página.
+ *
+ * Cero JavaScript: cada ajuste es un checkbox dentro de su etiqueta y `:has()`
+ * cambia las variables del banco de pruebas (`--fs`, `--bg`, `--fg`…). Los
+ * checkboxes están dentro de su chip, así que enfocarlos con el teclado no
+ * desplaza la página. Las opciones son las accesibles; la web de muestra es
+ * ilustrativa (aria-hidden).
+ */
+
+type Props = AccessLabData;
+
+const { eyebrow, title, highlight, description, features, install, cta, shortcut, sandbox } =
+  Astro.props;
+
+const ICONS: Record<AccessSandboxOption['id'], IconName> = {
+  size: 'textSize',
+  contrast: 'contrast',
+  font: 'typeface',
+  spacing: 'lineHeight',
+  links: 'link',
+  guide: 'ruler',
+};
+
+/** Parte de la frase de muestra que la guía de lectura recorre (se pinta entera) */
+const NAV = ['Servicios', 'Equipo', 'Contacto'];
+---
+
+<section id="widget" class="wlab bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_55%_50%_at_85%_40%,color-mix(in_oklab,var(--color-mint-400)_14%,transparent),transparent_70%),radial-gradient(ellipse_40%_40%_at_5%_100%,color-mix(in_oklab,var(--color-mint-400)_8%,transparent),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page grid items-start gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+    <!-- ============ Qué promete ============ -->
+    <div class="min-w-0 lg:sticky lg:top-28">
+      <SectionHeading
+        eyebrow={eyebrow}
+        title={title}
+        highlight={highlight}
+        description={description}
+        align="left"
+      />
+
+      <ul class="mt-9 flex flex-col gap-3.5" data-reveal>
+        {
+          features.map((feature) => (
+            <li class="text-ink-100 flex items-start gap-3 text-[15px] leading-snug">
+              <span class="bg-deep-800 text-mint-400 mt-px grid size-6 shrink-0 place-items-center rounded-full">
+                <Icon name="check" size={13} strokeWidth={3} />
+              </span>
+              {feature}
+            </li>
+          ))
+        }
+      </ul>
+
+      <!-- Instalación -->
+      <div class="border-ink-700 bg-ink-900 mt-9 overflow-hidden rounded-xl border" data-reveal>
+        <div class="border-ink-700 flex items-center justify-between border-b px-4 py-2.5">
+          <span class="font-display text-ink-200 flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase">
+            <Icon name="code" size={14} class="text-mint-400" />
+            {install.title}
+          </span>
+          <span class="text-ink-400 text-[10px] tracking-[0.1em] uppercase">Ejemplo</span>
+        </div>
+        <pre tabindex="0" class="text-mint-300 overflow-x-auto px-4 py-4 font-mono text-[13px] leading-relaxed"><code>{install.line}</code></pre>
+        <p class="text-ink-400 border-ink-700 border-t px-4 py-2.5 text-[12px] leading-snug">{install.note}</p>
+      </div>
+
+      <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4" data-reveal>
+        <Button href={cta.href} size="lg">{cta.label}</Button>
+        <p class="text-ink-200 max-w-[16rem] text-[13px] leading-snug">{shortcut}</p>
+      </div>
+    </div>
+
+    <!-- ============ Banco de pruebas ============ -->
+    <div class="min-w-0" data-reveal>
+      <p class="font-display text-ink-200 mb-4 flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase">
+        <Icon name="arrowRight" size={13} strokeWidth={2} class="text-mint-400" />
+        {sandbox.hint}
+      </p>
+
+      <div class="mb-5 flex flex-wrap gap-2" role="group" aria-label={sandbox.hint}>
+        {
+          sandbox.options.map((option) => (
+            <label class="chip border-ink-600 bg-ink-900 text-ink-100 relative flex cursor-pointer items-center gap-2 rounded-full border py-2 pr-4 pl-3 text-[13px] font-semibold">
+              <input type="checkbox" id={`sb-${option.id}`} class="peer sr-only" data-opt={option.id} />
+              <Icon name={ICONS[option.id]} size={16} strokeWidth={1.8} class="text-mint-400" />
+              {option.label}
+            </label>
+          ))
+        }
+      </div>
+
+      <!-- La web de muestra -->
+      <div class="frame border-ink-600 overflow-hidden rounded-2xl border shadow-[0_40px_80px_-40px_rgba(0,0,0,0.95)]" aria-hidden="true">
+        <div class="bg-ink-900 border-ink-700 flex items-center gap-3 border-b px-4 py-2.5">
+          <span class="flex gap-1.5">
+            <span class="bg-ink-600 size-2.5 rounded-full"></span>
+            <span class="bg-ink-600 size-2.5 rounded-full"></span>
+            <span class="bg-ink-600 size-2.5 rounded-full"></span>
+          </span>
+          <span class="bg-ink-950 text-ink-200 rounded-full px-3 py-1 text-[11px]">clinicaaurora.com</span>
+        </div>
+
+        <div class="sb relative overflow-hidden">
+          <div class="sb__nav flex items-center gap-[1.4em] px-[1.6em] py-[1em]">
+            <span class="sb__brand">{sandbox.brand}</span>
+            <span class="sb__navlinks ml-auto flex gap-[1.2em]">
+              {NAV.map((item) => <a href="#widget" tabindex="-1">{item}</a>)}
+            </span>
+          </div>
+
+          <div class="px-[1.6em] pt-[0.6em] pb-[2em]">
+            <h3 class="sb__h">{sandbox.heading}</h3>
+            <p class="sb__p">{sandbox.text}</p>
+            <p class="sb__more"><a href="#widget" tabindex="-1">{sandbox.link}</a></p>
+            <span class="sb__btn">{sandbox.button}</span>
+            <p class="sb__legal">{sandbox.legal}</p>
+          </div>
+
+          <!-- Guía de lectura: una banda que recorre el texto y atenúa el resto -->
+          <span class="sb__band"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Chips de ajustes ---------- */
+  .chip {
+    transition:
+      background-color 0.25s var(--ease-out-expo),
+      border-color 0.25s var(--ease-out-expo),
+      color 0.25s var(--ease-out-expo);
+  }
+
+  .chip:hover {
+    border-color: var(--color-mint-400);
+  }
+
+  .chip:has(:checked) {
+    background: var(--color-mint-400);
+    border-color: var(--color-mint-400);
+    color: var(--color-ink-950);
+  }
+
+  .chip:has(:checked) :global(svg) {
+    color: var(--color-ink-950);
+  }
+
+  .chip:has(:focus-visible) {
+    outline: 2px solid var(--color-mint-400);
+    outline-offset: 3px;
+  }
+
+  /* ---------- Web de muestra ----------
+     Empieza como una web «típica» con fallos de accesibilidad: letra
+     pequeña, gris claro sobre gris claro (≈ 2:1), enlace sin subrayar,
+     interlineado apretado. Cada ajuste cambia las variables. */
+  .sb {
+    --fs: 0.78rem;
+    --bg: #f1f4f3;
+    --fg: #9aa5a1;
+    --head: #b3bcb9;
+    --accent: #a8d5c8;
+    --btn-bg: #cfe6df;
+    --btn-fg: #ffffff;
+    --ff: var(--font-sans);
+    --ls: 0em;
+    --ws: 0em;
+    --lh: 1.3;
+    --link-deco: none;
+    --link-bg: transparent;
+
+    font-size: var(--fs);
+    font-family: var(--ff);
+    letter-spacing: var(--ls);
+    word-spacing: var(--ws);
+    line-height: var(--lh);
+    background: var(--bg);
+    color: var(--fg);
+    transition:
+      background-color 0.45s var(--ease-out-expo),
+      color 0.45s var(--ease-out-expo),
+      font-size 0.45s var(--ease-out-expo);
+  }
+
+  .wlab:has(#sb-size:checked) .sb {
+    --fs: 1.12rem;
+  }
+
+  .wlab:has(#sb-contrast:checked) .sb {
+    --bg: #000000;
+    --fg: #ffffff;
+    --head: #ffffff;
+    --accent: #ffe600;
+    --btn-bg: #ffe600;
+    --btn-fg: #000000;
+  }
+
+  /* Sin alto contraste, el texto sube a un gris legible pero el resto de fallos sigue */
+  .wlab:has(#sb-font:checked) .sb {
+    --ff: 'Atkinson Hyperlegible', Verdana, Arial, sans-serif;
+  }
+
+  .wlab:has(#sb-spacing:checked) .sb {
+    --ls: 0.05em;
+    --ws: 0.16em;
+    --lh: 1.85;
+  }
+
+  .wlab:has(#sb-links:checked) .sb {
+    --link-deco: underline;
+    --link-bg: color-mix(in oklab, #ffdd00 30%, transparent);
+  }
+
+  .sb__brand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.15em;
+    color: var(--head);
+  }
+
+  .sb__nav {
+    font-size: 0.9em;
+  }
+
+  .sb :is(a) {
+    color: var(--accent);
+    text-decoration: var(--link-deco);
+    text-underline-offset: 0.2em;
+    background: var(--link-bg);
+    outline: 1px solid transparent;
+    transition: background-color 0.3s var(--ease-out-expo);
+  }
+
+  .wlab:has(#sb-links:checked) .sb a {
+    outline-color: #ffdd00;
+  }
+
+  .sb__h {
+    margin-top: 0.4em;
+    font-family: var(--font-display);
+    font-size: 1.7em;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    color: var(--head);
+  }
+
+  .sb__p {
+    margin-top: 0.9em;
+    max-width: 34em;
+  }
+
+  .sb__more {
+    margin-top: 0.8em;
+  }
+
+  .sb__btn {
+    display: inline-block;
+    margin-top: 1.2em;
+    padding: 0.7em 1.4em;
+    border-radius: 0.5em;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-family: var(--font-display);
+    font-weight: 700;
+    transition:
+      background-color 0.45s var(--ease-out-expo),
+      color 0.45s var(--ease-out-expo);
+  }
+
+  .sb__legal {
+    margin-top: 1.6em;
+    font-size: 0.72em;
+    opacity: 0.75;
+  }
+
+  /* ---------- Guía de lectura: solo con «Guía de lectura» activado ---------- */
+  .sb__band {
+    display: none;
+    position: absolute;
+    inset-inline: 0;
+    height: 3.2em;
+    top: 28%;
+    border-block: 2px solid #ffdd00;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.62);
+    pointer-events: none;
+    animation: read 7s ease-in-out infinite alternate;
+  }
+
+  .wlab:has(#sb-guide:checked) .sb__band {
+    display: block;
+  }
+
+  @keyframes read {
+    from {
+      top: 30%;
+    }
+    to {
+      top: 62%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip,
+    .sb,
+    .sb__btn,
+    .sb a {
+      transition: none;
+    }
+
+    .sb__band {
+      animation: none;
+    }
+  }
+</style>

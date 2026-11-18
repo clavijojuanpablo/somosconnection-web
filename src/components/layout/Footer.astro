@@ -1,0 +1,111 @@
+---
+import Logo from '@components/ui/Logo.astro';
+import Icon from '@components/ui/Icon.astro';
+import { NAV_LINKS, LEGAL_LINKS, SOCIALS } from '@data/site';
+import { SERVICES } from '@data/services';
+
+const year = new Date().getFullYear();
+
+// El footer repite la navegación pero con Contacto al final (como la referencia)
+const footerNav = [...NAV_LINKS.filter((l) => l.href !== '/servicios'), {
+  label: 'Contacto',
+  href: '/contacto',
+}];
+---
+
+<footer class="bg-ink-950 relative overflow-hidden border-t border-white/5">
+  <!-- Halo verde sutil detrás del logo -->
+  <div
+    class="pointer-events-none absolute inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,color-mix(in_oklab,var(--color-mint-400)_14%,transparent),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page relative py-20">
+    <div class="flex flex-col items-center text-center">
+      <Logo layout="stacked" />
+
+      <nav class="mt-10" aria-label="Navegación del pie de página">
+        <ul class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+          {
+            footerNav.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class="font-display text-mint-400 hover:text-mint-200 text-[15px] font-semibold transition-colors"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <p class="text-ink-200 mt-8 max-w-lg leading-relaxed">
+        Somos una agencia de marketing digital que te ayuda a crecer, a ser visible y a encontrar
+        nuevos clientes potenciales.
+      </p>
+
+      <nav class="mt-8" aria-label="Servicios">
+        <ul class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+          {
+            SERVICES.map((service) => (
+              <li>
+                <a
+                  href={`/servicios/${service.slug}`}
+                  class="font-display text-mint-400 hover:text-mint-200 text-[15px] font-semibold transition-colors"
+                >
+                  {service.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <ul class="mt-10 flex items-center gap-5">
+        {
+          SOCIALS.map((social) => (
+            <li>
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink-100 hover:text-mint-400 block transition-all duration-300 hover:-translate-y-0.5"
+                aria-label={`${social.name} (se abre en una pestaña nueva)`}
+              >
+                <Icon name={social.icon} size={22} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="relative border-t border-white/5">
+    <div
+      class="container-page text-ink-400 flex flex-col items-center justify-between gap-4 py-6 text-sm sm:flex-row"
+    >
+      <p>Copyright © Todos los derechos reservados | {year}</p>
+
+      <ul class="flex items-center gap-4">
+        {
+          LEGAL_LINKS.map((link, index) => (
+            <>
+              {index > 0 && (
+                <li class="bg-ink-600 h-4 w-px" role="separator" aria-hidden="true" />
+              )}
+              <li>
+                <a href={link.href} class="hover:text-mint-400 transition-colors">
+                  {link.label}
+                </a>
+              </li>
+            </>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>

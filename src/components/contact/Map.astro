@@ -1,0 +1,111 @@
+---
+import { CONTACT, SITE } from '@data/site';
+
+/**
+ * Mapa de la oficina: banda a sangre, sin texto ni botones encima.
+ *
+ * Se incrusta OpenStreetMap y no Google Maps por dos motivos: no necesita clave
+ * de API y no deja cookies de terceros, así que no arrastra el sitio al aviso de
+ * consentimiento. El iframe va con `loading="lazy"` para no competir con el LCP.
+ *
+ * El mapa llega en color y se pasa a gris por CSS para que encaje con el blanco
+ * y negro de la referencia (docs/referencias/ref-contact.png).
+ *
+ * Scroll: el iframe se comía la rueda del ratón y cortaba el scroll de la página.
+ * Encima va un escudo transparente que se lleva los eventos de puntero, así que
+ * la rueda sigue moviendo la página. Un clic lo levanta y el mapa pasa a ser
+ * manejable (arrastrar, rueda para zoom, controles +/−); al sacar el ratón de la
+ * banda se vuelve a armar solo. No se puede resolver con ctrl+rueda porque ese
+ * atajo lo consume el navegador para su propio zoom y un iframe de otro dominio
+ * no nos deja cancelarlo.
+ */
+
+/**
+ * Encuadre alrededor de la calle. El embed de OSM ajusta el zoom para que quepa
+ * la caja entera, así que en la banda ancha manda la altura (~400 m) y a lo
+ * ancho se ve el barrio; en móvil, más estrecho, manda el ancho (~600 m).
+ */
+const PADDING_LAT = 0.0018;
+const PADDING_LON = 0.0036;
+
+const round = (value: number) => value.toFixed(6);
+const bbox = [
+  round(CONTACT.longitude - PADDING_LON),
+  round(CONTACT.latitude - PADDING_LAT),
+  round(CONTACT.longitude + PADDING_LON),
+  round(CONTACT.latitude + PADDING_LAT),
+].join(',');
+
+const embedSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${CONTACT.latitude},${CONTACT.longitude}`;
+---
+
+<section id="mapa" class="map w-full" aria-label={`Ubicación de ${SITE.name}`}>
+  <div class="map__frame relative" data-map>
+    <iframe
+      src={embedSrc}
+      title={`Mapa con la ubicación de ${SITE.name} en ${CONTACT.addressShort}`}
+      width="1600"
+      height="440"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      class="block h-[300px] w-full border-0 md:h-[380px] lg:h-[440px]"></iframe>
+
+    {/* Escudo: protege el scroll de la página hasta que se pulsa el mapa */}
+    <div
+      class="map__shield group absolute inset-0 grid cursor-pointer place-items-center"
+      data-map-shield
+      aria-hidden="true"
+    >
+      <span
+        class="map__hint font-display bg-ink-950/85 text-ink-100 pointer-events-none rounded-full px-5 py-2.5 text-sm font-medium opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100"
+      >
+        Haz clic para mover el mapa
+      </span>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Blanco y negro, como la referencia. Sube el `contrast` si el gris queda plano. */
+  .map iframe {
+    filter: grayscale(1) contrast(0.95);
+  }
+
+  /* El escudo solo se levanta donde hay ratón. En táctil se queda puesto siempre:
+     sin un "mouseleave" que lo rearme, el dedo se quedaría atrapado en el mapa y
+     no habría forma de seguir bajando (la banda ocupa todo el ancho). */
+  @media (hover: hover) and (pointer: fine) {
+    .map__frame[data-active] .map__shield {
+      pointer-events: none;
+      opacity: 0;
+    }
+  }
+
+  @media (hover: none) {
+    .map__hint {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map__hint {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  /**
+   * Activa el mapa al hacer clic y lo vuelve a bloquear al salir de la banda.
+   * Solo con ratón: en táctil el escudo no se levanta nunca (ver el CSS).
+   */
+  const frame = document.querySelector<HTMLElement>('[data-map]');
+
+  if (frame && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    frame
+      .querySelector('[data-map-shield]')
+      ?.addEventListener('click', () => frame.setAttribute('data-active', ''));
+
+    frame.addEventListener('mouseleave', () => frame.removeAttribute('data-active'));
+  }
+</script>

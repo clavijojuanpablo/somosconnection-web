@@ -1,0 +1,187 @@
+---
+import Icon from '@components/ui/Icon.astro';
+
+/**
+ * Mockup del hero de Páginas Web: una ventana de navegador con una web dentro,
+ * un móvil que la repite (el «responsive» se ve, no se cuenta) y dos tarjetas
+ * de resultados flotando.
+ *
+ * Como SocialPhone, es HTML + CSS: cero peticiones y nítido en cualquier
+ * pantalla. Todo es decorativo y ficticio, así que va en aria-hidden.
+ */
+---
+
+<div class="browser-mock relative mx-auto w-full max-w-[32rem]" aria-hidden="true" data-reveal>
+  <!-- Resplandor detrás de la ventana -->
+  <div
+    class="absolute inset-0 -z-10 scale-125 bg-[radial-gradient(ellipse_50%_50%_at_50%_45%,color-mix(in_oklab,var(--color-mint-400)_22%,transparent),transparent_70%)] blur-xl"
+  >
+  </div>
+
+  <!-- ============ Ventana ============ -->
+  <div
+    class="border-ink-700 bg-ink-900 relative overflow-hidden rounded-2xl border shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)]"
+  >
+    <!-- Barra del navegador -->
+    <div class="border-ink-700 flex items-center gap-3 border-b px-4 py-3">
+      <span class="flex gap-1.5">
+        <span class="bg-ink-600 size-2.5 rounded-full"></span>
+        <span class="bg-ink-600 size-2.5 rounded-full"></span>
+        <span class="bg-ink-600 size-2.5 rounded-full"></span>
+      </span>
+      <span
+        class="bg-ink-950 text-ink-200 flex flex-1 items-center gap-2 rounded-full px-3 py-1.5 text-[11px]"
+      >
+        <Icon name="lock" size={12} strokeWidth={2} class="text-mint-400 shrink-0" />
+        tunegocio.com
+      </span>
+    </div>
+
+    <!-- La web -->
+    <div class="site bg-ink-950 px-5 pt-4 pb-6 sm:px-6">
+      <!-- Menú -->
+      <div class="flex items-center gap-3">
+        <span class="from-mint-300 to-mint-600 size-5 rounded-md bg-gradient-to-br"></span>
+        <span class="font-display text-[11px] font-bold">tunegocio</span>
+        <span class="text-ink-400 ml-auto hidden gap-3 text-[10px] sm:flex">
+          <span>Servicios</span>
+          <span>Casos</span>
+          <span>Contacto</span>
+        </span>
+        <span class="bg-mint-400 text-ink-950 font-display rounded-full px-2.5 py-1 text-[9px] font-bold max-sm:ml-auto">
+          Reservar
+        </span>
+      </div>
+
+      <!-- Portada -->
+      <div class="mt-7 grid grid-cols-[1.1fr_0.9fr] items-center gap-4">
+        <div>
+          <p class="font-display text-mint-400 text-[9px] font-semibold tracking-[0.2em] uppercase">
+            Tu negocio
+          </p>
+          <p class="font-display mt-2 text-xl leading-[1.05] font-extrabold sm:text-2xl">
+            Vende<br />mientras<br /><span class="text-mint-400">duermes.</span>
+          </p>
+          <span class="bg-ink-700 mt-3 block h-1.5 w-11/12 rounded-full"></span>
+          <span class="bg-ink-700 mt-1.5 block h-1.5 w-2/3 rounded-full"></span>
+          <span
+            class="bg-mint-400 text-ink-950 font-display mt-4 inline-block rounded-full px-3.5 py-1.5 text-[10px] font-bold"
+          >
+            Quiero mi cita
+          </span>
+        </div>
+
+        <!-- Imagen de portada: degradado de marca, mismo lenguaje que el móvil de redes -->
+        <div class="hero-image relative aspect-[4/5] w-full overflow-hidden rounded-xl"></div>
+      </div>
+
+      <!-- Tarjetas de servicio -->
+      <div class="mt-6 grid grid-cols-3 gap-2.5">
+        {
+          [
+            { icon: 'target', label: 'Estrategia' },
+            { icon: 'video', label: 'Contenido' },
+            { icon: 'chart', label: 'Resultados' },
+          ].map((card) => (
+            <div class="border-ink-700 bg-ink-900 rounded-lg border p-2.5">
+              <Icon
+                name={card.icon as 'target' | 'video' | 'chart'}
+                size={15}
+                class="text-mint-400"
+              />
+              <span class="text-ink-100 mt-2 block text-[10px] font-semibold">{card.label}</span>
+              <span class="bg-ink-700 mt-1.5 block h-1 w-4/5 rounded-full"></span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Móvil que repite la web ============ -->
+  <div
+    class="float-b border-ink-600 bg-ink-900 absolute -right-1 -bottom-8 w-[6.6rem] rounded-[1.2rem] border p-1.5 shadow-[0_25px_45px_-20px_rgba(0,0,0,0.95)] sm:-right-5 sm:w-28"
+  >
+    <div class="bg-ink-950 overflow-hidden rounded-[0.9rem] px-2.5 pt-4 pb-3">
+      <span class="bg-mint-400 block size-3 rounded"></span>
+      <p class="font-display mt-2.5 text-[11px] leading-tight font-extrabold">
+        Vende<br />mientras<br /><span class="text-mint-400">duermes.</span>
+      </p>
+      <span class="bg-ink-700 mt-2 block h-1 w-full rounded-full"></span>
+      <span class="bg-ink-700 mt-1 block h-1 w-2/3 rounded-full"></span>
+      <span class="bg-mint-400 mt-3 block h-3.5 w-full rounded-full"></span>
+    </div>
+  </div>
+
+  <!-- ============ Tarjeta: tráfico ============ -->
+  <div
+    class="float-a border-ink-700 bg-ink-900/95 absolute top-[-1.6rem] right-2 rounded-xl border p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur sm:-right-4"
+  >
+    <div class="flex items-center gap-3">
+      <span class="bg-deep-800 text-mint-400 grid size-9 shrink-0 place-items-center rounded-lg">
+        <Icon name="trendingUp" size={18} strokeWidth={2} />
+      </span>
+      <div>
+        <p class="font-display text-[13px] font-bold">+240% tráfico</p>
+        <p class="text-ink-400 text-[11px]">Último proyecto</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Tarjeta: velocidad ============ -->
+  <div
+    class="float-b border-ink-700 bg-ink-900/95 absolute bottom-16 -left-2 flex items-center gap-2.5 rounded-full border py-2.5 pr-4 pl-3 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur sm:-left-6"
+  >
+    <span class="relative flex size-2.5">
+      <span class="bg-mint-400/60 absolute inset-0 animate-ping rounded-full motion-reduce:hidden"
+      ></span>
+      <span class="bg-mint-400 relative size-2.5 rounded-full"></span>
+    </span>
+    <span class="text-[12px] whitespace-nowrap">
+      <span class="text-ink-200">Carga en </span>
+      <span class="font-display text-mint-400 font-bold">1,4 s</span>
+    </span>
+  </div>
+</div>
+
+<style>
+  .hero-image {
+    background:
+      radial-gradient(
+        ellipse 70% 60% at 25% 20%,
+        color-mix(in oklab, var(--color-mint-400) 34%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        ellipse 80% 70% at 80% 90%,
+        color-mix(in oklab, var(--color-mint-700) 60%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(150deg, var(--color-deep-900), var(--color-ink-850));
+  }
+
+  .float-a {
+    animation: float-y 6s ease-in-out infinite;
+  }
+
+  .float-b {
+    animation: float-y 7.5s ease-in-out infinite reverse;
+  }
+
+  @keyframes float-y {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .float-a,
+    .float-b {
+      animation: none;
+    }
+  }
+</style>

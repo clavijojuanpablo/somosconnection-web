@@ -1,0 +1,172 @@
+---
+import SectionHeading from '@components/ui/SectionHeading.astro';
+import Icon from '@components/ui/Icon.astro';
+import type { IconName } from '@components/ui/icons';
+import type { AiPipelineData } from '@data/service-pages';
+
+/**
+ * El proceso como un flujo que se ejecuta solo. Un pulso de luz recorre la
+ * línea de un paso al siguiente; cada nodo se enciende cuando el pulso llega
+ * (auditar → diseñar → construir → medir), su tarjeta se ilumina con él, y al
+ * terminar todo se apaga a la vez y el flujo vuelve a empezar. Es la metáfora
+ * de un flujo de n8n: cada paso «ejecuta» y pasa el testigo al siguiente.
+ *
+ * Solo CSS. Los fotogramas se generan desde el número de pasos (`steps`), que
+ * fija el ritmo del ciclo: 2 s por paso más un margen de reposo. En pantallas
+ * pequeñas el flujo pasa a vertical y sin pulso: los nodos van encendidos.
+ * Todo lo animado es decorativo; el texto de cada paso lleva el significado.
+ */
+
+type Props = AiPipelineData;
+
+const { eyebrow, title, highlight, description, steps } = Astro.props;
+
+/** Un icono por paso, por orden: auditar, diseñar, construir y medir */
+const ICONS: IconName[] = ['search', 'target', 'code', 'chart'];
+
+/* ---------- Guion de la animación ----------
+   Cada paso se enciende cada 2 s; al final hay 3 s de reposo con todo encendido
+   y 1 s de apagado. Los porcentajes se calculan sobre el ciclo completo. */
+const STEP = 2;
+const count = steps.length;
+const cycle = count * STEP + 4;
+const pct = (seconds: number) => +((seconds / cycle) * 100).toFixed(2);
+const offAt = pct(cycle - 1.2);
+const doneAt = pct(cycle - 0.4);
+
+const css = `
+.pipe{--cycle:${cycle}s}
+.pipe .pulse{animation:pulse-run var(--cycle) linear infinite}
+.pipe .rail{animation:rail-run var(--cycle) linear infinite}
+@keyframes pulse-run{0%{left:0;opacity:0}${pct(0.3)}%{left:0;opacity:1}${pct((count - 1) * STEP + 0.3)}%{left:100%;opacity:1}${pct((count - 1) * STEP + 0.7)}%{left:100%;opacity:0}100%{left:100%;opacity:0}}
+@keyframes rail-run{0%,${pct(0.3)}%{transform:scaleX(0);opacity:1}${pct((count - 1) * STEP + 0.3)}%{transform:scaleX(1);opacity:1}${offAt}%{transform:scaleX(1);opacity:1}${doneAt}%,100%{transform:scaleX(1);opacity:0}}
+${steps
+  .map((_, index) => {
+    const on = pct(index * STEP + 0.3);
+    const ready = pct(index * STEP + 0.6);
+    return `
+.pipe .n-${index}{animation:node-${index} var(--cycle) ease infinite}
+.pipe .c-${index}{animation:card-${index} var(--cycle) ease infinite}
+@keyframes node-${index}{0%,${on}%{border-color:var(--color-ink-600);background:var(--color-ink-900);color:var(--color-ink-400);box-shadow:0 0 0 0 transparent;scale:1}${ready}%{border-color:var(--color-mint-400);background:var(--color-deep-800);color:var(--color-mint-300);box-shadow:0 0 32px 2px color-mix(in oklab,var(--color-mint-400) 55%,transparent);scale:1.14}${pct(index * STEP + 1.4)}%,${offAt}%{border-color:var(--color-mint-400);background:var(--color-deep-800);color:var(--color-mint-300);box-shadow:0 0 22px 0 color-mix(in oklab,var(--color-mint-400) 40%,transparent);scale:1}${doneAt}%,100%{border-color:var(--color-ink-600);background:var(--color-ink-900);color:var(--color-ink-400);box-shadow:0 0 0 0 transparent;scale:1}}
+@keyframes card-${index}{0%,${on}%{border-color:var(--color-ink-700);translate:0 0}${ready}%,${offAt}%{border-color:color-mix(in oklab,var(--color-mint-400) 50%,transparent);translate:0 -3px}${doneAt}%,100%{border-color:var(--color-ink-700);translate:0 0}}`;
+  })
+  .join('\n')}`;
+---
+
+<section class="pipe bg-deep-900 relative isolate overflow-hidden py-24 lg:py-32">
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,color-mix(in_oklab,var(--color-volt-400)_16%,transparent),transparent_70%)]"
+    aria-hidden="true"
+  >
+  </div>
+  <div
+    class="absolute inset-x-0 top-0 -z-10 h-32 bg-[linear-gradient(to_bottom,var(--color-ink-950),transparent)]"
+    aria-hidden="true"
+  >
+  </div>
+  <div
+    class="absolute inset-x-0 bottom-0 -z-10 h-32 bg-[linear-gradient(to_top,var(--color-ink-950),transparent)]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="container-page">
+    <SectionHeading
+      eyebrow={eyebrow}
+      title={title}
+      highlight={highlight}
+      description={description}
+    />
+
+    <ol class="relative mt-16 grid gap-8 lg:mt-20 lg:grid-cols-4 lg:gap-6" data-reveal>
+      {/* Línea del flujo (solo escritorio): raíl apagado, raíl encendido y pulso */}
+      <li
+        class="line pointer-events-none absolute top-7 right-[12.5%] left-[12.5%] hidden h-px lg:block"
+        aria-hidden="true"
+      >
+        <span class="bg-ink-600 absolute inset-0"></span>
+        <span
+          class="rail absolute inset-x-0 top-[-1px] h-[3px] origin-left scale-x-0 rounded-full bg-gradient-to-r from-mint-400 to-volt-400"
+        ></span>
+        <span
+          class="pulse absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0"
+        ></span>
+      </li>
+
+      {
+        steps.map((step, index) => (
+          <li class="step relative flex gap-5 lg:flex-col lg:gap-0">
+            <span
+              class:list={[
+                'node border-ink-600 bg-ink-900 text-ink-400 relative z-10 grid size-14 shrink-0 place-items-center rounded-2xl border lg:mx-auto lg:mb-7',
+                `n-${index}`,
+              ]}
+              aria-hidden="true"
+            >
+              <Icon name={ICONS[index % ICONS.length]} size={22} strokeWidth={1.6} />
+              <span class="bg-ink-950 border-ink-600 text-mint-400 font-display absolute -top-2 -right-2 grid size-5 place-items-center rounded-full border text-[10px] font-extrabold">
+                {index + 1}
+              </span>
+            </span>
+
+            <div
+              class:list={[
+                'card border-ink-700 bg-ink-950/60 flex-1 rounded-2xl border p-6 backdrop-blur-sm',
+                `c-${index}`,
+              ]}
+            >
+              <h3 class="text-xl font-bold">{step.title}</h3>
+              <p class="text-ink-200 mt-3 text-[14px] leading-relaxed">{step.description}</p>
+              <p class="bg-deep-800 text-mint-400 font-display mt-5 inline-flex items-center gap-2 px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.06em] uppercase">
+                <Icon name="check" size={12} strokeWidth={3} />
+                {step.deliverable}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style is:inline set:html={css}></style>
+
+<style>
+  /* Conector vertical en móvil: une cada nodo con el siguiente */
+  @media (width < 64rem) {
+    .step:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 1.75rem;
+      top: 3.5rem;
+      bottom: -2rem;
+      width: 1px;
+      background: linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--color-mint-400) 60%, transparent),
+        var(--color-ink-600)
+      );
+    }
+  }
+
+  /* Sin movimiento (o en móvil, donde no hay pulso) el flujo se ve terminado:
+     todos los nodos encendidos. */
+  @media (prefers-reduced-motion: reduce) {
+    .node,
+    .card,
+    .rail,
+    .pulse {
+      animation: none !important;
+    }
+
+    .node {
+      border-color: var(--color-mint-400);
+      background: var(--color-deep-800);
+      color: var(--color-mint-300);
+    }
+
+    .rail {
+      transform: scaleX(1);
+    }
+  }
+</style>
