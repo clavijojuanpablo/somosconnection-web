@@ -19,13 +19,8 @@ const cover = project.image;
 const isReel = Boolean(project.video);
 const hasViewer = Boolean(project.pages?.length);
 const coverUrl = typeof cover === 'string' ? cover : cover.src;
-// Los reels son verticales (9:16); los proyectos web y de redes, apaisados
-const imageClass = [
-  'w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100',
-  isReel ? 'aspect-[9/16]' : 'aspect-[16/10]',
-].join(' ');
-const widths = isReel ? [240, 360, 480] : [480, 800, 1200];
-const imageSizes = isReel ? '(min-width: 1024px) 420px, (min-width: 640px) 50vw, 240px' : sizes;
+const imageClass =
+  'aspect-[16/10] w-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100';
 
 // Reel → reproductor de reels; con capturas de página completa → visor de proyectos; si no, Lightbox.
 const triggerProps: HTMLAttributes<'button'> = isReel
@@ -49,10 +44,47 @@ const label = isReel
 
 <button type="button" class="group bg-ink-800 relative block w-full overflow-hidden text-left" aria-label={label} {...triggerProps}>
   {
-    typeof cover === 'string' ? (
+    isReel && typeof cover !== 'string' ? (
+      /*
+        Reel: la portada es APAISADA (16:10), igual que las webs y las redes, para que ninguna parte del
+        portafolio pese más que otra. El vídeo vertical completo se ve dentro de un marco de móvil, sobre su
+        propio fotograma desenfocado de fondo; solo se hace vertical al abrir el reproductor.
+      */
+      <div class="bg-ink-900 relative aspect-[16/10] w-full overflow-hidden">
+        {/* Fondo: un recorte a sangre del propio fotograma, con color, como las escenas de las webs */}
+        <Image
+          src={cover}
+          alt=""
+          widths={[320, 480, 800]}
+          {sizes}
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 size-full scale-110 object-cover object-[50%_24%] brightness-90 saturate-125 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.17] motion-reduce:transition-none"
+        />
+        <span class="from-ink-950/70 via-ink-950/15 to-ink-950/35 absolute inset-0 bg-gradient-to-r" aria-hidden="true" />
+
+        {/* El vídeo vertical completo, en su marco de móvil, con el play dentro */}
+        <div class="absolute top-1/2 right-[8%] aspect-[9/16] h-[90%] -translate-y-1/2 overflow-hidden rounded-[0.8rem] shadow-2xl ring-2 shadow-black/80 ring-white/30">
+          <Image
+            src={cover}
+            alt=""
+            widths={[240, 360, 480]}
+            sizes="160px"
+            loading="lazy"
+            decoding="async"
+            class="size-full object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-105 motion-reduce:transition-none"
+          />
+          <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+            <span class="bg-mint-400 text-ink-950 grid size-11 place-items-center rounded-full shadow-xl shadow-black/60 transition-transform duration-300 group-hover:scale-110">
+              <Icon name="play" size={18} class="translate-x-0.5" />
+            </span>
+          </span>
+        </div>
+      </div>
+    ) : typeof cover === 'string' ? (
       <img
         src={cover}
-        alt={isReel ? '' : project.alt}
+        alt={project.alt}
         width={project.width}
         height={project.height}
         loading="lazy"
@@ -60,19 +92,14 @@ const label = isReel
         class={imageClass}
       />
     ) : (
-      <Image src={cover} alt={isReel ? '' : project.alt} {widths} sizes={imageSizes} loading="lazy" decoding="async" class={imageClass} />
+      <Image src={cover} alt={project.alt} widths={[480, 800, 1200]} {sizes} loading="lazy" decoding="async" class={imageClass} />
     )
   }
 
   {
     isReel ? (
       <>
-        {/* Reel: el botón de reproducir se ve siempre (es vídeo, no una imagen que ampliar) y lleva su duración */}
-        <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
-          <span class="bg-mint-400 text-ink-950 grid size-14 place-items-center rounded-full shadow-xl shadow-black/50 transition-transform duration-300 group-hover:scale-110">
-            <Icon name="play" size={22} class="translate-x-0.5" />
-          </span>
-        </span>
+        {/* La duración; el botón de reproducir ya va dentro del móvil */}
         <span class="font-display bg-ink-950/80 absolute top-3 right-3 px-2 py-1 text-xs font-semibold backdrop-blur-sm" aria-hidden="true">
           {project.video!.duration}
         </span>

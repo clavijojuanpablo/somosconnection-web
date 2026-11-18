@@ -406,6 +406,23 @@ Hyperlegible, `@fontsource/atkinson-hyperlegible`) solo cuando se activa.
   `ia-videos.ts`. **Pendiente:** confirmar títulos y categorías (propuesta nuestra), y que se tiene permiso para
   mostrar a la persona real que sale en «Cambio de personajes».
 
+- **Los reels también van MEZCLADOS en el portafolio** (a petición del cliente: un solo conjunto de webs, redes y
+  reels, no una sección aparte; la sección «Reels creados con IA» sigue además en la página del servicio de IA).
+  **Misma proporción y mismo peso visual que el resto**: la portada del reel es APAISADA (16:10), igual que las
+  webs y las redes, y solo se hace vertical al abrir el reproductor. `ui/ProjectCard.astro` la compone con un
+  recorte a sangre del fotograma de fondo (con color) y el vídeo vertical completo en un marco de móvil con su
+  play dentro. Una versión anterior con tarjetas verticales (mosaico en columnas) hacía que la IA pesara mucho más
+  que las webs; no la repongas. `projects.ts` convierte los 14 `IA_VIDEOS` en proyectos de categoría
+  `inteligencia-artificial` con `video: { slug, duration }` (se probó con solo 8 para igualar las 8 webs; el
+  cliente prefirió los 14, bien repartidos). Una tarjeta de reel abre `ia/ReelPlayer.astro`, un único `<dialog>`
+  por página que se abre desde cualquier `[data-reel-open="<slug>"]`: **monta `<ReelPlayer />` en cualquier
+  página que pinte tarjetas de reel** (home, `/portafolio`; la página de IA lo trae dentro de `ReelsShowcase`).
+  **Reparto:** `PUBLISHED_PROJECTS` es una mezcla por proporción (8 web / 14 reel / 3 redes), pero tan regular
+  que en 3 columnas dejaba las webs siempre en la del centro. `portafolio.astro` elige, fila a fila, la rotación
+  que no repite el tipo de la fila de arriba y menos carga cada columna con un mismo tipo. `HOME_PROJECTS` (12)
+  es una mezcla por turnos web / redes / reel. `/portafolio` es una rejilla de 3 columnas con filtros por
+  categoría (JS mínimo).
+
 ### Rendimiento: reglas que no se rompen
 
 - El demo reel **no** incrusta el iframe de YouTube en el HTML. `VideoModal.astro` lo crea al abrir
