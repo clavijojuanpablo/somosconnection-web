@@ -1,24 +1,5 @@
 ---
-import BaseLayout from '@layouts/BaseLayout.astro';
-import Contact from '@components/home/Contact.astro';
-import Map from '@components/contact/Map.astro';
-import PageHeader from '@components/layout/PageHeader.astro';
-import { CONTACT } from '@data/site';
+import ContactPage from '@/views/ContactPage.astro';
 ---
 
-<BaseLayout
-  title="Contacto"
-  description={`Cuéntanos en qué estás trabajando y te decimos cómo podemos ayudarte. Escríbenos a ${CONTACT.email} o llámanos al ${CONTACT.phone}.`}
->
-  <PageHeader
-    eyebrow="¿Listo para hacer crecer tu marca?"
-    title="Ponte en"
-    highlight="Contacto"
-    description="Cuéntanos en qué estás trabajando y te decimos cómo podemos ayudarte. Sin compromisos, sin rodeos."
-    breadcrumbs={[{ label: 'Contacto' }]}
-  />
-
-  {/* El mapa va a sangre justo bajo la cabecera, como en la referencia (docs/referencias/ref-contact.png) */}
-  <Map />
-  <Contact />
-</BaseLayout>
+<ContactPage />

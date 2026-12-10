@@ -32,6 +32,8 @@ const topicCss = topics
 .chat:has(#chat-${index}:focus-visible) label[for=chat-${index}]{outline:2px solid var(--color-mint-400);outline-offset:3px}`
   )
   .join('\n');
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), { es: { name: 'Asistente de tu marca', online: 'En línea · responde al instante', type: 'Escribe un mensaje…' }, en: { name: 'Your brand’s assistant', online: 'Online · replies instantly', type: 'Type a message…' } });
 ---
 
 <section class="bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
@@ -81,10 +83,10 @@ const topicCss = topics
           <div class="border-ink-700 flex items-center gap-3 border-b px-5 py-4">
             <span class="avatar relative size-10 shrink-0 rounded-full"></span>
             <span class="min-w-0">
-              <span class="font-display block text-sm font-bold">Asistente de tu marca</span>
+              <span class="font-display block text-sm font-bold">{T.name}</span>
               <span class="text-mint-300 flex items-center gap-1.5 text-[11px]">
                 <span class="online size-1.5 rounded-full"></span>
-                En línea · responde al instante
+                {T.online}
               </span>
             </span>
           </div>
@@ -163,7 +165,7 @@ const topicCss = topics
             </div>
 
             <div class="border-ink-700 bg-ink-950 text-ink-400 mt-4 flex items-center justify-between rounded-full border py-2 pr-2 pl-4 text-[12px]" aria-hidden="true">
-              Escribe un mensaje…
+              {T.type}
               <span class="bg-mint-400 text-ink-950 grid size-7 place-items-center rounded-full">
                 <Icon name="send" size={13} strokeWidth={2} />
               </span>

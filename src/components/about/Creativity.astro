@@ -3,20 +3,33 @@ import { Image } from 'astro:assets';
 import Icon from '@components/ui/Icon.astro';
 import type { IconName } from '@components/ui/icons';
 import creativityImage from '@assets/images/nosotros-creatividad.webp';
+import { getLang, pick } from '@/i18n';
+
+const lang = getLang(Astro);
+const T = pick(lang, {
+  es: {
+    alt: 'Joven con auriculares y gafas de sol en tonos verde menta',
+    eyebrow: '¿Qué Logramos?', line1: 'Creatividad Que', word: 'Impulsa', end: 'Marcas',
+    before: 'En', after: 'combinamos estrategia, diseño y tecnología para crear experiencias digitales que conectan con las personas y generan crecimiento para las marcas.',
+  },
+  en: {
+    alt: 'Young person with headphones and sunglasses in mint green tones',
+    eyebrow: 'What Do We Achieve?', line1: 'Creativity That', word: 'Drives', end: 'Brands',
+    before: 'At', after: 'we combine strategy, design and technology to create digital experiences that connect with people and drive growth for brands.',
+  },
+});
 
 /** Los dos pilares que acompañan al bloque. Se mantienen aquí: no se reutilizan fuera. */
-const PILLARS: { icon: IconName; title: string; description: string }[] = [
-  {
-    icon: 'ai',
-    title: 'Estrategia Digital',
-    description: 'Entendemos tu negocio para crear soluciones digitales que realmente funcionen.',
-  },
-  {
-    icon: 'branding',
-    title: 'Creatividad Total',
-    description: 'Diseñamos experiencias visuales que fortalecen tu marca y generan impacto.',
-  },
-];
+const PILLARS: { icon: IconName; title: string; description: string }[] = pick(lang, {
+  es: [
+    { icon: 'ai', title: 'Estrategia Digital', description: 'Entendemos tu negocio para crear soluciones digitales que realmente funcionen.' },
+    { icon: 'branding', title: 'Creatividad Total', description: 'Diseñamos experiencias visuales que fortalecen tu marca y generan impacto.' },
+  ],
+  en: [
+    { icon: 'ai', title: 'Digital Strategy', description: 'We understand your business to create digital solutions that actually work.' },
+    { icon: 'branding', title: 'Total Creativity', description: 'We design visual experiences that strengthen your brand and make an impact.' },
+  ],
+});
 ---
 
 <section class="bg-ink-900 relative isolate overflow-hidden py-20 lg:py-0">
@@ -33,7 +46,7 @@ const PILLARS: { icon: IconName; title: string; description: string }[] = [
       <div class="order-2 flex justify-center lg:order-1 lg:justify-start" data-reveal>
         <Image
           src={creativityImage}
-          alt="Joven con auriculares y gafas de sol en tonos verde menta"
+          alt={T.alt}
           widths={[280, 393]}
           sizes="(max-width: 1024px) 60vw, 26rem"
           loading="lazy"
@@ -48,7 +61,7 @@ const PILLARS: { icon: IconName; title: string; description: string }[] = [
           class="font-display text-mint-400 text-sm font-semibold tracking-[0.22em] uppercase"
           data-reveal
         >
-          ¿Qué Logramos?
+          {T.eyebrow}
         </p>
 
         <h2
@@ -56,8 +69,8 @@ const PILLARS: { icon: IconName; title: string; description: string }[] = [
           data-reveal
           style="--reveal-delay:80ms"
         >
-          Creatividad Que<br />
-          <span class="text-mint-400">Impulsa</span> Marcas
+          {T.line1}<br />
+          <span class="text-mint-400">{T.word}</span> {T.end}
         </h2>
 
         <span
@@ -71,9 +84,7 @@ const PILLARS: { icon: IconName; title: string; description: string }[] = [
           data-reveal
           style="--reveal-delay:200ms"
         >
-          En <strong class="text-ink-100 font-semibold">SOMOS CONNECTION</strong> combinamos
-          estrategia, diseño y tecnología para crear experiencias digitales que conectan con las
-          personas y generan crecimiento para las marcas.
+          {T.before} <strong class="text-ink-100 font-semibold">SOMOS CONNECTION</strong> {T.after}
         </p>
 
         <ul class="mt-12 grid gap-8 sm:grid-cols-2 sm:gap-10">

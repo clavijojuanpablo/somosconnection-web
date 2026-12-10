@@ -1,6 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import { CLIENTS } from '@data/clients';
+import { getLang } from '@/i18n';
+
+const heading = getLang(Astro) === 'en' ? 'Brands that trust us' : 'Marcas que confían en nosotros';
 
 /**
  * El track lleva dos copias idénticas de la lista: al desplazarlo un -50% exacto
@@ -18,7 +21,7 @@ const LOOP = [...CLIENTS, ...CLIENTS];
       class="font-display text-ink-400 text-center text-xs font-semibold tracking-[0.28em] uppercase"
       data-reveal
     >
-      Marcas que confían en nosotros
+      {heading}
     </h2>
   </div>
 

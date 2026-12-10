@@ -3,13 +3,31 @@ import { Image } from 'astro:assets';
 import Icon from '@components/ui/Icon.astro';
 import Button from '@components/ui/Button.astro';
 import bgImage from '@assets/images/testimonials-bg.webp';
-import { TESTIMONIALS } from '@data/testimonials';
+import { getTestimonials } from '@data/testimonials';
+import { getLang, localize, pick } from '@/i18n';
+
+const lang = getLang(Astro);
+const TESTIMONIALS = getTestimonials(lang);
+const T = pick(lang, {
+  es: {
+    section: 'Testimonios de clientes', eyebrow: 'Testimonios', title1: 'Clientes', title2: 'Felices',
+    intro: 'Trabajamos para crear resultados reales. Estas son algunas opiniones de quienes han confiado en nuestro trabajo.',
+    cta: 'Escríbenos', prev: 'Testimonio anterior', next: 'Testimonio siguiente', goto: 'Ir al testimonio',
+    rating: 'Valoración: {n} de 5 estrellas', item: 'Testimonio {n}',
+  },
+  en: {
+    section: 'Client testimonials', eyebrow: 'Testimonials', title1: 'Happy', title2: 'Clients',
+    intro: 'We work to deliver real results. Here is what some of the people who have trusted our work have to say.',
+    cta: 'Write to us', prev: 'Previous testimonial', next: 'Next testimonial', goto: 'Go to testimonial',
+    rating: 'Rating: {n} out of 5 stars', item: 'Testimonial {n}',
+  },
+});
 ---
 
 <section
   id="testimonios"
   class="relative isolate overflow-hidden py-24 lg:py-32"
-  aria-label="Testimonios de clientes"
+  aria-label={T.section}
 >
   <!-- ================= Fondo ================= -->
   <div class="absolute inset-0 -z-10" aria-hidden="true">
@@ -38,21 +56,20 @@ import { TESTIMONIALS } from '@data/testimonials';
       <!-- Columna de texto -->
       <div data-reveal>
         <p class="font-display text-mint-400 text-sm font-semibold tracking-[0.22em] uppercase">
-          Testimonios
+          {T.eyebrow}
         </p>
 
         <h2 class="mt-5 text-4xl font-extrabold sm:text-5xl lg:text-6xl">
-          Clientes <span class="text-mint-400">Felices</span>
+          {T.title1} <span class="text-mint-400">{T.title2}</span>
         </h2>
 
         <span class="bg-mint-400 mt-6 block h-0.5 w-16" aria-hidden="true"></span>
 
         <p class="text-ink-200 mt-6 max-w-md leading-relaxed">
-          Trabajamos para crear resultados reales. Estas son algunas opiniones de quienes han
-          confiado en nuestro trabajo.
+          {T.intro}
         </p>
 
-        <Button href="/contacto" class="mt-9">Escríbenos</Button>
+        <Button href={localize('/contacto', lang)} class="mt-9">{T.cta}</Button>
       </div>
 
       <!-- Carrusel de testimonios -->
@@ -61,7 +78,7 @@ import { TESTIMONIALS } from '@data/testimonials';
           <button
             type="button"
             class="text-ink-100 hover:text-mint-400 shrink-0 p-2 transition-colors"
-            aria-label="Testimonio anterior"
+            aria-label={T.prev}
             data-testimonial-prev
           >
             <Icon name="chevronLeft" size={26} />
@@ -100,7 +117,7 @@ import { TESTIMONIALS } from '@data/testimonials';
                       <p
                         class="mt-1 flex gap-0.5 text-amber-400"
                         role="img"
-                        aria-label={`Valoración: ${testimonial.rating} de 5 estrellas`}
+                        aria-label={T.rating.replace('{n}', String(testimonial.rating))}
                       >
                         {Array.from({ length: testimonial.rating }).map(() => (
                           <Icon name="star" size={14} />
@@ -116,7 +133,7 @@ import { TESTIMONIALS } from '@data/testimonials';
           <button
             type="button"
             class="text-ink-100 hover:text-mint-400 shrink-0 p-2 transition-colors"
-            aria-label="Testimonio siguiente"
+            aria-label={T.next}
             data-testimonial-next
           >
             <Icon name="chevronRight" size={26} />
@@ -124,7 +141,7 @@ import { TESTIMONIALS } from '@data/testimonials';
         </div>
 
         <!-- Indicadores -->
-        <div class="mt-6 flex justify-center gap-0.5" role="tablist" aria-label="Ir al testimonio">
+        <div class="mt-6 flex justify-center gap-0.5" role="tablist" aria-label={T.goto}>
           {
             TESTIMONIALS.map((_, index) => (
               <button
@@ -134,7 +151,7 @@ import { TESTIMONIALS } from '@data/testimonials';
                 data-dot={index}
                 data-active={index === 0 ? '' : undefined}
                 aria-selected={index === 0 ? 'true' : 'false'}
-                aria-label={`Testimonio ${index + 1}`}
+                aria-label={T.item.replace('{n}', String(index + 1))}
               >
                 {/* El botón mide 24 px para poder pulsarlo; el punto visible va dentro y es el que se alarga */}
                 <span

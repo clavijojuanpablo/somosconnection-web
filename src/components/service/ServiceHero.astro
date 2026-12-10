@@ -7,6 +7,7 @@ import BrandBoard from '@components/service/BrandBoard.astro';
 import AiCore from '@components/service/AiCore.astro';
 import WidgetPreview from '@components/service/WidgetPreview.astro';
 import { SITE } from '@data/site';
+import { getLang, localize, pick } from '@/i18n';
 import type { ServiceHeroData } from '@data/service-pages';
 
 interface Props extends ServiceHeroData {
@@ -28,6 +29,9 @@ const {
 } = Astro.props;
 
 const hasVisual = visual !== undefined;
+const lang = getLang(Astro);
+const home = localize('/', lang);
+const TH = pick(lang, { es: { trail: 'Ruta de navegación', home: 'Inicio' }, en: { trail: 'Breadcrumb', home: 'Home' } });
 ---
 
 <section class="relative isolate overflow-hidden pt-12 pb-20 lg:pt-16 lg:pb-28">
@@ -52,11 +56,11 @@ const hasVisual = visual !== undefined;
     <div>
       {
         breadcrumbs.length > 0 && (
-          <nav aria-label="Ruta de navegación">
+          <nav aria-label={TH.trail}>
             <ol class="text-ink-400 flex flex-wrap items-center gap-2 text-sm">
               <li>
-                <a href="/" class="hover:text-mint-400 transition-colors">
-                  Inicio
+                <a href={home} class="hover:text-mint-400 transition-colors">
+                  {TH.home}
                 </a>
               </li>
               {breadcrumbs.map((crumb) => (
@@ -181,7 +185,7 @@ const hasVisual = visual !== undefined;
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+          { '@type': 'ListItem', position: 1, name: TH.home, item: new URL(home, SITE.url).href },
           ...breadcrumbs.map((crumb, index) => ({
             '@type': 'ListItem',
             position: index + 2,

@@ -1,6 +1,7 @@
 import type { ImageMetadata } from 'astro';
 
-import { IA_VIDEOS, formatDuration } from './ia-videos';
+import { IA_VIDEOS, formatDuration, videoText } from './ia-videos';
+import type { Lang } from '@/i18n';
 
 import matrizCover from '@assets/images/portafolio/matriz-solidaria-portada.png';
 import matrizP1 from '@assets/images/portafolio/matriz-solidaria-pagina-1.jpg';
@@ -265,15 +266,20 @@ export const PROJECTS: Project[] = [
 
 /** Lo que se pinta en el sitio: los proyectos de relleno quedan fuera */
 /** Los reels de IA, como proyectos más del portafolio (categoría «Inteligencia Artificial») */
-const REEL_PROJECTS: Project[] = IA_VIDEOS.map((video) => ({
-  id: `reel-${video.slug}`,
-  title: video.title,
-  client: `Reel · ${video.category}`,
-  category: 'inteligencia-artificial',
-  image: video.poster,
-  alt: `Portada del reel «${video.title}»`,
-  video: { slug: video.slug, duration: formatDuration(video.duration) },
-}));
+const reelProjects = (lang: Lang): Project[] =>
+  IA_VIDEOS.map((video) => {
+    const text = videoText(video, lang);
+    return {
+      id: `reel-${video.slug}`,
+      title: text.title,
+      client: `Reel · ${text.category}`,
+      category: 'inteligencia-artificial',
+      image: video.poster,
+      alt: lang === 'en' ? `Cover of the reel “${text.title}”` : `Portada del reel «${text.title}»`,
+      video: { slug: video.slug, duration: formatDuration(video.duration) },
+    };
+  });
+const REEL_PROJECTS = reelProjects('es');
 
 const REAL_PROJECTS = PROJECTS.filter((project) => !project.placeholder);
 
@@ -314,3 +320,83 @@ export const getCategory = (id: string): ProjectCategory | undefined =>
 export const ACTIVE_CATEGORIES = PROJECT_CATEGORIES.filter(
   (category) => category.id === 'todos' || PUBLISHED_PROJECTS.some((p) => p.category === category.id)
 );
+
+/* ───────────────────────────── Inglés ───────────────────────────── */
+
+const CATEGORY_EN: Record<string, string> = {
+  todos: 'All',
+  'redes-sociales': 'Social Media',
+  'paginas-web': 'Web Design',
+  branding: 'Branding',
+  accesibilidad: 'Accessibility',
+  'inteligencia-artificial': 'Artificial Intelligence',
+};
+
+/** Sector y texto alternativo de cada proyecto real en inglés (el título es el nombre de la marca) */
+const PROJECT_EN: Record<string, Pick<Project, 'client' | 'alt'>> = {
+  'matriz-solidaria': {
+    client: 'Inclusive employment',
+    alt: 'Mockup of the Matriz Solidaria website on a monitor, tablet and phone on a work desk',
+  },
+  ecovida: {
+    client: '4D and 5D ultrasound scans in Leganés',
+    alt: 'Mockup of the Ecovida website on a curved monitor, tablet and phones next to an ultrasound machine',
+  },
+  'spl-consulting': {
+    client: 'Hiring grants',
+    alt: 'Mockup of the SPL Consulting website on a laptop, tablet and phone on an office table',
+  },
+  blacksoil: {
+    client: 'Liquid fertilisers',
+    alt: 'Mockup of the BlackSoil website on a laptop and tablet on a wooden table',
+  },
+  'grupolisman-integrados': {
+    client: 'Inclusive employment',
+    alt: 'Mockup of the Grupolisman Integrados website on a laptop, tablet and phone next to a graphics tablet',
+  },
+  agrocompany: {
+    client: 'Sustainable agriculture',
+    alt: 'Mockup of the AgroCompany website on a monitor, tablet and phone in front of a crop field',
+  },
+  'clinica-zoe': {
+    client: 'Physiotherapy and Pilates',
+    alt: 'Mockup of the Clínica Zoe website on a laptop, tablet and phone on a work table',
+  },
+  'un-estado-natural': {
+    client: 'Corporate website',
+    alt: 'Mockup of the Un Estado Natural website on a monitor',
+  },
+  'ecovida-redes': {
+    client: 'Social media · 4D and 5D ultrasound',
+    alt: 'Ecovida social media cover: a phone showing its Instagram profile on a dark background, with Instagram icons and green growth charts',
+  },
+  'grupolisman-integrados-redes': {
+    client: 'Social media · Inclusive employment',
+    alt: 'Grupolisman Integrados social media cover: a phone with the Lisman crest, Instagram, Facebook and LinkedIn icons and growth charts',
+  },
+  'matriz-solidaria-redes': {
+    client: 'Social media · Inclusive employment',
+    alt: 'Matriz Solidaria social media cover: its blue logo next to a phone with the profile, Instagram, Facebook and LinkedIn icons and growth charts',
+  },
+};
+
+const translateProject = (project: Project): Project => {
+  if (project.video) {
+    const slug = project.video.slug;
+    return reelProjects('en').find((reel) => reel.video?.slug === slug) ?? project;
+  }
+  return { ...project, ...PROJECT_EN[project.id] };
+};
+
+/** Categorías en el idioma pedido */
+export const getCategories = (lang: Lang, categories = PROJECT_CATEGORIES): ProjectCategory[] =>
+  lang === 'en' ? categories.map((c) => ({ ...c, label: CATEGORY_EN[c.id] ?? c.label })) : categories;
+
+export const getActiveCategories = (lang: Lang) => getCategories(lang, ACTIVE_CATEGORIES);
+export const getCategoryLabel = (id: string, lang: Lang) =>
+  lang === 'en' ? CATEGORY_EN[id] : getCategory(id)?.label;
+
+/** Listas publicadas en el idioma pedido (mismo orden en los dos idiomas) */
+export const getPublishedProjects = (lang: Lang) =>
+  lang === 'en' ? PUBLISHED_PROJECTS.map(translateProject) : PUBLISHED_PROJECTS;
+export const getHomeProjects = (lang: Lang) => (lang === 'en' ? HOME_PROJECTS.map(translateProject) : HOME_PROJECTS);

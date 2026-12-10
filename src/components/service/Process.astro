@@ -21,6 +21,11 @@ const track = `grid-template-columns:repeat(${span},minmax(0,1fr))`;
 /** Marcas de la regla: primer día, cada cinco y el último */
 const ticks = Array.from({ length: span }, (_, index) => index + 1);
 const labels = [1, 10, 20, span];
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { phase: 'Fase', day1: 'Día 1', loop: 'En bucle' },
+  en: { phase: 'Phase', day1: 'Day 1', loop: 'Ongoing' },
+});
 ---
 
 <section class="bg-ink-950 py-24 lg:py-32">
@@ -37,7 +42,7 @@ const labels = [1, 10, 20, span];
       {/* ---------- Regla de los días ---------- */}
       <div class="grid gap-x-10 lg:grid-cols-[17rem_1fr]" data-reveal>
         <p class="font-display text-ink-400 hidden self-end text-[11px] font-semibold tracking-[0.18em] uppercase lg:block">
-          Fase
+          {T.phase}
         </p>
 
         <div>
@@ -51,7 +56,7 @@ const labels = [1, 10, 20, span];
                   ]}
                   style={`grid-column:${day}`}
                 >
-                  {day === 1 ? 'Día 1' : day}
+                  {day === 1 ? T.day1 : day}
                 </span>
               ))
             }
@@ -117,7 +122,7 @@ const labels = [1, 10, 20, span];
                       />
                       {step.recurring && (
                         <span class="font-display truncate text-[11px] font-bold tracking-[0.12em] uppercase">
-                          En bucle
+                          {T.loop}
                         </span>
                       )}
                     </span>

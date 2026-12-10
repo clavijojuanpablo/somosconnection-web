@@ -2,7 +2,15 @@
 import { Image } from 'astro:assets';
 import Icon from '@components/ui/Icon.astro';
 import SectionHeading from '@components/ui/SectionHeading.astro';
-import { TEAM } from '@data/team';
+import { getTeam } from '@data/team';
+import { getLang, pick } from '@/i18n';
+
+const lang = getLang(Astro);
+const TEAM = getTeam(lang);
+const T = pick(lang, {
+  es: { eyebrow: 'Nuestro Equipo', title: 'Conoce Nuestros', highlight: 'Líderes.', description: 'Un equipo apasionado por la estrategia, la creatividad y la tecnología. Trabajamos juntos para ayudar a las marcas a crecer y conectar mejor con su audiencia.', at: 'en Somos Connection', linkedin: 'LinkedIn de {name}' },
+  en: { eyebrow: 'Our Team', title: 'Meet Our', highlight: 'Leaders.', description: 'A team passionate about strategy, creativity and technology. We work together to help brands grow and connect better with their audience.', at: 'at Somos Connection', linkedin: "{name}'s LinkedIn" },
+});
 
 /** Rejilla de 4 columnas con tarjetas de 2: si el equipo es impar, la última se centra. */
 const lastIsAlone = TEAM.length % 2 === 1;
@@ -18,10 +26,10 @@ const lastIsAlone = TEAM.length % 2 === 1;
 
   <div class="container-page">
     <SectionHeading
-      eyebrow="Nuestro Equipo"
-      title="Conoce Nuestros"
-      highlight="Líderes."
-      description="Un equipo apasionado por la estrategia, la creatividad y la tecnología. Trabajamos juntos para ayudar a las marcas a crecer y conectar mejor con su audiencia."
+      eyebrow={T.eyebrow}
+      title={T.title}
+      highlight={T.highlight}
+      description={T.description}
     />
 
     <ul class="mt-16 grid gap-6 lg:mt-20 lg:grid-cols-4">
@@ -46,7 +54,7 @@ const lastIsAlone = TEAM.length % 2 === 1;
                   {member.photo ? (
                     <Image
                       src={member.photo}
-                      alt={`${member.name}, ${member.role} en Somos Connection`}
+                      alt={`${member.name}, ${member.role} ${T.at}`}
                       widths={[320, 640]}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 44vw, 15rem"
                       loading="lazy"
@@ -76,7 +84,7 @@ const lastIsAlone = TEAM.length % 2 === 1;
                       rel="noopener noreferrer"
                       class="text-mint-400 hover:text-mint-300 mt-5 inline-flex w-fit transition-colors"
                     >
-                      <Icon name="linkedin" size={20} title={`LinkedIn de ${member.name}`} />
+                      <Icon name="linkedin" size={20} title={T.linkedin.replace('{name}', member.name)} />
                     </a>
                   )}
                 </div>

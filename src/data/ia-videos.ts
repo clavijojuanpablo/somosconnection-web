@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import meta from './ia-videos-meta.json';
+import type { Lang } from '@/i18n';
 
 /**
  * Reels del portafolio de IA. Los MP4 y las portadas los genera `scripts/preparar-videos.mjs`
@@ -54,3 +55,37 @@ export const IA_VIDEOS: IaVideo[] = RAW.map((item) => ({
 
 /** 73 s → «1:13» */
 export const formatDuration = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+/** Títulos y categorías en inglés. Los vídeos siguen siendo en español: lo dice la ficha del reproductor. */
+const CATEGORY_EN: Record<IaVideoCategory, string> = {
+  Accesibilidad: 'Accessibility',
+  Marketing: 'Marketing',
+  'Creatividad con IA': 'AI creativity',
+  'Somos Connection': 'Somos Connection',
+};
+
+const TITLE_EN: Record<string, string> = {
+  'somos-noticias': 'Somos News',
+  'objetos-hablando': 'Talking objects',
+  'cambio-de-personajes': 'AI character swap',
+  colibri: 'Hummingbird',
+  'ia-en-marketing': 'AI in marketing',
+  'mitos-marketing-digital': 'Digital marketing myths',
+  'pauta-vs-organico': 'Paid vs. organic',
+  'cuenta-en-riesgo': 'Your account is at risk',
+  'primer-reel': 'Our first reel',
+  accesibilidad: 'Accessibility: 1 in 6 people',
+  'beneficios-accesibilidad': 'The benefits of accessibility',
+  'claves-de-accesibilidad': 'Accessibility essentials',
+  'exclusion-accesibilidad': 'Exclusion and accessibility',
+  'servicios-somos': 'Being online is not enough',
+};
+
+/** Título y categoría para mostrar, en el idioma de la página */
+export const videoText = (video: IaVideo, lang: Lang) =>
+  lang === 'en'
+    ? { title: TITLE_EN[video.slug] ?? video.title, category: CATEGORY_EN[video.category] }
+    : { title: video.title, category: video.category as string };
+
+export const getIaVideos = (lang: Lang): IaVideo[] =>
+  lang === 'en' ? IA_VIDEOS.map((video) => ({ ...video, title: videoText(video, 'en').title })) : IA_VIDEOS;

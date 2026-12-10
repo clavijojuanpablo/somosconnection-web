@@ -35,7 +35,9 @@ const ICONS: Record<AccessSandboxOption['id'], IconName> = {
 };
 
 /** Parte de la frase de muestra que la guía de lectura recorre (se pinta entera) */
-const NAV = ['Servicios', 'Equipo', 'Contacto'];
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), { es: { nav: ['Servicios', 'Equipo', 'Contacto'], sample: 'Ejemplo', domain: 'clinicaaurora.com' }, en: { nav: ['Services', 'Team', 'Contact'], sample: 'Sample', domain: 'auroraclinic.com' } });
+const NAV = T.nav;
 ---
 
 <section id="widget" class="wlab bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
@@ -76,7 +78,7 @@ const NAV = ['Servicios', 'Equipo', 'Contacto'];
             <Icon name="code" size={14} class="text-mint-400" />
             {install.title}
           </span>
-          <span class="text-ink-400 text-[10px] tracking-[0.1em] uppercase">Ejemplo</span>
+          <span class="text-ink-400 text-[10px] tracking-[0.1em] uppercase">{T.sample}</span>
         </div>
         <pre tabindex="0" class="text-mint-300 overflow-x-auto px-4 py-4 font-mono text-[13px] leading-relaxed"><code>{install.line}</code></pre>
         <p class="text-ink-400 border-ink-700 border-t px-4 py-2.5 text-[12px] leading-snug">{install.note}</p>
@@ -115,7 +117,7 @@ const NAV = ['Servicios', 'Equipo', 'Contacto'];
             <span class="bg-ink-600 size-2.5 rounded-full"></span>
             <span class="bg-ink-600 size-2.5 rounded-full"></span>
           </span>
-          <span class="bg-ink-950 text-ink-200 rounded-full px-3 py-1 text-[11px]">clinicaaurora.com</span>
+          <span class="bg-ink-950 text-ink-200 rounded-full px-3 py-1 text-[11px]">{T.domain}</span>
         </div>
 
         <div class="sb relative overflow-hidden">

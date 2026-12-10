@@ -31,6 +31,8 @@ const entriesByDay = new Map<number, ContentKind[]>();
 calendar?.entries.forEach((entry) => {
   entriesByDay.set(entry.day, [...(entriesByDay.get(entry.day) ?? []), entry.kind]);
 });
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), { es: { weeks: '4 semanas' }, en: { weeks: '4 weeks' } });
 ---
 
 <section class="bg-ink-950 relative isolate py-24 lg:py-32">
@@ -60,7 +62,7 @@ calendar?.entries.forEach((entry) => {
                 <Icon name="calendar" size={18} class="text-mint-400" />
                 {calendar.title}
               </span>
-              <span class="text-ink-400 text-xs">4 semanas</span>
+              <span class="text-ink-400 text-xs">{T.weeks}</span>
             </figcaption>
 
             {/* Cabecera de días de la semana */}

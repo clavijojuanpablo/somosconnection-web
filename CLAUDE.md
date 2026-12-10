@@ -8,8 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Proyecto
 
 Rediseño del sitio de **Somos Connection** (agencia de marketing digital, Madrid) en Astro 5.
-Sitio estático multipágina en **español**. Todo el contenido visible, los comentarios y los nombres
-de datos van en español; el código (variables, funciones) en inglés.
+Sitio estático multipágina **bilingüe**: español en `/` e inglés en `/en/…` (todo menos el blog, que es solo
+español). Los comentarios y los nombres de datos van en español; el código (variables, funciones) en inglés.
 
 Estado: **inicio**, **nosotros** y las cinco páginas de servicio (**redes-sociales**,
 **paginas-web**, **marca-y-branding**, **inteligencia-artificial** y **accesibilidad**) están
@@ -273,15 +273,43 @@ titular, de `data/legal.ts` (un campo vacío no se pinta).
   `localStorage` para los ajustes del widget, que no requiere consentimiento), las fuentes van
   autoalojadas, el mapa es de OpenStreetMap y el vídeo de `youtube-nocookie` solo carga al pulsar. Por
   eso no hay banner de cookies. **Si se añade analítica, publicidad, un píxel, un proveedor de
-  formularios o cualquier otro tercero, hay que actualizar la política (apartados 5 y 7) y, si deja
+  formularios o cualquier otro tercero, hay que actualizar la política en los dos idiomas (apartados 5 y 7) y, si deja
   cookies, añadir banner de consentimiento.** Cambia también `LEGAL.updated`.
 - El formulario de la home lleva bajo el botón el aviso de privacidad con enlace (primera capa).
-- **Formulario de contacto** (`home/Contact.astro`, destino en `FORM_TO`/`FORM_ENDPOINT` de `site.ts`): envía por
-  AJAX a FormSubmit, que reenvía a `juan.clavijo@somosconnection.com`. Antispam en capas: campo trampa
-  `_honey` (el servidor también lo vigila), mínimo 2,5 s desde que se toca, máximo 2 enlaces, 1 minuto entre
-  envíos (`localStorage`), `_blacklist` de frases y `maxlength`. Sin reCAPTCHA: no funciona con AJAX. Un
-  robot que escriba directo al endpoint solo se topa con las dos capas del servidor. FormSubmit es un
-  tercero que ya consta en la política (apartados de destinatarios y terceros).
+- **Formulario de contacto** (`home/Contact.astro` → `FORM_ENDPOINT` = `/api/contacto.php`): envía por AJAX a
+  un PHP propio que corre en **Hostinger** (`public/api/contacto.php`, PHP 8) y manda el mensaje con `mail()` a
+  `FORM_TO` (`juan.clavijo@somosconnection.com`) desde `FORM_FROM`, con `Reply-To` al visitante. El destino
+  vive en el PHP, así que ya no aparece en el HTML. Responde JSON con un código de error (`invalid`, `fast`,
+  `links`, `rate`, `send`) que el cliente traduce a un mensaje en el idioma de la página. Antispam en capas,
+  repetido en cliente y servidor: origen/Referer permitido, campo trampa `_honey` (éxito simulado), mínimo 3 s
+  desde que se toca (`_t`), máximo 2 enlaces, frases bloqueadas, 1 envío por minuto (en el cliente con
+  `localStorage`; en el servidor, por huella cifrada de la IP) y `maxlength`. En `npm run dev` no hay PHP: el
+  formulario enseña el aviso `dev`; solo se prueba publicado. Si `FORM_FROM` no es un buzón del dominio en
+  Hostinger, el correo puede caer en spam (ver BACKLOG §1).
+
+### Idiomas (es / en)
+
+Astro i18n nativo (`astro.config.mjs`: `defaultLocale: 'es'`, sin prefijo para el español). Todo pasa por
+`src/i18n/index.ts`:
+
+- **En el código, las rutas se escriben en español** (`/contacto`, `/servicios/paginas-web#auditoria`) y
+  `localize(path, lang)` las convierte (`/en/contact`, `/en/services/web-design#auditoria`); `Button` lo hace
+  solo con los `href` internos. Las rutas inglesas están en `STATIC_ROUTES` y `SERVICE_SLUGS_EN`. Lo que
+  empieza por `/blog` (o una URL antigua `/AAAA/…`) no se traduce: el blog es solo español y en inglés el
+  enlace lleva la marca «ES».
+- **Textos:** cada componente lleva su diccionario `const T = pick(getLang(Astro), { es: {…}, en: {…} })`.
+  Los datos tienen getters por idioma (`getServices(lang)`, `getStats`, `getTeam`, `getTestimonials`,
+  `getPublishedProjects`, `videoText`…) y las páginas de servicio, su versión en
+  `service-pages/en/<slug>.ts` (mismo contrato; `getServicePage(slug, lang)` cae en la española si falta).
+  **Un texto nuevo va en los dos idiomas, y una cifra, en las dos versiones del servicio.**
+- **Páginas:** el cuerpo de inicio, nosotros, contacto, portafolio, servicios y 404 vive en `src/views/`;
+  `pages/*.astro` y `pages/en/*.astro` solo lo envuelven. Los legales en inglés son páginas propias en
+  `pages/en/` (`LegalPage` avisa de que prevalece la versión española); al tocar un legal, toca los dos.
+- **SEO:** `SEO.astro` emite `hreflang` (es, en, x-default) solo si existen las dos versiones
+  (`alternates()`), `og:locale` y el título y la descripción de `SITE_TEXT[lang]`; el sitemap lleva las
+  alternativas. `LangSwitch` (globo + «EN»/«ES» en la cabecera) enlaza a la misma página en el otro idioma.
+- Las animaciones de escritura que dependían de la longitud del texto (`Seo`, `Panel`, `Layers`) reciben
+  `--n` (número de caracteres) en vez de un `ch` fijo, también en el bloque `data-a11y-stop` de `a11y.css`.
 
 ### Widget de accesibilidad (site-wide)
 
@@ -314,6 +342,13 @@ Hyperlegible, `@fontsource/atkinson-hyperlegible`) solo cuando se activa.
   query no se puede activar a mano): deja visible lo que nace oculto y en su estado final lo que se
   dibuja. **Al añadir una animación que nazca oculta, mantén alineado el bloque `data-a11y-stop`
   de `a11y.css`** además de su `prefers-reduced-motion`.
+- **Apilado:** `#a11y-root` lleva `position: relative; z-index: 70` en `global.css`. Su
+  `view-transition-name` crea un contexto de apilado propio, y sin ese `z-index` la cabecera (`z-50`) tapaba
+  el panel. En pantallas bajas (`height < 44rem`) todo el panel hace scroll con la cabecera fija; por debajo
+  de 30 rem de alto y con ancho suficiente se abre al lado del botón.
+- **Idioma y crédito:** textos del panel y de la voz (`es-ES` / `en-GB`) por idioma (`data-i18n` en
+  `#a11y-root`). Al pie lleva «Creado por Somos Connection» con el colibrí (`ui/Imagotipo.astro`, los mismos
+  trazos que `Logo`, en `ui/brand-mark.ts`).
 - **Accesibilidad del propio widget:** botón con `aria-expanded`, panel `role="dialog"` no modal (se
   puede usar la página con él abierto), `role="switch"`/`radiogroup`, región `aria-live`, Esc cierra
   y devuelve el foco, objetivos de 44 px, tamaños en rem.

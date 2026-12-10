@@ -1,0 +1,40 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Contact from '@components/home/Contact.astro';
+import Map from '@components/contact/Map.astro';
+import PageHeader from '@components/layout/PageHeader.astro';
+import { CONTACT } from '@data/site';
+import { getLang, pick } from '@/i18n';
+
+const T = pick(getLang(Astro), {
+  es: {
+    title: 'Contacto',
+    description: `Cuéntanos en qué estás trabajando y te decimos cómo podemos ayudarte. Escríbenos a ${CONTACT.email} o llámanos al ${CONTACT.phone}.`,
+    eyebrow: '¿Listo para hacer crecer tu marca?', headTitle: 'Ponte en', highlight: 'Contacto',
+    lead: 'Cuéntanos en qué estás trabajando y te decimos cómo podemos ayudarte. Sin compromisos, sin rodeos.',
+  },
+  en: {
+    title: 'Contact',
+    description: `Tell us what you are working on and we will tell you how we can help. Email us at ${CONTACT.email} or call us on ${CONTACT.phone}.`,
+    eyebrow: 'Ready to grow your brand?', headTitle: 'Get in', highlight: 'Touch',
+    lead: 'Tell us what you are working on and we will tell you how we can help. No strings attached, no beating about the bush.',
+  },
+});
+---
+
+<BaseLayout
+  title={T.title}
+  description={T.description}
+>
+  <PageHeader
+    eyebrow={T.eyebrow}
+    title={T.headTitle}
+    highlight={T.highlight}
+    description={T.lead}
+    breadcrumbs={[{ label: T.title }]}
+  />
+
+  {/* El mapa va a sangre justo bajo la cabecera, como en la referencia (docs/referencias/ref-contact.png) */}
+  <Map />
+  <Contact />
+</BaseLayout>

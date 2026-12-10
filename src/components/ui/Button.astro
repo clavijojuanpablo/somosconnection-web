@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
+import { getLang, localize } from '@/i18n';
 
 type Variant = 'primary' | 'outline' | 'ghost';
 type Size = 'sm' | 'md' | 'lg';
@@ -24,6 +25,8 @@ const {
 } = Astro.props;
 
 const Tag = as ?? (href ? 'a' : 'button');
+/** Las rutas internas se escriben en español y se traducen aquí: en /en/… apuntan a la versión inglesa */
+const target = href ? localize(href, getLang(Astro)) : href;
 
 const base =
   'group relative inline-flex items-center justify-center gap-2.5 font-display font-semibold tracking-wide uppercase transition-all duration-300 ease-[var(--ease-out-expo)] disabled:opacity-50 disabled:pointer-events-none';
@@ -44,7 +47,7 @@ const sizes: Record<Size, string> = {
 ---
 
 <Tag
-  href={Tag === 'a' ? href : undefined}
+  href={Tag === 'a' ? target : undefined}
   type={Tag === 'button' ? type : undefined}
   class:list={[base, variants[variant], sizes[size], className]}
   {...rest}

@@ -1,5 +1,6 @@
 ---
-import { SITE, CONTACT, SOCIALS } from '@data/site';
+import { SITE, SITE_TEXT, CONTACT, SOCIALS } from '@data/site';
+import { alternates, getLang, OG_LOCALE } from '@/i18n';
 
 interface Props {
   title?: string;
@@ -13,9 +14,12 @@ interface Props {
   schema?: Record<string, unknown> | Record<string, unknown>[];
 }
 
+const lang = getLang(Astro);
+const text = SITE_TEXT[lang];
+
 const {
   title,
-  description = SITE.description,
+  description = text.description,
   image = SITE.defaultOgImage,
   type = 'website',
   noindex = false,
@@ -23,9 +27,20 @@ const {
   schema,
 } = Astro.props;
 
-const pageTitle = title ? SITE.titleTemplate.replace('%s', title) : SITE.title;
+const pageTitle = title ? SITE.titleTemplate.replace('%s', title) : text.title;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', SITE.url).href;
 const ogImage = new URL(image, SITE.url).href;
+
+/** hreflang: solo si la página existe en los dos idiomas (el blog no tiene versión inglesa) */
+const versions = alternates(Astro.url.pathname);
+const hreflangs =
+  versions.es && versions.en
+    ? [
+        { lang: 'es', href: new URL(versions.es, SITE.url).href },
+        { lang: 'en', href: new URL(versions.en, SITE.url).href },
+        { lang: 'x-default', href: new URL(versions.es, SITE.url).href },
+      ]
+    : [];
 
 /** Organización: se emite en todas las páginas para consolidar la entidad de marca */
 const organizationSchema = {
@@ -34,7 +49,7 @@ const organizationSchema = {
   '@id': `${SITE.url}/#organization`,
   name: SITE.name,
   url: SITE.url,
-  description: SITE.description,
+  description: text.description,
   image: ogImage,
   telephone: CONTACT.phone,
   email: CONTACT.email,
@@ -62,7 +77,7 @@ const websiteSchema = {
   '@id': `${SITE.url}/#website`,
   url: SITE.url,
   name: SITE.name,
-  inLanguage: SITE.lang,
+  inLanguage: ['es', 'en'],
   publisher: { '@id': `${SITE.url}/#organization` },
 };
 
@@ -72,6 +87,7 @@ const extraSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 <title>{pageTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
+{hreflangs.map((alt) => <link rel="alternate" hreflang={alt.lang} href={alt.href} />)}
 
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 {
@@ -83,7 +99,8 @@ const extraSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 <!-- Open Graph -->
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE.name} />
-<meta property="og:locale" content={SITE.locale} />
+<meta property="og:locale" content={OG_LOCALE[lang]} />
+{hreflangs.length > 0 && <meta property="og:locale:alternate" content={OG_LOCALE[lang === 'es' ? 'en' : 'es']} />}
 <meta property="og:title" content={pageTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />

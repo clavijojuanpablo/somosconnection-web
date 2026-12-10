@@ -7,11 +7,13 @@ import type { IconName } from '@components/ui/icons';
  * las que se conecta (WhatsApp, Analytics, pagos y formularios). Cada icono
  * contra-gira para no ir boca abajo mientras orbita.
  */
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), { es: { pay: 'Pagos', forms: 'Formularios' }, en: { pay: 'Payments', forms: 'Forms' } });
 const ORBIT: { icon: IconName; label: string; angle: number }[] = [
   { icon: 'whatsapp', label: 'WhatsApp', angle: 0 },
   { icon: 'chart', label: 'Analytics', angle: 90 },
-  { icon: 'cart', label: 'Pagos', angle: 180 },
-  { icon: 'mail', label: 'Formularios', angle: 270 },
+  { icon: 'cart', label: T.pay, angle: 180 },
+  { icon: 'mail', label: T.forms, angle: 270 },
 ];
 ---
 

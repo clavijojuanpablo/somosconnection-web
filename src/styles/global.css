@@ -80,8 +80,13 @@ body > header {
   view-transition-name: site-header;
 }
 
+/* OJO: un view-transition-name convierte al elemento en un contexto de apilamiento. Sin un z-index propio,
+   #a11y-root quedaba en el nivel 0 y el header (z-50) se pintaba ENCIMA del panel del widget, aunque el panel
+   tenga z-index 70 dentro. Por eso el widget lleva aquí su nivel. */
 #a11y-root {
   view-transition-name: a11y-widget;
+  position: relative;
+  z-index: 70;
 }
 
 /* ==========================================================================

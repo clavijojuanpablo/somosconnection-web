@@ -1,11 +1,24 @@
 ---
 import Logo from '@components/ui/Logo.astro';
 import Icon from '@components/ui/Icon.astro';
+import LangSwitch from '@components/layout/LangSwitch.astro';
 import { NAV_LINKS } from '@data/site';
-import { SERVICES } from '@data/services';
+import { getServices } from '@data/services';
+import { getLang, localize, unlocalize, pick } from '@/i18n';
 
-const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const lang = getLang(Astro);
+const SERVICES = getServices(lang);
+const links = NAV_LINKS[lang];
+const T = pick(lang, {
+  es: { contact: 'Contacto', services: 'Servicios', main: 'Navegación principal', mobile: 'Navegación móvil', open: 'Abrir menú', close: 'Cerrar menú', onlyEs: 'Solo en español' },
+  en: { contact: 'Contact', services: 'Services', main: 'Main navigation', mobile: 'Mobile navigation', open: 'Open menu', close: 'Close menu', onlyEs: 'Spanish only' },
+});
+
+// Se compara contra la ruta española de la página (así funciona igual en /en/…)
+const pathname = unlocalize(Astro.url.pathname);
 const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+/** En inglés el blog sigue en español: se avisa con una marca «ES» */
+const spanishOnly = (href: string) => lang === 'en' && href === '/blog';
 ---
 
 <header
@@ -14,16 +27,16 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
   data-header
 >
   <div class="container-page flex h-20 items-center justify-between gap-6 lg:h-[88px]">
-    <Logo class="relative z-10" />
+    <Logo class="relative z-10" href={localize('/', lang)} />
 
     <!-- Navegación de escritorio -->
-    <nav class="hidden lg:block" aria-label="Navegación principal">
+    <nav class="hidden lg:block" aria-label={T.main}>
       <ul class="flex items-center gap-8">
         {
-          NAV_LINKS.map((link) => (
+          links.map((link) => (
             <li class="group relative">
               <a
-                href={link.href}
+                href={localize(link.href, lang)}
                 aria-current={isActive(link.href) ? 'page' : undefined}
                 class:list={[
                   'font-display relative py-2 text-[15px] font-medium transition-colors duration-200',
@@ -31,6 +44,9 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
                 ]}
               >
                 {link.label}
+                {spanishOnly(link.href) && (
+                  <abbr title={T.onlyEs} class="border-ink-600 text-ink-400 ml-1.5 rounded border px-1 py-px align-middle text-[10px] font-semibold no-underline">ES</abbr>
+                )}
               </a>
 
               {/* Submenú de servicios */}
@@ -40,7 +56,7 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
                     {SERVICES.map((service) => (
                       <li>
                         <a
-                          href={`/servicios/${service.slug}`}
+                          href={localize(`/servicios/${service.slug}`, lang)}
                           class="text-ink-200 hover:bg-mint-400/10 hover:text-mint-400 block rounded-lg px-4 py-2.5 text-sm transition-colors"
                         >
                           {service.title}
@@ -57,19 +73,20 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
     </nav>
 
     <div class="flex items-center gap-3">
+      <LangSwitch class="relative z-10" />
       <a
-        href="/contacto"
+        href={localize('/contacto', lang)}
         class="bg-mint-400 text-ink-950 font-display hover:bg-mint-300 hidden items-center gap-2.5 px-7 py-3.5 text-sm font-semibold tracking-wide uppercase transition-all duration-300 hover:shadow-[0_0_30px_-6px_var(--color-mint-400)] sm:inline-flex"
       >
         <Icon name="phoneCall" size={18} />
-        Contacto
+        {T.contact}
       </a>
 
       <!-- Botón menú móvil -->
       <button
         type="button"
         class="text-ink-100 hover:text-mint-400 relative z-10 -mr-2 p-2 transition-colors lg:hidden"
-        aria-label="Abrir menú"
+        aria-label={T.open}
         aria-expanded="false"
         aria-controls="mobile-menu"
         data-menu-toggle
@@ -89,13 +106,13 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
 
     <nav
       class="bg-ink-900 border-ink-700 absolute top-0 right-0 flex h-full w-[min(88vw,22rem)] translate-x-full flex-col border-l px-7 pt-24 pb-10 transition-transform duration-400 ease-[var(--ease-out-expo)] data-[open]:translate-x-0"
-      aria-label="Navegación móvil"
+      aria-label={T.mobile}
       data-menu-panel
     >
       <button
         type="button"
         class="text-ink-100 hover:text-mint-400 absolute top-6 right-6 p-2 transition-colors"
-        aria-label="Cerrar menú"
+        aria-label={T.close}
         data-menu-close
       >
         <Icon name="close" size={24} />
@@ -103,10 +120,10 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
 
       <ul class="flex flex-col gap-1">
         {
-          NAV_LINKS.map((link) => (
+          links.map((link) => (
             <li>
               <a
-                href={link.href}
+                href={localize(link.href, lang)}
                 aria-current={isActive(link.href) ? 'page' : undefined}
                 class:list={[
                   'font-display block border-b border-white/5 py-3.5 text-lg font-semibold transition-colors',
@@ -114,6 +131,9 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
                 ]}
               >
                 {link.label}
+                {spanishOnly(link.href) && (
+                  <abbr title={T.onlyEs} class="border-ink-600 text-ink-400 ml-1.5 rounded border px-1 py-px align-middle text-[10px] font-semibold no-underline">ES</abbr>
+                )}
               </a>
             </li>
           ))
@@ -121,14 +141,14 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
       </ul>
 
       <p class="text-ink-400 mt-8 mb-3 text-xs font-semibold tracking-[0.18em] uppercase">
-        Servicios
+        {T.services}
       </p>
       <ul class="flex flex-col gap-2.5">
         {
           SERVICES.map((service) => (
             <li>
               <a
-                href={`/servicios/${service.slug}`}
+                href={localize(`/servicios/${service.slug}`, lang)}
                 class="text-ink-200 hover:text-mint-400 text-sm transition-colors"
               >
                 {service.title}
@@ -139,11 +159,11 @@ const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.s
       </ul>
 
       <a
-        href="/contacto"
+        href={localize('/contacto', lang)}
         class="bg-mint-400 text-ink-950 font-display mt-auto inline-flex items-center justify-center gap-2.5 px-6 py-4 text-sm font-semibold tracking-wide uppercase"
       >
         <Icon name="phoneCall" size={18} />
-        Contacto
+        {T.contact}
       </a>
     </nav>
   </div>

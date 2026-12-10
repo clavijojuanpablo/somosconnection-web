@@ -19,9 +19,14 @@ type Props = BuildData;
 
 const { eyebrow, title, highlight, description, hint, stages, after } = Astro.props;
 
-const SITEMAP = ['Servicios', 'Casos', 'Nosotros', 'Contacto'];
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { sitemap: ['Servicios', 'Casos', 'Nosotros', 'Contacto'], checks: ['Hosting activo', 'Dominio conectado', 'Certificado SSL', 'Analytics midiendo'], phases: 'Fases del proceso', domain: 'tunegocio.com', home: 'Inicio', goal: 'Objetivo: que te escriban más', audience: 'Público: clientes de tu zona', h1: 'Todo lo que necesitas', cta: 'Pedir presupuesto', anchor: '#contacto', build: 'Build completo', time: '1,4 s' },
+  en: { sitemap: ['Services', 'Work', 'About', 'Contact'], checks: ['Hosting active', 'Domain connected', 'SSL certificate', 'Analytics tracking'], phases: 'Process stages', domain: 'yourbusiness.com', home: 'Home', goal: 'Goal: more people getting in touch', audience: 'Audience: customers in your area', h1: 'Everything you need', cta: 'Get a quote', anchor: '#contact', build: 'Build complete', time: '1.4 s' },
+});
+const SITEMAP = T.sitemap;
 const CONFETTI = Array.from({ length: 14 }, (_, index) => index);
-const CHECKS = ['Hosting activo', 'Dominio conectado', 'Certificado SSL', 'Analytics midiendo'];
+const CHECKS = T.checks;
 ---
 
 <section class="bg-deep-900 relative isolate overflow-hidden py-24 lg:py-32">
@@ -70,7 +75,7 @@ const CHECKS = ['Hosting activo', 'Dominio conectado', 'Certificado SSL', 'Analy
         <div
           class="bg-ink-850 border-ink-700 flex items-end gap-3 border-b px-3 pt-3 sm:px-4"
           role="group"
-          aria-label="Fases del proceso"
+          aria-label={T.phases}
         >
           <span class="mb-3 hidden gap-1.5 sm:flex" aria-hidden="true">
             <span class="bg-ink-600 size-2.5 rounded-full"></span>
@@ -99,7 +104,7 @@ const CHECKS = ['Hosting activo', 'Dominio conectado', 'Certificado SSL', 'Analy
         <!-- Barra de direcciones -->
         <div class="border-ink-700 bg-ink-900 flex items-center gap-3 border-b px-4 py-2.5" aria-hidden="true">
           <Icon name="lock" size={12} strokeWidth={2} class="text-mint-400" />
-          <span class="text-ink-200 text-[11px]">tunegocio.com</span>
+          <span class="text-ink-200 text-[11px]">{T.domain}</span>
           <span class="text-ink-400 ml-auto hidden text-[11px] sm:block">{hint}</span>
         </div>
 
@@ -130,7 +135,7 @@ const CHECKS = ['Hosting activo', 'Dominio conectado', 'Certificado SSL', 'Analy
                 {stage.id === 'diagnostico' && (
                   <div class="grid-dots absolute inset-0 flex flex-col items-center justify-center p-6">
                     <span class="bg-mint-400 text-ink-950 font-display rounded-lg px-5 py-2 text-sm font-bold shadow-[0_0_40px_-8px_var(--color-mint-400)]">
-                      Inicio
+                      {T.home}
                     </span>
                     <span class="bg-ink-600 block h-6 w-px"></span>
                     <div class="border-ink-600 relative grid w-full max-w-md grid-cols-4 gap-2 border-t pt-6">
@@ -145,10 +150,10 @@ const CHECKS = ['Hosting activo', 'Dominio conectado', 'Certificado SSL', 'Analy
                     </div>
 
                     <span class="note bg-mint-200 text-ink-950 font-display absolute top-5 left-5 max-w-[9rem] -rotate-3 p-3 text-[11px] leading-snug font-semibold shadow-lg">
-                      Objetivo: que te escriban más
+                      {T.goal}
                     </span>
                     <span class="note bg-ink-100 text-ink-950 font-display absolute right-5 bottom-5 max-w-[9rem] rotate-2 p-3 text-[11px] leading-snug font-semibold shadow-lg">
-                      Público: clientes de tu zona
+                      {T.audience}
                     </span>
                   </div>
                 )}
@@ -201,9 +206,9 @@ const CHECKS = ['Hosting activo', 'Dominio conectado', 'Certificado SSL', 'Analy
                     </div>
 
                     <div class="code flex-1 overflow-hidden px-4 py-4 font-mono text-[12px] leading-[1.75]"><span class="line" style="--i:0"><span class="ln">1</span><span class="text-mint-400">{'<section'}</span> <span class="text-mint-200">class</span>=<span class="text-ink-100">"hero"</span><span class="text-mint-400">{'>'}</span></span>
-<span class="line" style="--i:1"><span class="ln">2</span>  <span class="text-mint-400">{'<h1>'}</span>Todo lo que necesitas<span class="text-mint-400">{'</h1>'}</span></span>
-<span class="line" style="--i:2"><span class="ln">3</span>  <span class="text-mint-400">{'<a'}</span> <span class="text-mint-200">href</span>=<span class="text-ink-100">"#contacto"</span><span class="text-mint-400">{'>'}</span></span>
-<span class="line" style="--i:3"><span class="ln">4</span>    Pedir presupuesto</span>
+<span class="line" style="--i:1"><span class="ln">2</span>  <span class="text-mint-400">{'<h1>'}</span>{T.h1}<span class="text-mint-400">{'</h1>'}</span></span>
+<span class="line" style="--i:2"><span class="ln">3</span>  <span class="text-mint-400">{'<a'}</span> <span class="text-mint-200">href</span>=<span class="text-ink-100">"{T.anchor}"</span><span class="text-mint-400">{'>'}</span></span>
+<span class="line" style="--i:3"><span class="ln">4</span>    {T.cta}</span>
 <span class="line" style="--i:4"><span class="ln">5</span>  <span class="text-mint-400">{'</a>'}</span></span>
 <span class="line" style="--i:5"><span class="ln">6</span><span class="text-mint-400">{'</section>'}</span></span>
 <span class="line text-ink-400" style="--i:6"><span class="ln">7</span>{'<!-- SEO, velocidad y panel listos -->'}<span class="caret bg-mint-400 ml-1 inline-block h-3.5 w-[7px] align-middle"></span></span></div>
@@ -211,9 +216,9 @@ const CHECKS = ['Hosting activo', 'Dominio conectado', 'Certificado SSL', 'Analy
                     <div class="build-log border-ink-700 bg-ink-900 flex flex-wrap items-center gap-x-5 gap-y-2 border-t px-4 py-3 text-[11px]">
                       <span class="text-mint-400 font-display flex items-center gap-1.5 font-bold">
                         <Icon name="check" size={12} strokeWidth={3} />
-                        Build completo
+                        {T.build}
                       </span>
-                      <span class="text-ink-200">1,4 s</span>
+                      <span class="text-ink-200">{T.time}</span>
                       <span class="text-ink-400 ml-auto">SEO · Responsive · Panel</span>
                     </div>
                   </div>
@@ -238,7 +243,7 @@ const CHECKS = ['Hosting activo', 'Dominio conectado', 'Certificado SSL', 'Analy
                         Online
                       </span>
 
-                      <p class="font-display mt-5 text-2xl font-extrabold">tunegocio.com</p>
+                      <p class="font-display mt-5 text-2xl font-extrabold">{T.domain}</p>
 
                       <ul class="mt-5 flex w-full flex-col gap-2 text-left">
                         {CHECKS.map((check, checkIndex) => (

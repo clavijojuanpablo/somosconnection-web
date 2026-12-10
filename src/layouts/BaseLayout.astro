@@ -16,6 +16,7 @@ import Header from '@components/layout/Header.astro';
 import Footer from '@components/layout/Footer.astro';
 import AccessibilityWidget from '@components/a11y/AccessibilityWidget.astro';
 import { SITE } from '@data/site';
+import { getLang, pick } from '@/i18n';
 
 interface Props {
   title?: string;
@@ -31,10 +32,15 @@ interface Props {
 }
 
 const { headerOverlap = false, ...seo } = Astro.props;
+const lang = getLang(Astro);
+const T = pick(lang, {
+  es: { skipMain: 'Saltar al contenido principal', skipA11y: 'Abrir opciones de accesibilidad' },
+  en: { skipMain: 'Skip to main content', skipA11y: 'Open accessibility options' },
+});
 ---
 
 <!doctype html>
-<html lang={SITE.lang} class="scroll-smooth">
+<html lang={lang} class="scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -64,8 +70,8 @@ const { headerOverlap = false, ...seo } = Astro.props;
   </head>
 
   <body class="bg-ink-950 flex min-h-dvh flex-col">
-    <a href="#main" class="skip-link">Saltar al contenido principal</a>
-    <a href="#a11y-widget" class="skip-link">Abrir opciones de accesibilidad</a>
+    <a href="#main" class="skip-link">{T.skipMain}</a>
+    <a href="#a11y-widget" class="skip-link">{T.skipA11y}</a>
 
     <Header />
 

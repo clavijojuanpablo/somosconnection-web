@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ServicePage from '@/views/ServicePage.astro';
+import { SERVICES } from '@data/services';
+import { SERVICE_SLUGS_EN } from '@/i18n';
+
+/** Las mismas páginas en inglés: la URL lleva el slug inglés, el componente recibe el español (id interno) */
+export const getStaticPaths = (() =>
+  SERVICES.map((service) => ({
+    params: { slug: SERVICE_SLUGS_EN[service.slug] ?? service.slug },
+    props: { slug: service.slug },
+  }))) satisfies GetStaticPaths;
+---
+
+<ServicePage slug={Astro.props.slug} />

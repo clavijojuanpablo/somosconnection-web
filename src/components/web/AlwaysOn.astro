@@ -27,6 +27,8 @@ const bgDesktop = source
 const bgMobile = source
   ? await getImage({ src: source, width: 900, format: 'webp', quality: 68 })
   : undefined;
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), { es: { list: 'Ejemplos de lo que llega mientras duermes' }, en: { list: 'Examples of what comes in while you sleep' } });
 ---
 
 <section
@@ -96,7 +98,7 @@ const bgMobile = source
     </div>
 
     <div>
-      <ul class="flex flex-col gap-3" aria-label="Ejemplos de lo que llega mientras duermes">
+      <ul class="flex flex-col gap-3" aria-label={T.list}>
         {
           events.map((event, index) => (
             <li

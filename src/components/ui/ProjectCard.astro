@@ -2,7 +2,8 @@
 import { Image } from 'astro:assets';
 import type { HTMLAttributes } from 'astro/types';
 import Icon from '@components/ui/Icon.astro';
-import { getCategory, type Project } from '@data/projects';
+import { getCategory, getCategoryLabel, type Project } from '@data/projects';
+import { getLang, pick } from '@/i18n';
 
 interface Props {
   project: Project;
@@ -14,7 +15,13 @@ interface Props {
 
 const { project, showTag = false, sizes = '(min-width: 1024px) 420px, (min-width: 640px) 50vw, 90vw' } = Astro.props;
 
+const lang = getLang(Astro);
 const category = getCategory(project.category);
+const categoryLabel = getCategoryLabel(project.category, lang);
+const T = pick(lang, {
+  es: { reel: 'Ver el reel', view: 'Ver el proyecto', zoom: 'Ampliar el proyecto' },
+  en: { reel: 'Watch the reel', view: 'View the project', zoom: 'Enlarge the project' },
+});
 const cover = project.image;
 const isReel = Boolean(project.video);
 const hasViewer = Boolean(project.pages?.length);
@@ -32,14 +39,14 @@ const triggerProps: HTMLAttributes<'button'> = isReel
         'data-src': coverUrl,
         'data-alt': project.alt,
         'data-caption': project.title,
-        'data-tag': category?.label,
+        'data-tag': categoryLabel,
       };
 
 const label = isReel
-  ? `Ver el reel ${project.title}, ${project.video!.duration}`
+  ? `${T.reel} ${project.title}, ${project.video!.duration}`
   : hasViewer
-    ? `Ver el proyecto ${project.title}`
-    : `Ampliar el proyecto ${project.title}`;
+    ? `${T.view} ${project.title}`
+    : `${T.zoom} ${project.title}`;
 ---
 
 <button type="button" class="group bg-ink-800 relative block w-full overflow-hidden text-left" aria-label={label} {...triggerProps}>
@@ -123,7 +130,7 @@ const label = isReel
         class="font-display absolute top-0 left-0 px-3 py-1.5 text-xs font-bold tracking-[0.12em] text-white uppercase"
         style={`background-color:${category?.color}`}
       >
-        {category?.label}
+        {categoryLabel}
       </span>
     )
   }

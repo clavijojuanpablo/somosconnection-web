@@ -1,5 +1,11 @@
 ---
 import Icon from '@components/ui/Icon.astro';
+import { getLang, pick } from '@/i18n';
+
+const T = pick(getLang(Astro), {
+  es: { viewer: 'Visor de imágenes', close: 'Cerrar el visor', prev: 'Imagen anterior', next: 'Imagen siguiente' },
+  en: { viewer: 'Image viewer', close: 'Close the viewer', prev: 'Previous image', next: 'Next image' },
+});
 
 /**
  * Lightbox global.
@@ -14,14 +20,14 @@ import Icon from '@components/ui/Icon.astro';
 
 <dialog
   class="lightbox w-screen max-w-none border-0 bg-transparent p-0 backdrop:bg-black/92 backdrop:backdrop-blur-sm"
-  aria-label="Visor de imágenes"
+  aria-label={T.viewer}
   data-lightbox
 >
   <div class="relative flex h-dvh w-screen flex-col items-center justify-center px-4 py-16">
     <button
       type="button"
       class="text-ink-100 hover:text-mint-400 absolute top-5 right-5 z-10 p-2 transition-colors"
-      aria-label="Cerrar el visor"
+      aria-label={T.close}
       data-lightbox-close
     >
       <Icon name="close" size={28} />
@@ -30,7 +36,7 @@ import Icon from '@components/ui/Icon.astro';
     <button
       type="button"
       class="text-ink-100 hover:bg-mint-400 hover:text-ink-950 absolute left-3 z-10 grid size-12 place-items-center rounded-full bg-white/5 backdrop-blur transition-colors sm:left-6"
-      aria-label="Imagen anterior"
+      aria-label={T.prev}
       data-lightbox-prev
     >
       <Icon name="chevronLeft" size={22} />
@@ -39,7 +45,7 @@ import Icon from '@components/ui/Icon.astro';
     <button
       type="button"
       class="text-ink-100 hover:bg-mint-400 hover:text-ink-950 absolute right-3 z-10 grid size-12 place-items-center rounded-full bg-white/5 backdrop-blur transition-colors sm:right-6"
-      aria-label="Imagen siguiente"
+      aria-label={T.next}
       data-lightbox-next
     >
       <Icon name="chevronRight" size={22} />

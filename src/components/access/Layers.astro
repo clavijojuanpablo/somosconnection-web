@@ -32,16 +32,21 @@ const TONES = [
   'bg-deep-800 border-mint-400/30',
 ];
 
-const AUDIT_ROWS = ['Contraste de color', 'Textos alternativos', 'Etiquetas de formulario', 'Navegación con teclado'];
-const NORMS = ['WCAG 2.2 AA', 'EAA', 'ADA', 'Sección 508'];
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { audit: ['Contraste de color', 'Textos alternativos', 'Etiquetas de formulario', 'Navegación con teclado'], norms: ['WCAG 2.2 AA', 'EAA', 'ADA', 'Sección 508'], kinds: ['PDF accesible', 'Subtítulos', 'Audiodescripción', 'Texto alternativo', 'Lenguaje claro'], week: 'S', report: 'Informe WCAG 2.2 AA', found: 'Barreras detectadas', error: 'Error', fixed: 'Corregido', caption: 'Bienvenidos a Clínica Aurora, su clínica de confianza.' },
+  en: { audit: ['Colour contrast', 'Alternative text', 'Form labels', 'Keyboard navigation'], norms: ['WCAG 2.2 AA', 'EAA', 'ADA', 'Section 508'], kinds: ['Accessible PDF', 'Subtitles', 'Audio description', 'Alternative text', 'Plain language'], week: 'W', report: 'WCAG 2.2 AA report', found: 'Barriers found', error: 'Error', fixed: 'Fixed', caption: 'Welcome to Aurora Clinic, the clinic you can trust.' },
+});
+const AUDIT_ROWS = T.audit;
+const NORMS = T.norms;
 const KINDS: { icon: IconName; label: string }[] = [
-  { icon: 'document', label: 'PDF accesible' },
-  { icon: 'video', label: 'Subtítulos' },
-  { icon: 'speaker', label: 'Audiodescripción' },
-  { icon: 'eye', label: 'Texto alternativo' },
-  { icon: 'pencil', label: 'Lenguaje claro' },
+  { icon: 'document', label: T.kinds[0] },
+  { icon: 'video', label: T.kinds[1] },
+  { icon: 'speaker', label: T.kinds[2] },
+  { icon: 'eye', label: T.kinds[3] },
+  { icon: 'pencil', label: T.kinds[4] },
 ];
-const WEEKS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
+const WEEKS = Array.from({ length: 8 }, (_, index) => `${T.week}${index + 1}`);
 ---
 
 <section class="ly bg-ink-950 relative isolate py-24 lg:py-32">
@@ -104,9 +109,9 @@ const WEEKS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
                     <div class="border-ink-700 flex items-end justify-between gap-4 border-b pb-4">
                       <span>
                         <span class="font-display text-ink-200 block text-[10px] font-semibold tracking-[0.16em] uppercase">
-                          Informe WCAG 2.2 AA
+                          {T.report}
                         </span>
-                        <span class="text-ink-400 mt-1 block text-[11px]">Barreras detectadas</span>
+                        <span class="text-ink-400 mt-1 block text-[11px]">{T.found}</span>
                       </span>
                       <span class="audit__count font-display text-5xl leading-none font-extrabold" />
                     </div>
@@ -117,11 +122,11 @@ const WEEKS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
                           <span>{row}</span>
                           <span class="audit__pill relative h-6 w-[5.6rem] shrink-0">
                             <span class="audit__pill--bad font-display text-alert-400 border-alert-400/50 absolute inset-0 grid place-items-center rounded-full border text-[10px] font-bold uppercase">
-                              Error
+                              {T.error}
                             </span>
                             <span class="audit__pill--ok font-display bg-mint-400 text-ink-950 absolute inset-0 flex items-center justify-center gap-1 rounded-full text-[10px] font-bold uppercase">
                               <Icon name="check" size={11} strokeWidth={3.5} />
-                              Corregido
+                              {T.fixed}
                             </span>
                           </span>
                         </li>
@@ -172,8 +177,8 @@ const WEEKS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
                         CC
                       </span>
                       <span class="cap bg-ink-950/85 inline-block max-w-full rounded-md px-3 py-1.5 text-[13px] leading-snug font-medium text-white">
-                        <span class="cap__text block overflow-hidden whitespace-nowrap">
-                          Bienvenidos a Clínica Aurora, su clínica de confianza.
+                        <span class="cap__text block overflow-hidden whitespace-nowrap" style={`--n:${T.caption.length}`}>
+                          {T.caption}
                         </span>
                       </span>
                     </div>
@@ -481,7 +486,7 @@ const WEEKS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
 
   .cap__text {
     width: 0;
-    animation: caption 9s steps(46) infinite;
+    animation: caption 9s steps(var(--n, 46)) infinite;
   }
 
   @keyframes caption {
@@ -490,7 +495,7 @@ const WEEKS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
     }
     50%,
     88% {
-      width: 46ch;
+      width: calc(var(--n, 46) * 1ch);
     }
     100% {
       width: 0;
@@ -626,7 +631,7 @@ const WEEKS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
       width: 100%;
     }
     .cap__text {
-      width: 46ch;
+      width: calc(var(--n, 46) * 1ch);
     }
     .wk {
       background: var(--color-mint-400);

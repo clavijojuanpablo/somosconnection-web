@@ -22,6 +22,8 @@ const { eyebrow, title, highlight, description, slowLabel, fastLabel, rows, cta 
 
 /** Icono de cada prueba, por orden: mensajes, vídeo, texto y foto */
 const ICONS: IconName[] = ['chat', 'video', 'pencil', 'sparkles'];
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), { es: { done: 'Listo' }, en: { done: 'Done' } });
 ---
 
 <section class="race bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
@@ -84,7 +86,7 @@ const ICONS: IconName[] = ['chat', 'video', 'pencil', 'sparkles'];
                   <span class="bg-mint-400 absolute top-1/2 right-0 h-4 w-0.5 -translate-y-1/2" />
                   <span class="done bg-mint-400 text-ink-950 font-display absolute -top-7 right-0 flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold">
                     <Icon name="check" size={10} strokeWidth={3.5} />
-                    Listo
+                    {T.done}
                   </span>
                 </span>
               </div>

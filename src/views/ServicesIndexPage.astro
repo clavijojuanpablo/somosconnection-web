@@ -1,0 +1,172 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHeader from '@components/layout/PageHeader.astro';
+import CtaBand from '@components/ui/CtaBand.astro';
+import Aurora from '@components/ui/Aurora.astro';
+import Icon from '@components/ui/Icon.astro';
+import SocialPhone from '@components/service/SocialPhone.astro';
+import BrowserMock from '@components/service/BrowserMock.astro';
+import BrandBoard from '@components/service/BrandBoard.astro';
+import AiCore from '@components/service/AiCore.astro';
+import WidgetPreview from '@components/service/WidgetPreview.astro';
+import { getServices } from '@data/services';
+import { getServicePage } from '@data/service-pages';
+import { getLang, localize, pick } from '@/i18n';
+
+const lang = getLang(Astro);
+const SERVICES = getServices(lang);
+const T = pick(lang, {
+  es: {
+    title: 'Servicios',
+    description: 'Redes sociales, páginas web, accesibilidad, marca y branding e inteligencia artificial. Cinco servicios para construir una presencia digital sólida, atractiva y rentable.',
+    eyebrow: '¿Qué Podemos Hacer?', headTitle: 'Nuestros', highlight: 'Servicios',
+    lead: 'No creemos en soluciones genéricas. Combinamos estrategia, creatividad y tecnología para que tu negocio se vea mejor, llegue más lejos y venda más.',
+    jump: 'Ir a un servicio', service: 'Servicio', more: 'Ver servicio',
+    ctaTitle: '¿No sabes por', ctaHighlight: 'dónde empezar?',
+    ctaText: 'Cuéntanos tu caso y te recomendamos qué combinación de servicios encaja mejor con lo que necesitas.',
+    ctaLabel: 'Hablemos',
+  },
+  en: {
+    title: 'Services',
+    description: 'Social media, web design, accessibility, branding and artificial intelligence. Five services to build a solid, attractive and profitable digital presence.',
+    eyebrow: 'What Can We Do?', headTitle: 'Our', highlight: 'Services',
+    lead: 'We do not believe in one-size-fits-all solutions. We combine strategy, creativity and technology so your business looks better, reaches further and sells more.',
+    jump: 'Jump to a service', service: 'Service', more: 'See service',
+    ctaTitle: 'Not sure where', ctaHighlight: 'to start?',
+    ctaText: 'Tell us about your case and we will recommend the combination of services that best fits what you need.',
+    ctaLabel: "Let's talk",
+  },
+});
+
+/**
+ * Cada servicio enseña la misma ilustración viva que lleva el hero de su página
+ * (`hero.visual`): son HTML y CSS, así que el índice no pide ni una imagen.
+ */
+const VISUALS = {
+  'social-phone': SocialPhone,
+  browser: BrowserMock,
+  'brand-board': BrandBoard,
+  'ai-core': AiCore,
+  'a11y-widget': WidgetPreview,
+} as const;
+
+const panels = SERVICES.map((service) => {
+  const visual = getServicePage(service.slug, lang)?.hero.visual;
+  return { service, Visual: visual ? VISUALS[visual] : undefined, visual };
+});
+---
+
+<BaseLayout
+  title={T.title}
+  description={T.description}
+>
+  <PageHeader
+    eyebrow={T.eyebrow}
+    title={T.headTitle}
+    highlight={T.highlight}
+    description={T.lead}
+    breadcrumbs={[{ label: T.title }]}
+  />
+
+  <section class="relative isolate pb-16 lg:pb-20">
+    <Aurora />
+
+    <div class="container-page">
+      <!-- Atajos: el índice es largo y cada servicio ocupa una pantalla -->
+      <nav aria-label={T.jump} class="mb-10 lg:mb-14" data-reveal>
+        <ul class="flex flex-wrap gap-2.5">
+          {
+            SERVICES.map((service) => (
+              <li>
+                <a
+                  href={`#${service.slug}`}
+                  class="font-display text-ink-200 hover:text-mint-400 hover:ring-mint-400 inline-flex min-h-11 items-center gap-2 px-4 text-sm font-semibold tracking-wide ring-1 ring-white/15 transition-colors duration-300 ring-inset"
+                >
+                  <Icon name={service.icon} size={16} />
+                  {service.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- En escritorio los paneles se apilan al bajar: cada uno se queda pegado un poco más abajo que el anterior.
+           Todos miden lo mismo (el del móvil de Redes Sociales es el más alto): si no, los bajos dejarían
+           asomar el fondo del panel anterior. -->
+      <ol class="space-y-5 lg:space-y-8">
+        {
+          panels.map(({ service, Visual, visual }, index) => (
+            <li
+              id={service.slug}
+              class="service-panel scroll-mt-28 lg:sticky lg:top-[calc(6.5rem+var(--i)*1.1rem)]"
+              style={`--i:${index}`}
+            >
+              <a
+                href={localize(`/servicios/${service.slug}`, lang)}
+                class:list={[
+                  'group relative isolate grid gap-8 overflow-hidden p-7 ring-1 ring-white/10 transition-shadow duration-500 ring-inset hover:ring-mint-400/50 sm:p-10 lg:h-[48rem] lg:grid-cols-2 lg:items-center lg:gap-14 lg:p-14',
+                  service.featured ? 'bg-deep-800' : 'bg-ink-800',
+                ]}
+              >
+                {/* Luz que entra por la esquina al pasar el ratón */}
+                <span
+                  class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_0%_0%,color-mix(in_oklab,var(--color-mint-400)_14%,transparent),transparent_70%)] opacity-60 transition-opacity duration-500 group-hover:opacity-100"
+                  aria-hidden="true"
+                />
+
+                <div class="relative">
+                  <p class="font-display text-mint-400 flex items-center gap-3 text-sm font-semibold tracking-[0.22em] uppercase">
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <span class="bg-mint-400/50 h-px w-10" aria-hidden="true" />
+                    <span>{T.service}</span>
+                  </p>
+
+                  <h2 class="mt-5 text-4xl leading-[1.02] font-extrabold sm:text-5xl lg:text-6xl">
+                    {service.title}
+                  </h2>
+
+                  <p class="text-ink-100 mt-6 text-lg font-semibold lg:text-xl">{service.lead}</p>
+                  <p class="text-ink-200 mt-3 max-w-lg leading-relaxed">{service.description}</p>
+
+                  <ul class="mt-7 flex flex-wrap gap-2">
+                    {service.highlights.map((item) => (
+                      <li class="text-ink-100 inline-flex items-center gap-2 px-3.5 py-1.5 text-sm ring-1 ring-white/15 ring-inset">
+                        <Icon name="check" size={14} class="text-mint-400" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <span class="font-display text-mint-400 mt-9 inline-flex items-center gap-2.5 text-sm font-bold tracking-wide uppercase">
+                    {T.more}
+                    <Icon
+                      name="arrowRight"
+                      size={18}
+                      class="transition-transform duration-300 group-hover:translate-x-1.5"
+                    />
+                  </span>
+                </div>
+
+                {Visual && (
+                  <div class:list={['relative px-3 py-6', index % 2 === 1 && 'lg:order-first']} aria-hidden="true">
+                    {/* El widget real late solo en su propia página: aquí no */}
+                    {visual === 'a11y-widget' ? <WidgetPreview nudge={false} /> : <Visual />}
+                  </div>
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand
+    title={T.ctaTitle}
+    highlight={T.ctaHighlight}
+    description={T.ctaText}
+    ctaLabel={T.ctaLabel}
+    ctaHref="/contacto"
+  />
+</BaseLayout>

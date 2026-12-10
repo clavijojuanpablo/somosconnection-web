@@ -1,6 +1,7 @@
 ---
 import Button from '@components/ui/Button.astro';
 import Icon from '@components/ui/Icon.astro';
+import { getLang, pick } from '@/i18n';
 
 /**
  * Marcador temporal para las páginas que aún no hemos maquetado.
@@ -12,20 +13,23 @@ interface Props {
 }
 
 const { section } = Astro.props;
+const T = pick(getLang(Astro), {
+  es: { title: 'Sección en construcción', before: 'Estamos maquetando', after: 'La estructura, el diseño y los contenidos definitivos llegarán en la siguiente iteración.', home: 'Volver al inicio', talk: 'Hablar con nosotros' },
+  en: { title: 'Section under construction', before: 'We are building', after: 'The final structure, design and content will arrive in the next iteration.', home: 'Back to home', talk: 'Talk to us' },
+});
 ---
 
 <section class="container-page pb-24 lg:pb-32">
   <div class="border-ink-700 bg-ink-900/60 flex flex-col items-start border p-10 lg:p-14">
     <Icon name="expand" size={40} class="text-mint-400" />
-    <h2 class="mt-6 text-2xl font-bold lg:text-3xl">Sección en construcción</h2>
+    <h2 class="mt-6 text-2xl font-bold lg:text-3xl">{T.title}</h2>
     <p class="text-ink-200 mt-4 max-w-xl leading-relaxed">
-      Estamos maquetando <strong class="text-ink-100">{section}</strong>. La estructura, el diseño y
-      los contenidos definitivos llegarán en la siguiente iteración.
+      {T.before} <strong class="text-ink-100">{section}</strong>. {T.after}
     </p>
 
     <div class="mt-8 flex flex-wrap gap-4">
-      <Button href="/">Volver al inicio</Button>
-      <Button href="/contacto" variant="outline">Hablar con nosotros</Button>
+      <Button href="/">{T.home}</Button>
+      <Button href="/contacto" variant="outline">{T.talk}</Button>
     </div>
   </div>
 </section>

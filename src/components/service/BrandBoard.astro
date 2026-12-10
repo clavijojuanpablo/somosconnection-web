@@ -13,6 +13,11 @@ import blacksoil from '@assets/images/clientes/blacksoil.webp';
  * Somos Connection: por eso viven aquí como variables locales y no como
  * tokens del sitio. Es decorativo: aria-hidden salvo el logo, que lleva alt.
  */
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { kicker: 'Caso · Identidad', alt: 'Logotipo de BLACKSOIL, marca a la que diseñamos la identidad', role: 'Director ejecutivo · BLACKSOIL', type: 'Tipografía', palette: 'Paleta' },
+  en: { kicker: 'Case · Identity', alt: 'BLACKSOIL logo, a brand whose identity we designed', role: 'Chief Executive Officer · BLACKSOIL', type: 'Typography', palette: 'Palette' },
+});
 ---
 
 <div class="board relative mx-auto w-full max-w-[30rem] pb-10" data-reveal>
@@ -31,7 +36,7 @@ import blacksoil from '@assets/images/clientes/blacksoil.webp';
       <span
         class="font-display text-ink-400 text-[10px] font-semibold tracking-[0.2em] uppercase"
       >
-        Caso · Identidad
+        {T.kicker}
       </span>
       <span class="board__dot size-2 rounded-full"></span>
     </div>
@@ -39,7 +44,7 @@ import blacksoil from '@assets/images/clientes/blacksoil.webp';
     <div class="board__logo relative grid place-items-center px-8 py-10">
       <Image
         src={blacksoil}
-        alt="Logotipo de BLACKSOIL, marca a la que diseñamos la identidad"
+        alt={T.alt}
         width={360}
         class="relative w-56 sm:w-64"
         loading="eager"
@@ -54,7 +59,7 @@ import blacksoil from '@assets/images/clientes/blacksoil.webp';
       </span>
       <span class="min-w-0">
         <span class="font-display block truncate text-[13px] font-bold">Lucas Talamoni</span>
-        <span class="text-ink-400 block text-[11px]">Director ejecutivo · BLACKSOIL</span>
+        <span class="text-ink-400 block text-[11px]">{T.role}</span>
       </span>
     </div>
   </div>
@@ -65,7 +70,7 @@ import blacksoil from '@assets/images/clientes/blacksoil.webp';
     aria-hidden="true"
   >
     <p class="text-ink-400 font-display text-[10px] font-semibold tracking-[0.16em] uppercase">
-      Tipografía
+      {T.type}
     </p>
     <p class="board__aa mt-1 font-serif text-[2rem] leading-none">Aa Bb</p>
   </div>
@@ -77,7 +82,7 @@ import blacksoil from '@assets/images/clientes/blacksoil.webp';
   >
     <p class="text-ink-400 font-display mb-2.5 flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.16em] uppercase">
       <Icon name="sparkles" size={12} class="text-mint-400" />
-      Paleta
+      {T.palette}
     </p>
     <div class="flex gap-1.5">
       <span class="swatch swatch--gold size-8 rounded-full" style="--i:0"></span>

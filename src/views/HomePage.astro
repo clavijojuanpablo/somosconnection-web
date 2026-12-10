@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Hero from '@components/home/Hero.astro';
+import Services from '@components/home/Services.astro';
+import Stats from '@components/home/Stats.astro';
+import Portfolio from '@components/home/Portfolio.astro';
+import ReelPlayer from '@components/ia/ReelPlayer.astro';
+import Testimonials from '@components/home/Testimonials.astro';
+import Contact from '@components/home/Contact.astro';
+import VideoModal from '@components/home/VideoModal.astro';
+import Lightbox from '@components/ui/Lightbox.astro';
+import ProjectViewer from '@components/ui/ProjectViewer.astro';
+import { getServices } from '@data/services';
+import { SITE, SITE_TEXT } from '@data/site';
+import { getLang, localize } from '@/i18n';
+
+const lang = getLang(Astro);
+const SERVICES = getServices(lang);
+
+// Catálogo de servicios para los resultados enriquecidos de Google
+const servicesSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: lang === 'en' ? 'Somos Connection services' : 'Servicios de Somos Connection',
+  itemListElement: SERVICES.map((service, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    item: {
+      '@type': 'Service',
+      name: service.title,
+      description: service.description,
+      url: `${SITE.url}${localize(`/servicios/${service.slug}`, lang)}`,
+      provider: { '@id': `${SITE.url}/#organization` },
+    },
+  })),
+};
+---
+
+<BaseLayout
+  description={SITE_TEXT[lang].description}
+  schema={servicesSchema}
+  headerOverlap
+>
+  <Hero />
+  <Services />
+  <Stats />
+  <Portfolio />
+  <Testimonials />
+  <Contact />
+
+  <!-- Overlays: se montan una vez para toda la página -->
+  <VideoModal />
+  <Lightbox />
+  <ProjectViewer />
+  <ReelPlayer />
+</BaseLayout>

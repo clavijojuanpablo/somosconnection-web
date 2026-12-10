@@ -1,0 +1,224 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import LegalPage from '@components/legal/LegalPage.astro';
+import { CONTACT, SITE, SOCIALS } from '@data/site';
+import { LEGAL } from '@data/legal';
+
+// English translation of /politica-de-privacidad. Keep both texts in step: the Spanish one prevails.
+const { holder } = LEGAL;
+const social = (name: string) => SOCIALS.find((s) => s.name === name)?.href;
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description="How Somos Connection handles your personal data: what we collect, why, for how long and how to exercise your rights."
+>
+  <LegalPage
+    title="Privacy"
+    highlight="Policy"
+    description="What data we collect, what we use it for and how you can control it. Written to be understood."
+    breadcrumbLabel="Privacy Policy"
+    other={{ label: 'Terms and Conditions', href: '/terminos-y-condiciones' }}
+  >
+    <p>
+      At {SITE.name} we treat your personal data with the care we would like to receive. This policy explains clearly what
+      information we collect when you visit {SITE.url.replace('https://', '')} or write to us, what we use it for and what
+      rights you have. We comply with Regulation (EU) 2016/679 (GDPR), Spanish Organic Law 3/2018 (LOPDGDD) and Spanish Law
+      34/2002 (LSSI-CE).
+    </p>
+
+    <h2 id="controller">1. Data controller</h2>
+    <ul>
+      <li><strong>Owner:</strong> {holder.legalName || holder.name}</li>
+      {holder.taxId && <li><strong>Tax ID (NIF/CIF):</strong> {holder.taxId}</li>}
+      {holder.registry && <li><strong>Registry:</strong> {holder.registry}</li>}
+      <li><strong>Address:</strong> {CONTACT.address}</li>
+      <li><strong>Email:</strong> <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+      <li><strong>Phone:</strong> <a href={`tel:${CONTACT.phoneHref}`}>{CONTACT.phone}</a></li>
+    </ul>
+
+    <h2 id="data">2. What data we process and where it comes from</h2>
+    <p>We only process the data you give us or that your visit generates:</p>
+    <ul>
+      <li>
+        <strong>Contact form:</strong> your name, your email address, your WhatsApp number and the message you write to us.
+      </li>
+      <li>
+        <strong>Direct communications</strong> by email, phone or WhatsApp: the data you choose to share with us in those
+        conversations.
+      </li>
+      <li>
+        <strong>Clients:</strong> the contact and billing details needed to provide the service you have hired.
+      </li>
+      <li>
+        <strong>Technical connection data</strong> (such as your IP address or browser type), which the web server records
+        automatically for security and operational reasons.
+      </li>
+    </ul>
+    <p>
+      We do not need sensitive data (health, political views, religion…). Please do not include it in the form or in your
+      messages.
+    </p>
+
+    <h2 id="purposes">3. What we use it for and on what legal basis</h2>
+    <ul>
+      <li>
+        <strong>Answering your enquiries and proposal requests.</strong> Legal basis: your consent, which you give when you
+        submit the form or write to us (art. 6.1.a GDPR), and taking steps at your request before entering into a contract
+        (art. 6.1.b).
+      </li>
+      <li>
+        <strong>Managing our relationship with clients</strong>: providing the service, invoicing and handling incidents.
+        Legal basis: performance of the contract (art. 6.1.b) and compliance with legal obligations, such as tax and
+        accounting ones (art. 6.1.c).
+      </li>
+      <li>
+        <strong>Keeping the site secure and preventing spam and abuse.</strong> Legal basis: our legitimate interest in
+        protecting the website and the people who use it (art. 6.1.f).
+      </li>
+      <li>
+        <strong>Marketing communications.</strong> We do not currently send newsletters. If we ever do, it will only be with
+        your prior consent or, for clients, about services similar to those hired and with an easy way to unsubscribe.
+      </li>
+    </ul>
+    <p>We do not make automated decisions or build profiles about you.</p>
+
+    <h2 id="retention">4. How long we keep your data</h2>
+    <ul>
+      <li>
+        <strong>Enquiries and proposal requests:</strong> for as long as needed to deal with them and, afterwards, for up to
+        12 months from the last communication, unless a business relationship begins.
+      </li>
+      <li>
+        <strong>Clients:</strong> for the duration of the contractual relationship and, afterwards, for the periods required
+        by commercial and tax law (generally between 4 and 6 years), blocked and available only to the authorities.
+      </li>
+      <li>
+        <strong>Technical connection data:</strong> for the short period set by the hosting provider for security purposes.
+      </li>
+    </ul>
+    <p>Once those periods have passed, we delete or anonymise your data.</p>
+
+    <h2 id="recipients">5. Who we share it with</h2>
+    <p>
+      We do not sell or transfer your data to third parties for their own purposes. We only share it with the authorities
+      when the law requires it and with the providers that help us deliver the service, who act as data processors under a
+      contract and our instructions: web hosting (Hostinger, which also processes the contact form and delivers the messages
+      to us by email), email and project management tools.
+    </p>
+    <p>
+      The contact form is processed on our own hosting: your message does not go through any external form service before
+      reaching our inbox. To stop spam, the server keeps an encrypted fingerprint of your IP address (not the address
+      itself), used only to limit submissions to one per minute.
+    </p>
+    <p>
+      If any of those providers is located outside the European Economic Area, we require appropriate safeguards, such as an
+      adequacy decision by the European Commission or standard contractual clauses.
+    </p>
+
+    <h2 id="rights">6. Your rights</h2>
+    <p>You can exercise the following rights over your data at any time:</p>
+    <ul>
+      <li><strong>Access:</strong> find out what data of yours we process.</li>
+      <li><strong>Rectification:</strong> correct inaccurate or incomplete data.</li>
+      <li><strong>Erasure:</strong> ask us to delete it when it is no longer needed.</li>
+      <li><strong>Objection:</strong> object to processing based on our legitimate interest.</li>
+      <li><strong>Restriction:</strong> ask us to stop using it temporarily.</li>
+      <li><strong>Portability:</strong> receive your data in a structured, commonly used format.</li>
+      <li><strong>Withdraw your consent</strong> whenever you wish, without affecting processing carried out before.</li>
+    </ul>
+    <p>
+      Write to us at <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> stating which right you wish to exercise. We
+      will reply within one month at the latest and, if we have doubts about your identity, we may ask you to prove it.
+    </p>
+    <p>
+      If you believe we have not handled your data correctly, you have the right to lodge a complaint with the Spanish Data
+      Protection Agency (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>). Before that, we
+      would be grateful for the chance to resolve it.
+    </p>
+
+    <h2 id="cookies">7. Cookies and storage on your device</h2>
+    <p>
+      This site <strong>does not use analytics or advertising cookies</strong>, either our own or third-party ones, and does
+      not track you across pages. That is why we do not show you a cookie banner.
+    </p>
+    <ul>
+      <li>
+        <strong>Accessibility preferences.</strong> If you use the accessibility panel (for example, to enlarge the text or
+        change the contrast), we save your settings in your browser’s local storage to remember them on your next visit. That
+        information never leaves your device or reaches us, and you can delete it from your browser settings or by switching
+        off each option. As it is necessary to provide a feature you have requested, it does not require consent (art. 22.2
+        LSSI-CE).
+      </li>
+      <li>
+        <strong>Fonts.</strong> They are served from our own domain: your browser does not connect to Google Fonts or other
+        external services to load them.
+      </li>
+    </ul>
+
+    <h3>Third-party content loaded by the site</h3>
+    <ul>
+      <li>
+        <strong>Map on the contact page.</strong> It is an embedded OpenStreetMap map. When it loads, your browser connects to
+        OpenStreetMap’s servers, which receive your IP address and technical connection data. We do not use Google Maps to
+        embed it.
+      </li>
+      <li>
+        <strong>Showreel video.</strong> It does not load until you click to play it. It is then embedded from YouTube in its
+        privacy-enhanced mode (youtube-nocookie.com), which does not set tracking cookies until you press play. From then on,
+        YouTube processes your data under its own policy.
+      </li>
+      <li>
+        <strong>Contact form.</strong> It uses no third-party services: when you press “Send message”, your message goes
+        straight to our server, which delivers it to us by email.
+      </li>
+      <li>
+        <strong>External links</strong> (social networks, share buttons, Google Maps from the address link): they only
+        connect to those platforms if you click on them.
+      </li>
+    </ul>
+    <p>
+      If we add analytics or advertising tools in the future, we will update this policy and ask for your consent before
+      switching them on.
+    </p>
+
+    <h2 id="social">8. Social networks and messaging</h2>
+    <p>
+      We have profiles on
+      <a href={social('Instagram')} target="_blank" rel="noopener noreferrer">Instagram</a>,
+      <a href={social('LinkedIn')} target="_blank" rel="noopener noreferrer">LinkedIn</a> and
+      <a href={social('Facebook')} target="_blank" rel="noopener noreferrer">Facebook</a>. If you follow us, write to us or
+      interact with our posts, both the platform and we process your data, each for our own purposes. That processing is
+      also governed by each network’s privacy policy, which we recommend you read. The same applies if you contact us on
+      WhatsApp: the service is provided by WhatsApp and your messages are governed by its terms.
+    </p>
+
+    <h2 id="minors">9. Minors</h2>
+    <p>
+      This site is not aimed at children under 14. If you are under that age, please do not give us personal data without
+      the consent of your parents or guardians. If we find that we have collected a minor’s data without that consent, we
+      will delete it.
+    </p>
+
+    <h2 id="security">10. How we protect your data</h2>
+    <p>
+      We apply appropriate technical and organisational measures to protect your information, such as encrypting the
+      connection (HTTPS) and limiting access to those who need it. No system is infallible, but if a breach affecting your
+      rights occurred, we would act and inform you as required by law.
+    </p>
+
+    <h2 id="changes">11. Changes to this policy</h2>
+    <p>
+      We may update this text to reflect changes in the law or in how we work. We always show the date of the last review
+      at the top. If the change is significant, we will flag it visibly on the site.
+    </p>
+
+    <h2 id="contact">12. Contact</h2>
+    <p>
+      Questions about this policy or your data? Write to us at
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> or call us on
+      <a href={`tel:${CONTACT.phoneHref}`}>{CONTACT.phone}</a>. You can also read the site’s
+      <a href="/en/terms-and-conditions">Terms and Conditions</a>.
+    </p>
+  </LegalPage>
+</BaseLayout>

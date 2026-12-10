@@ -3,6 +3,7 @@ import PageHeader from '@components/layout/PageHeader.astro';
 import TableOfContents from '@components/blog/TableOfContents.astro';
 import Icon from '@components/ui/Icon.astro';
 import { LEGAL } from '@data/legal';
+import { getLang, INTL_LOCALE, localize, pick } from '@/i18n';
 import '@/styles/blog.css';
 
 interface Props {
@@ -24,7 +25,13 @@ const sections = [...html.matchAll(/<h2[^>]*\sid="([^"]+)"[^>]*>([\s\S]*?)<\/h2>
   text: m[2].replace(/<[^>]+>/g, '').trim(),
 }));
 
-const updated = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(
+const lang = getLang(Astro);
+const T = pick(lang, {
+  es: { updated: 'Última actualización:', index: 'Índice', nav: 'Navegación del documento', toc: 'En este documento', others: 'Otros textos', notice: '' },
+  en: { updated: 'Last updated:', index: 'Contents', nav: 'Document navigation', toc: 'In this document', others: 'Other documents', notice: 'This is an English translation provided for convenience. If there is any discrepancy, the Spanish version prevails.' },
+});
+
+const updated = new Intl.DateTimeFormat(INTL_LOCALE[lang], { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(
   LEGAL.updated,
 );
 ---
@@ -36,14 +43,14 @@ const updated = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', day: 'numeri
     <div class="max-w-[44rem] min-w-0">
       <p class="text-ink-400 flex items-center gap-2 text-sm">
         <Icon name="calendar" size={16} class="text-mint-400" />
-        Última actualización: <time datetime={LEGAL.updated.toISOString().slice(0, 10)}>{updated}</time>
+        {T.updated} <time datetime={LEGAL.updated.toISOString().slice(0, 10)}>{updated}</time>
       </p>
 
       <details class="bg-ink-800 mt-8 ring-1 ring-white/10 ring-inset xl:hidden">
         <summary
           class="font-display flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-sm font-semibold tracking-wide uppercase"
         >
-          Índice
+          {T.index}
           <Icon name="plus" size={16} class="text-mint-400" />
         </summary>
         <ol class="space-y-1 px-5 pb-5">
@@ -62,18 +69,20 @@ const updated = new Intl.DateTimeFormat('es-ES', { timeZone: 'UTC', day: 'numeri
         </ol>
       </details>
 
+      {T.notice && <p class="border-mint-400/40 bg-deep-900 text-ink-200 mt-6 border-l-2 px-4 py-3 text-sm">{T.notice}</p>}
+
       <div class="post-prose post-prose--legal mt-10">
         <Fragment set:html={html} />
       </div>
     </div>
 
-    <aside class="hidden xl:block" aria-label="Navegación del documento">
+    <aside class="hidden xl:block" aria-label={T.nav}>
       <div class="sticky top-28 space-y-10">
-        <TableOfContents headings={sections} title="En este documento" />
+        <TableOfContents headings={sections} title={T.toc} />
         <div>
-          <p class="font-display text-mint-400 text-xs font-semibold tracking-[0.22em] uppercase">Otros textos</p>
+          <p class="font-display text-mint-400 text-xs font-semibold tracking-[0.22em] uppercase">{T.others}</p>
           <a
-            href={other.href}
+            href={localize(other.href, lang)}
             class="text-ink-200 hover:text-mint-400 mt-4 inline-flex items-center gap-2 text-sm transition-colors"
           >
             {other.label}

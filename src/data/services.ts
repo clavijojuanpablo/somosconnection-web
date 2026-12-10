@@ -1,4 +1,5 @@
 import type { IconName } from '@components/ui/icons';
+import type { Lang } from '@/i18n';
 
 export interface Service {
   slug: string;
@@ -67,5 +68,51 @@ export const SERVICES: Service[] = [
   },
 ];
 
-export const getService = (slug: string): Service | undefined =>
-  SERVICES.find((service) => service.slug === slug);
+/** Los mismos servicios en inglés. `slug` sigue siendo el español: es el id interno (la ruta la da `localize`). */
+export const SERVICES_EN: Service[] = [
+  {
+    ...SERVICES[0],
+    title: 'Social Media',
+    lead: 'Get seen. Get followed. Get bought from.',
+    description:
+      'We manage your social media with a real strategy: content that connects, campaigns that convert and communities that grow.',
+    highlights: ['Content calendar', 'Reels and stories', 'Monthly report'],
+  },
+  {
+    ...SERVICES[1],
+    title: 'Web Design',
+    lead: 'Your website, your best salesperson.',
+    description:
+      'We design and build websites that look great, load fast and are made to turn visitors into customers.',
+    highlights: ['Custom design', 'SEO from day one', 'Hosting and support'],
+  },
+  {
+    ...SERVICES[2],
+    title: 'Accessibility',
+    lead: 'Reach everyone. No exceptions.',
+    description:
+      'We help make your digital presence accessible, inclusive and compliant with the standards more and more companies are required to meet.',
+    highlights: ['WCAG audit', 'Accessibility widget', 'Ongoing monitoring'],
+  },
+  {
+    ...SERVICES[3],
+    title: 'Branding',
+    lead: 'An identity that speaks before you say a word.',
+    description:
+      'We create your brand image from scratch or refresh it: logo, palette, materials and everything you need to look professional.',
+    highlights: ['Logo and identity', 'Brand guidelines', 'Palette and typography'],
+  },
+  {
+    ...SERVICES[4],
+    title: 'Artificial Intelligence',
+    lead: 'AI working for your business, not the other way round.',
+    description:
+      'We automate processes, integrate AI tools and build solutions that save time and multiply results.',
+    highlights: ['Chatbots and assistants', 'Process automation', 'AI video and images'],
+  },
+];
+
+export const getServices = (lang: Lang): Service[] => (lang === 'en' ? SERVICES_EN : SERVICES);
+
+export const getService = (slug: string, lang: Lang = 'es'): Service | undefined =>
+  getServices(lang).find((service) => service.slug === slug);

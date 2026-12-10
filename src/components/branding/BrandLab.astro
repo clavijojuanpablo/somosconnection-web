@@ -36,6 +36,11 @@ const moodCss = moods
 @keyframes lab-pop-${index}{from{transform:scale(.94) rotate(-1deg);opacity:.6}}`
   )
   .join('\n');
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { brand: 'tumarca', tagline: 'Hecha para durar.', role: 'Directora creativa', mail: 'hola@tumarca.com', isNew: 'Nuevo', hello: 'Hola.', slide: 'Resultados 2026' },
+  en: { brand: 'yourbrand', tagline: 'Made to last.', role: 'Creative director', mail: 'hello@yourbrand.com', isNew: 'New', hello: 'Hello.', slide: '2026 results' },
+});
 ---
 
 <section class="lab bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
@@ -116,8 +121,8 @@ const moodCss = moods
             <div class="m m-lockup col-span-2 row-span-2 flex flex-col justify-between p-[6cqw] sm:p-[4cqw]">
               <span class="glyph glyph--big"></span>
               <div>
-                <p class="wordmark">tumarca</p>
-                <p class="tagline">Hecha para durar.</p>
+                <p class="wordmark">{T.brand}</p>
+                <p class="tagline">{T.tagline}</p>
               </div>
             </div>
 
@@ -125,19 +130,19 @@ const moodCss = moods
             <div class="m m-card col-span-2 flex aspect-[16/10] flex-col justify-between p-[4cqw] sm:p-[2.6cqw]">
               <div class="flex items-center justify-between">
                 <span class="glyph glyph--inv glyph--sm"></span>
-                <span class="card-brand">tumarca</span>
+                <span class="card-brand">{T.brand}</span>
               </div>
               <div>
                 <p class="card-name">Ana Ruiz</p>
-                <p class="card-role">Directora creativa</p>
+                <p class="card-role">{T.role}</p>
               </div>
-              <p class="card-line">hola@tumarca.com</p>
+              <p class="card-line">{T.mail}</p>
             </div>
 
             <!-- Post de red social -->
             <div class="m m-post flex aspect-square flex-col justify-between p-[3.4cqw] sm:p-[2cqw]">
-              <span class="post-pill">Nuevo</span>
-              <p class="post-title">Hola.</p>
+              <span class="post-pill">{T.isNew}</span>
+              <p class="post-title">{T.hello}</p>
             </div>
 
             <!-- Iconos de app -->
@@ -151,7 +156,7 @@ const moodCss = moods
             <!-- Diapositiva -->
             <div class="m m-slide col-span-3 flex aspect-[16/7] flex-col justify-between p-[4cqw] sm:p-[2.6cqw]">
               <div class="flex items-center justify-between">
-                <p class="slide-title">Resultados 2026</p>
+                <p class="slide-title">{T.slide}</p>
                 <span class="glyph glyph--inv glyph--xs"></span>
               </div>
               <div class="slide-bars flex items-end gap-[1.4cqw]">

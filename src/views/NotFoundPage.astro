@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Button from '@components/ui/Button.astro';
+import { getLang, pick } from '@/i18n';
+
+const T = pick(getLang(Astro), {
+  es: {
+    title: 'Página no encontrada', heading: 'Esta página no existe',
+    text: 'El enlace que has seguido puede estar roto o la página se movió de sitio.',
+    home: 'Ir al inicio', services: 'Ver servicios',
+  },
+  en: {
+    title: 'Page not found', heading: 'This page does not exist',
+    text: 'The link you followed may be broken, or the page may have moved.',
+    home: 'Go to home', services: 'See services',
+  },
+});
+---
+
+<BaseLayout title={T.title} noindex>
+  <section class="container-page flex min-h-[60dvh] flex-col items-center justify-center py-24 text-center">
+    <p class="font-display text-mint-400 text-8xl font-extrabold lg:text-9xl">404</p>
+
+    <h1 class="mt-6 text-3xl font-extrabold lg:text-4xl">{T.heading}</h1>
+
+    <p class="text-ink-200 mt-4 max-w-md leading-relaxed">{T.text}</p>
+
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <Button href="/">{T.home}</Button>
+      <Button href="/servicios" variant="outline">{T.services}</Button>
+    </div>
+  </section>
+</BaseLayout>

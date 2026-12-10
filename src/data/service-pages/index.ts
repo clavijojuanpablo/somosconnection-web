@@ -1,4 +1,6 @@
 import type { ServicePage } from './types';
+import type { Lang } from '@/i18n';
+import { SERVICE_PAGES_EN } from './en';
 import { redesSociales } from './redes-sociales';
 import { paginasWeb } from './paginas-web';
 import { marcaYBranding } from './marca-y-branding';
@@ -20,4 +22,6 @@ export const SERVICE_PAGES: Record<string, ServicePage> = {
   accesibilidad,
 };
 
-export const getServicePage = (slug: string): ServicePage | undefined => SERVICE_PAGES[slug];
+/** Contenido de la página de servicio en el idioma pedido (las versiones inglesas viven en `./en/`) */
+export const getServicePage = (slug: string, lang: Lang = 'es'): ServicePage | undefined =>
+  lang === 'en' ? (SERVICE_PAGES_EN[slug] ?? SERVICE_PAGES[slug]) : SERVICE_PAGES[slug];

@@ -7,7 +7,9 @@ import Icon from '@components/ui/Icon.astro';
  * es una imagen del "está todo funcionando", no una promesa numérica.
  */
 const BARS = Array.from({ length: 30 }, (_, index) => index);
-const CHIPS = ['Hosting', 'Dominio', 'SSL'];
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), { es: { chips: ['Hosting', 'Dominio', 'SSL'], domain: 'tunegocio.com' }, en: { chips: ['Hosting', 'Domain', 'SSL'], domain: 'yourbusiness.com' } });
+const CHIPS = T.chips;
 ---
 
 <div aria-hidden="true">
@@ -15,7 +17,7 @@ const CHIPS = ['Hosting', 'Dominio', 'SSL'];
     class="border-ink-600 bg-ink-950 flex items-center gap-2.5 rounded-full border px-3.5 py-2.5 text-[12px]"
   >
     <Icon name="lock" size={14} strokeWidth={2} class="text-mint-400 shrink-0" />
-    <span class="truncate"><span class="text-mint-400">https://</span>tunegocio.com</span>
+    <span class="truncate"><span class="text-mint-400">https://</span>{T.domain}</span>
   </div>
 
   <div class="mt-4 flex h-9 items-end gap-[3px]">

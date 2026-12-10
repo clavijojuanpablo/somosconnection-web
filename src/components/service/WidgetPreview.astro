@@ -23,15 +23,41 @@ interface Props {
   nudge?: boolean;
 }
 
+import { getLang, pick } from '@/i18n';
 const { nudge = true }: Props = Astro.props;
 
+const T = pick(getLang(Astro), {
+  es: {
+    opts: ['Texto grande', 'Alto contraste', 'Resaltar links', 'Pausar animación', 'Lector pantalla', 'Cursor grande'],
+    title: 'Accesibilidad',
+    sub: 'Adapta la web a cómo lees mejor',
+    demo: 'Demo',
+    off: 'Desactivado',
+    on: 'Activado',
+    verified: 'Cumplimiento verificado',
+    legal: 'Protección legal',
+    live: 'Demo en vivo · abajo a la izquierda',
+  },
+  en: {
+    opts: ['Large text', 'High contrast', 'Highlight links', 'Pause animation', 'Screen reader', 'Large cursor'],
+    title: 'Accessibility',
+    sub: 'Adapt the website to how you read best',
+    demo: 'Demo',
+    off: 'Off',
+    on: 'On',
+    verified: 'Verified compliance',
+    legal: 'Legal protection',
+    live: 'Live demo · bottom left',
+  },
+});
+
 const TILES: { icon: IconName; label: string }[] = [
-  { icon: 'textSize', label: 'Texto grande' },
-  { icon: 'contrast', label: 'Alto contraste' },
-  { icon: 'link', label: 'Resaltar links' },
-  { icon: 'pause', label: 'Pausar animación' },
-  { icon: 'speaker', label: 'Lector pantalla' },
-  { icon: 'cursor', label: 'Cursor grande' },
+  { icon: 'textSize', label: T.opts[0] },
+  { icon: 'contrast', label: T.opts[1] },
+  { icon: 'link', label: T.opts[2] },
+  { icon: 'pause', label: T.opts[3] },
+  { icon: 'speaker', label: T.opts[4] },
+  { icon: 'cursor', label: T.opts[5] },
 ];
 ---
 
@@ -58,11 +84,11 @@ const TILES: { icon: IconName; label: string }[] = [
         <Icon name="a11y" size={26} strokeWidth={1.7} />
       </span>
       <span class="min-w-0 flex-1">
-        <span class="font-display block text-[15px] font-extrabold">Accesibilidad</span>
-        <span class="text-ink-200 block text-[11px]">Adapta la web a cómo lees mejor</span>
+        <span class="font-display block text-[15px] font-extrabold">{T.title}</span>
+        <span class="text-ink-200 block text-[11px]">{T.sub}</span>
       </span>
       <span class="text-mint-300 font-display border-mint-400/40 rounded-full border px-2.5 py-1 text-[10px] font-bold tracking-[0.1em] uppercase">
-        Demo
+        {T.demo}
       </span>
     </div>
 
@@ -86,8 +112,8 @@ const TILES: { icon: IconName; label: string }[] = [
                 {tile.label}
               </span>
               <span class="tile__state relative block h-[1.1em] text-[10px]">
-                <span class="st st--off absolute inset-0">Desactivado</span>
-                <span class="st st--on absolute inset-0">Activado</span>
+                <span class="st st--off absolute inset-0">{T.off}</span>
+                <span class="st st--on absolute inset-0">{T.on}</span>
               </span>
             </div>
           ))
@@ -116,7 +142,7 @@ const TILES: { icon: IconName; label: string }[] = [
     </span>
     <span>
       <span class="font-display block text-[12px] font-bold">WCAG 2.2 AA</span>
-      <span class="text-ink-400 block text-[10px]">Cumplimiento verificado</span>
+      <span class="text-ink-400 block text-[10px]">{T.verified}</span>
     </span>
   </div>
 
@@ -124,7 +150,7 @@ const TILES: { icon: IconName; label: string }[] = [
     class="float-b border-ink-600 bg-ink-900/95 absolute top-[38%] -left-2 rounded-xl border px-3.5 py-2.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur sm:left-[-2.5rem]"
   >
     <span class="font-display text-mint-400 block text-[12px] font-bold">ADA + EAA</span>
-    <span class="text-ink-400 block text-[10px]">Protección legal</span>
+    <span class="text-ink-400 block text-[10px]">{T.legal}</span>
   </div>
 
   <div
@@ -134,7 +160,7 @@ const TILES: { icon: IconName; label: string }[] = [
       <span class="bg-mint-400/60 absolute inset-0 animate-ping rounded-full motion-reduce:hidden"></span>
       <span class="bg-mint-400 relative size-2.5 rounded-full"></span>
     </span>
-    Demo en vivo · abajo a la izquierda
+    {T.live}
   </div>
 </div>
 

@@ -23,17 +23,22 @@ type Props = BeforeAfterData;
 const { eyebrow, title, highlight, description, beforeLabel, afterLabel, hint, rows, cta } =
   Astro.props;
 
-const OLD_LINKS = ['Inicio', 'Quiénes somos', 'Productos', 'Servicios', 'Galería', 'Blog'];
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { links: ['Inicio', 'Quiénes somos', 'Productos', 'Servicios', 'Galería', 'Blog'], cards: ['Estrategia', 'Contenido', 'Resultados'], region: 'Comparativa: tu web hoy frente a una web Somos Connection', pick: 'Elige qué web ver', insecure: 'No seguro', domain: 'tunegocio.com', name: 'tunegocio', welcome: 'BIENVENIDOS A NUESTRA PÁGINA WEB', noImage: '[imagen no disponible]', blurb: 'Somos una empresa líder en el sector con más de 15 años de experiencia ofreciendo soluciones integrales a nuestros clientes en todo el territorio.', blurbShort: 'Somos una empresa líder en el sector con más de 15 años…', buttons: ['Más info', 'Click aquí', 'Saber más', 'Ver catálogo'], newsletter: '¡Suscríbete a nuestro boletín!', send: 'ENVIAR', cookies: 'Este sitio utiliza cookies para mejorar su experiencia.', accept: 'Aceptar', nav: ['Servicios', 'Casos', 'Contacto'], book: 'Reservar', kicker: 'Tu negocio', h: ['Todo lo que', 'necesitas,', 'a un clic.'], cta: 'Pedir presupuesto' },
+  en: { links: ['Home', 'About us', 'Products', 'Services', 'Gallery', 'Blog'], cards: ['Strategy', 'Content', 'Results'], region: 'Comparison: your website today versus a Somos Connection website', pick: 'Choose which website to see', insecure: 'Not secure', domain: 'yourbusiness.com', name: 'yourbusiness', welcome: 'WELCOME TO OUR WEBSITE', noImage: '[image not available]', blurb: 'We are a leading company in the sector with more than 15 years of experience providing comprehensive solutions to our clients nationwide.', blurbShort: 'We are a leading company in the sector with over 15 years…', buttons: ['More info', 'Click here', 'Read more', 'See catalogue'], newsletter: 'Subscribe to our newsletter!', send: 'SEND', cookies: 'This site uses cookies to improve your experience.', accept: 'Accept', nav: ['Services', 'Work', 'Contact'], book: 'Book', kicker: 'Your business', h: ['Everything', 'you need,', 'one click away.'], cta: 'Get a quote' },
+});
+const OLD_LINKS = T.links;
 const NEW_CARDS: { icon: 'target' | 'video' | 'chart'; label: string }[] = [
-  { icon: 'target', label: 'Estrategia' },
-  { icon: 'video', label: 'Contenido' },
-  { icon: 'chart', label: 'Resultados' },
+  { icon: 'target', label: T.cards[0] },
+  { icon: 'video', label: T.cards[1] },
+  { icon: 'chart', label: T.cards[2] },
 ];
 ---
 
 <section
   class="ba bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32"
-  aria-label="Comparativa: tu web hoy frente a una web Somos Connection"
+  aria-label={T.region}
 >
   <div
     class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_50%_45%_at_50%_58%,color-mix(in_oklab,var(--color-mint-400)_9%,transparent),transparent_70%)]"
@@ -52,7 +57,7 @@ const NEW_CARDS: { icon: 'target' | 'video' | 'chart'; label: string }[] = [
       <div
         class="ba__switch border-ink-600 bg-ink-900 relative grid grid-cols-2 rounded-full border p-1"
         role="group"
-        aria-label="Elige qué web ver"
+        aria-label={T.pick}
       >
         <span class="ba__thumb absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full"
         ></span>
@@ -89,12 +94,12 @@ const NEW_CARDS: { icon: 'target' | 'video' | 'chart'; label: string }[] = [
 
             <span class="bg-ink-950 grid min-w-0 flex-1 rounded-full px-3 py-1.5 text-[11px]">
               <span class="text-ink-200 flex items-center gap-2 [grid-area:1/1]" data-state="bad">
-                <span class="text-alert-400 shrink-0 font-semibold">No seguro</span>
-                <span class="truncate">http://tunegocio.com</span>
+                <span class="text-alert-400 shrink-0 font-semibold">{T.insecure}</span>
+                <span class="truncate">http://{T.domain}</span>
               </span>
               <span class="text-ink-200 flex items-center gap-2 [grid-area:1/1]" data-state="good">
                 <Icon name="lock" size={12} strokeWidth={2} class="text-mint-400 shrink-0" />
-                <span class="truncate">https://tunegocio.com</span>
+                <span class="truncate">https://{T.domain}</span>
               </span>
             </span>
 
@@ -127,27 +132,26 @@ const NEW_CARDS: { icon: 'target' | 'video' | 'chart'; label: string }[] = [
 
               <div class="px-[3cqw] pt-[3.4cqw]">
                 <p class="text-ink-400 text-center text-[3.5cqw] font-bold underline">
-                  BIENVENIDOS A NUESTRA PÁGINA WEB
+                  {T.welcome}
                 </p>
 
                 <div class="mt-[2.6cqw] grid grid-cols-[0.75fr_1.25fr] gap-[2.6cqw]">
                   <div class="border-ink-400 text-ink-400 grid aspect-[4/3] place-items-center border border-dashed text-[1.6cqw]">
                     <span class="flex flex-col items-center gap-[0.6cqw] font-sans">
                       <Icon name="web" size={20} strokeWidth={1.2} class="size-[3.4cqw]" />
-                      [imagen no disponible]
+                      {T.noImage}
                     </span>
                   </div>
 
                   <div class="text-ink-400 text-[1.75cqw] leading-snug">
                     <p>
-                      Somos una empresa líder en el sector con más de 15 años de experiencia
-                      ofreciendo soluciones integrales a nuestros clientes en todo el territorio.
+                      {T.blurb}
                     </p>
                     <div class="mt-[1.8cqw] flex flex-wrap gap-[1cqw] font-sans text-[1.5cqw]">
-                      <span class="bg-ink-600 text-ink-200 px-[1.4cqw] py-[0.7cqw]">Más info</span>
-                      <span class="bg-ink-600 text-ink-200 px-[1.4cqw] py-[0.7cqw]">Click aquí</span>
-                      <span class="bg-ink-600 text-ink-200 px-[1.4cqw] py-[0.7cqw]">Saber más</span>
-                      <span class="bg-ink-600 text-ink-200 px-[1.4cqw] py-[0.7cqw]">Ver catálogo</span>
+                      <span class="bg-ink-600 text-ink-200 px-[1.4cqw] py-[0.7cqw]">{T.buttons[0]}</span>
+                      <span class="bg-ink-600 text-ink-200 px-[1.4cqw] py-[0.7cqw]">{T.buttons[1]}</span>
+                      <span class="bg-ink-600 text-ink-200 px-[1.4cqw] py-[0.7cqw]">{T.buttons[2]}</span>
+                      <span class="bg-ink-600 text-ink-200 px-[1.4cqw] py-[0.7cqw]">{T.buttons[3]}</span>
                     </div>
                   </div>
                 </div>
@@ -156,14 +160,14 @@ const NEW_CARDS: { icon: 'target' | 'video' | 'chart'; label: string }[] = [
               <!-- Popup y aviso de cookies: las dos cosas que tapan la web -->
               <div class="ba__popup bg-ink-100 text-ink-950 absolute top-[19cqw] right-[4cqw] w-[31cqw] rotate-2 p-[2cqw] font-sans shadow-[0_8px_24px_rgba(0,0,0,0.6)]">
                 <span class="absolute top-[0.8cqw] right-[1.2cqw] text-[2cqw] leading-none">×</span>
-                <p class="text-[2cqw] leading-tight font-bold">¡Suscríbete a nuestro boletín!</p>
+                <p class="text-[2cqw] leading-tight font-bold">{T.newsletter}</p>
                 <span class="bg-ink-200 mt-[1.2cqw] block h-[3cqw] w-full"></span>
-                <span class="bg-ink-950 text-ink-100 mt-[1cqw] block py-[0.9cqw] text-center text-[1.6cqw]">ENVIAR</span>
+                <span class="bg-ink-950 text-ink-100 mt-[1cqw] block py-[0.9cqw] text-center text-[1.6cqw]">{T.send}</span>
               </div>
 
               <div class="bg-ink-950/90 absolute inset-x-0 bottom-0 flex items-center justify-between gap-[2cqw] px-[3cqw] py-[1.6cqw] font-sans text-[1.5cqw]">
-                <span class="text-ink-200">Este sitio utiliza cookies para mejorar su experiencia.</span>
-                <span class="bg-ink-400 text-ink-950 px-[1.6cqw] py-[0.7cqw] font-bold">Aceptar</span>
+                <span class="text-ink-200">{T.cookies}</span>
+                <span class="bg-ink-400 text-ink-950 px-[1.6cqw] py-[0.7cqw] font-bold">{T.accept}</span>
               </div>
             </div>
 
@@ -173,27 +177,27 @@ const NEW_CARDS: { icon: 'target' | 'video' | 'chart'; label: string }[] = [
 
               <div class="flex items-center gap-[2cqw] px-[3.4cqw] py-[2.4cqw]">
                 <span class="from-mint-300 to-mint-600 size-[3.2cqw] rounded-[0.7cqw] bg-gradient-to-br"></span>
-                <span class="font-display text-[2cqw] font-bold">tunegocio</span>
+                <span class="font-display text-[2cqw] font-bold">{T.name}</span>
                 <span class="text-ink-200 ml-auto flex gap-[2.4cqw] text-[1.7cqw]">
-                  <span>Servicios</span>
-                  <span>Casos</span>
-                  <span>Contacto</span>
+                  <span>{T.nav[0]}</span>
+                  <span>{T.nav[1]}</span>
+                  <span>{T.nav[2]}</span>
                 </span>
                 <span class="bg-mint-400 text-ink-950 font-display rounded-full px-[2cqw] py-[0.9cqw] text-[1.6cqw] font-bold">
-                  Reservar
+                  {T.book}
                 </span>
               </div>
 
               <div class="grid grid-cols-[1.1fr_0.9fr] items-center gap-[3cqw] px-[3.4cqw] pt-[3.6cqw]">
                 <div>
                   <p class="font-display text-mint-400 text-[1.4cqw] font-semibold tracking-[0.2em] uppercase">
-                    Tu negocio
+                    {T.kicker}
                   </p>
                   <p class="font-display mt-[1.2cqw] text-[4.6cqw] leading-[1.05] font-extrabold">
-                    Todo lo que necesitas, <span class="text-mint-400">a un clic.</span>
+                    {T.h[0]} {T.h[1]} <span class="text-mint-400">{T.h[2]}</span>
                   </p>
                   <span class="bg-mint-400 text-ink-950 font-display mt-[2.6cqw] inline-block rounded-full px-[3cqw] py-[1.3cqw] text-[1.8cqw] font-bold">
-                    Pedir presupuesto
+                    {T.cta}
                   </span>
                 </div>
                 <div class="ba__art aspect-[5/4] w-full rounded-[1.2cqw]"></div>
@@ -223,11 +227,11 @@ const NEW_CARDS: { icon: 'target' | 'video' | 'chart'; label: string }[] = [
             <div class="absolute inset-0 bg-ink-700 font-serif" data-state="bad">
               <span class="bg-alert-400 absolute top-0 left-0 h-[1.4cqw] w-[38%]"></span>
               <p class="text-ink-400 mt-[14cqw] pl-[6cqw] text-[10cqw] leading-none font-bold whitespace-nowrap">
-                BIENVENIDOS A NUESTRA PÁGINA WEB
+                {T.welcome}
               </p>
               <span class="border-ink-400 text-ink-400 mt-[8cqw] ml-[6cqw] block h-[34cqw] w-[130cqw] border border-dashed"></span>
               <p class="text-ink-400 mt-[6cqw] pl-[6cqw] text-[7cqw] whitespace-nowrap">
-                Somos una empresa líder en el sector con más de 15 años…
+                {T.blurbShort}
               </p>
               <span class="bg-ink-600 absolute inset-x-[6cqw] bottom-[3cqw] h-[3cqw] rounded-full">
                 <span class="bg-ink-400 block h-full w-1/4 rounded-full"></span>
@@ -237,7 +241,7 @@ const NEW_CARDS: { icon: 'target' | 'video' | 'chart'; label: string }[] = [
             <div class="bg-ink-950 absolute inset-0 px-[9cqw]" data-state="good">
               <span class="bg-mint-400 mt-[14cqw] block size-[9cqw] rounded-[2cqw]"></span>
               <p class="font-display mt-[6cqw] text-[12cqw] leading-[1.05] font-extrabold">
-                Todo lo que<br />necesitas,<br /><span class="text-mint-400">a un clic.</span>
+                {T.h[0]}<br />{T.h[1]}<br /><span class="text-mint-400">{T.h[2]}</span>
               </p>
               <span class="bg-ink-700 mt-[6cqw] block h-[2cqw] w-full rounded-full"></span>
               <span class="bg-ink-700 mt-[2.4cqw] block h-[2cqw] w-2/3 rounded-full"></span>

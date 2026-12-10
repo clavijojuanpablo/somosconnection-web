@@ -1,0 +1,129 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHeader from '@components/layout/PageHeader.astro';
+import Lightbox from '@components/ui/Lightbox.astro';
+import ProjectViewer from '@components/ui/ProjectViewer.astro';
+import ProjectCard from '@components/ui/ProjectCard.astro';
+import ReelPlayer from '@components/ia/ReelPlayer.astro';
+import { getPublishedProjects, getActiveCategories, type Project } from '@data/projects';
+import { getLang, pick } from '@/i18n';
+
+const lang = getLang(Astro);
+const PUBLISHED_PROJECTS = getPublishedProjects(lang);
+const ACTIVE_CATEGORIES = getActiveCategories(lang);
+const T = pick(lang, {
+  es: {
+    title: 'Portafolio',
+    description: 'Una selección de trabajos en los que hemos unido diseño, estrategia y ejecución para construir marcas más sólidas y experiencias digitales con impacto.',
+    headTitle: 'Proyectos', highlight: 'Destacados',
+    lead: 'Explora una selección de trabajos en los que hemos unido diseño, estrategia y ejecución para construir marcas más sólidas y experiencias digitales con impacto.',
+  },
+  en: {
+    title: 'Portfolio',
+    description: 'A selection of work where we have brought together design, strategy and execution to build stronger brands and digital experiences with impact.',
+    headTitle: 'Featured', highlight: 'Projects',
+    lead: 'Explore a selection of work where we have brought together design, strategy and execution to build stronger brands and digital experiences with impact.',
+  },
+});
+
+// Con un solo tipo de trabajo, ni filtros ni etiquetas de categoría tendrían sentido
+const mixed = ACTIVE_CATEGORIES.length > 2;
+
+/**
+ * La mezcla por proporción es muy regular, y en una rejilla de 3 columnas eso deja siempre el mismo tipo en
+ * la misma columna (las webs en el centro, los reels a los lados). Para cada fila se elige, de sus tres
+ * rotaciones posibles, la que no repite el tipo de la fila de arriba y menos carga cada columna con un mismo
+ * tipo: así webs, reels y redes pasan por las tres columnas.
+ */
+const COLUMNS = 3;
+const seen: Record<string, number>[] = Array.from({ length: COLUMNS }, () => ({}));
+let above: Project[] = [];
+const ordered: Project[] = [];
+
+for (let start = 0; start < PUBLISHED_PROJECTS.length; start += COLUMNS) {
+  const row = PUBLISHED_PROJECTS.slice(start, start + COLUMNS);
+  let best = row;
+  if (row.length === COLUMNS) {
+    const options = [0, 1, 2].map((shift) => [...row.slice(shift), ...row.slice(0, shift)]);
+    const score = (option: Project[]) =>
+      option.reduce(
+        (sum, project, col) => sum + (above[col]?.category === project.category ? 3 : 0) + (seen[col][project.category] ?? 0),
+        0
+      );
+    best = options.reduce((winner, option) => (score(option) < score(winner) ? option : winner));
+  }
+  best.forEach((project, col) => (seen[col][project.category] = (seen[col][project.category] ?? 0) + 1));
+  above = best;
+  ordered.push(...best);
+}
+---
+
+<BaseLayout
+  title={T.title}
+  description={T.description}
+>
+  <PageHeader
+    eyebrow={T.title}
+    title={T.headTitle}
+    highlight={T.highlight}
+    description={T.lead}
+    breadcrumbs={[{ label: T.title }]}
+  />
+
+  <section class="container-page pb-24 lg:pb-32">
+    {
+      mixed && (
+        <ul class="no-scrollbar -mx-5 mb-10 flex snap-x gap-3 overflow-x-auto px-5 lg:justify-center" data-reveal>
+          {ACTIVE_CATEGORIES.map((category, index) => (
+            <li class="shrink-0 snap-start">
+              <button
+                type="button"
+                class="font-display data-[active]:bg-mint-400 data-[active]:text-ink-950 data-[active]:border-mint-400 border-ink-600 text-ink-200 hover:border-mint-400 hover:text-mint-400 min-h-11 rounded-full border px-5 text-sm font-semibold transition-all duration-300"
+                data-filter={category.id}
+                data-active={index === 0 ? '' : undefined}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                {category.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {/* Todas las portadas son apaisadas (16:10): webs, redes y reels pesan lo mismo y se mezclan en la rejilla */}
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-grid>
+      {
+        ordered.map((project, index) => (
+          <li data-reveal data-category={project.category} style={`--reveal-delay:${(index % 3) * 80}ms`}>
+            <ProjectCard project={project} showTag={mixed} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <Lightbox />
+  <ProjectViewer />
+  <ReelPlayer />
+</BaseLayout>
+
+<script>
+  /** Filtros de la rejilla: ocultan las tarjetas de otras categorías (el Lightbox solo recoge las visibles) */
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-grid] > li');
+
+  filters.forEach((button) =>
+    button.addEventListener('click', () => {
+      const id = button.dataset.filter;
+      filters.forEach((other) => {
+        const active = other === button;
+        other.toggleAttribute('data-active', active);
+        other.setAttribute('aria-pressed', String(active));
+      });
+      items.forEach((item) => {
+        item.hidden = id !== 'todos' && item.dataset.category !== id;
+      });
+    })
+  );
+</script>

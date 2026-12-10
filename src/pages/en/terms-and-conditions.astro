@@ -1,0 +1,138 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import LegalPage from '@components/legal/LegalPage.astro';
+import { CONTACT, SITE } from '@data/site';
+import { LEGAL } from '@data/legal';
+
+// English translation of /terminos-y-condiciones. Keep both texts in step: the Spanish one prevails.
+const { holder } = LEGAL;
+---
+
+<BaseLayout
+  title="Terms and Conditions"
+  description="Terms of use of the Somos Connection website: permitted use, intellectual property, liability and governing law."
+>
+  <LegalPage
+    title="Terms and"
+    highlight="Conditions"
+    description="The basic rules for using this website, explained without small print."
+    breadcrumbLabel="Terms and Conditions"
+    other={{ label: 'Privacy Policy', href: '/politica-de-privacidad' }}
+  >
+    <p>
+      These terms govern access to and use of the website {SITE.url.replace('https://', '')} (“the site”). By browsing it
+      or using any of its features, you accept what is set out below. If you do not agree, please do not use it.
+    </p>
+
+    <h2 id="owner">1. Who we are</h2>
+    <p>In compliance with article 10 of Spanish Law 34/2002 (LSSI-CE), we inform you that the owner of the site is:</p>
+    <ul>
+      <li><strong>Owner:</strong> {holder.legalName || holder.name}</li>
+      {holder.taxId && <li><strong>Tax ID (NIF/CIF):</strong> {holder.taxId}</li>}
+      {holder.registry && <li><strong>Registry:</strong> {holder.registry}</li>}
+      <li><strong>Address:</strong> {CONTACT.address}</li>
+      <li><strong>Email:</strong> <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+      <li><strong>Phone:</strong> <a href={`tel:${CONTACT.phoneHref}`}>{CONTACT.phone}</a></li>
+    </ul>
+
+    <h2 id="purpose">2. Purpose of the site</h2>
+    <p>
+      The site presents {SITE.name}, a digital marketing agency, and contains information about our services, our team, our
+      portfolio and our blog. It also offers a form so you can get in touch with us. Browsing the site is free of charge.
+    </p>
+
+    <h2 id="services">3. Information about our services</h2>
+    <p>
+      The service pages (social media, web design, branding, artificial intelligence and accessibility) describe what we do
+      for information purposes. <strong>They are not a binding offer or a quote.</strong> Any service is hired separately,
+      through a proposal or contract setting out the scope, timelines, price and applicable conditions, which will prevail
+      over anything said on the site.
+    </p>
+    <p>
+      The examples, simulations and visual demonstrations you will see on the site (such as mockups, test chats, sample
+      reports or example conversations) are illustrative and do not correspond to real clients. The results of each project
+      depend on many factors and cannot be guaranteed in advance.
+    </p>
+
+    <h2 id="use">4. Use of the site</h2>
+    <p>You agree to use the site lawfully and respectfully. In particular, you agree not to:</p>
+    <ul>
+      <li>use it for illegal or fraudulent purposes or in bad faith;</li>
+      <li>attempt to access its systems without permission, or damage, overload or disable its operation;</li>
+      <li>send spam, unsolicited advertising or unlawful, offensive or infringing content through the form;</li>
+      <li>impersonate another person or provide false information;</li>
+      <li>extract the site’s content in bulk or by automated means without our permission.</li>
+    </ul>
+    <p>We may block access for, or ignore messages from, anyone who breaks these rules.</p>
+
+    <h2 id="intellectual-property">5. Intellectual and industrial property</h2>
+    <p>
+      The texts, design, code, logos, images, videos and other content of the site belong to {SITE.name} or are used under
+      licence or with the permission of their owners, and are protected by intellectual and industrial property law. The
+      client logos and work shown on the site belong to their respective owners and are displayed for reference purposes.
+    </p>
+    <p>
+      You may share links to our pages and quote short excerpts from our blog, provided you credit the source and link to the
+      original content. Any other reproduction, distribution, public communication or transformation of the content requires
+      our prior written permission.
+    </p>
+
+    <h2 id="accessibility">6. Accessibility of the site</h2>
+    <p>
+      We take seriously that everyone should be able to use the site. It includes an accessibility settings panel (text size,
+      contrast, spacing, read aloud and more) as a complementary aid, and we keep working to improve its accessibility. We
+      cannot guarantee that there are no faults at all. If you find a barrier or have trouble using something, write to us at
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> and we will fix it or give you the information another way.
+    </p>
+
+    <h2 id="links">7. Third-party links and content</h2>
+    <p>
+      The site contains links to third-party pages (such as our social networks) and loads content from other services (such
+      as the map and the showreel video). We do not control those sites or their content, and we are not responsible for them
+      or their policies. Their use is governed by each service’s terms.
+    </p>
+    <p>
+      You may link to our site provided you do not suggest a relationship, endorsement or sponsorship that does not exist, and
+      you do not do so from pages with unlawful or offensive content or content contrary to public order.
+    </p>
+
+    <h2 id="liability">8. Liability</h2>
+    <p>
+      We do our best to keep the information on the site accurate and up to date, but it may contain errors or omissions and
+      we offer it for general information purposes: it is no substitute for the professional advice (legal, tax or other)
+      that each case may need. Nor do we guarantee that the site will always be available or free of faults or harmful
+      elements.
+    </p>
+    <p>
+      To the extent permitted by law, {SITE.name} is not liable for damage arising from the use of the site or the inability
+      to use it, except in cases of wilful misconduct or gross negligence. Nothing here limits the rights that the law grants
+      to consumers and users, or any liability that cannot be legally excluded.
+    </p>
+
+    <h2 id="personal-data">9. Data protection</h2>
+    <p>
+      We process your personal data as explained in our <a href="/en/privacy-policy">Privacy Policy</a>, which forms part of
+      these terms.
+    </p>
+
+    <h2 id="changes">10. Changes to these terms and to the site</h2>
+    <p>
+      We may change these terms, as well as the content and operation of the site, when we consider it necessary or the law
+      requires it. Changes apply from publication, with the review date shown at the top. We recommend checking this page from
+      time to time.
+    </p>
+
+    <h2 id="governing-law">11. Governing law and jurisdiction</h2>
+    <p>
+      These terms are governed by Spanish law. For any dispute, the parties submit to the courts of the place where
+      {SITE.name} is domiciled ({CONTACT.locality}, {CONTACT.region}), unless the law establishes another mandatory
+      jurisdiction; in particular, if you are a consumer or user, you may go to the courts of your place of residence.
+    </p>
+
+    <h2 id="contact">12. Contact</h2>
+    <p>
+      For any questions about these terms, write to us at <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> or call us
+      on <a href={`tel:${CONTACT.phoneHref}`}>{CONTACT.phone}</a>.
+    </p>
+  </LegalPage>
+</BaseLayout>

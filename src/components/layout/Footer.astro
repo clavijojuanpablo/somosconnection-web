@@ -2,13 +2,34 @@
 import Logo from '@components/ui/Logo.astro';
 import Icon from '@components/ui/Icon.astro';
 import { NAV_LINKS, LEGAL_LINKS, SOCIALS } from '@data/site';
-import { SERVICES } from '@data/services';
+import { getServices } from '@data/services';
+import { getLang, localize, pick } from '@/i18n';
 
+const lang = getLang(Astro);
+const SERVICES = getServices(lang);
 const year = new Date().getFullYear();
+const T = pick(lang, {
+  es: {
+    contact: 'Contacto',
+    nav: 'Navegación del pie de página',
+    services: 'Servicios',
+    about: 'Somos una agencia de marketing digital que te ayuda a crecer, a ser visible y a encontrar nuevos clientes potenciales.',
+    newTab: 'se abre en una pestaña nueva',
+    rights: 'Copyright © Todos los derechos reservados',
+  },
+  en: {
+    contact: 'Contact',
+    nav: 'Footer navigation',
+    services: 'Services',
+    about: 'We are a digital marketing agency that helps you grow, get seen and find new potential customers.',
+    newTab: 'opens in a new tab',
+    rights: 'Copyright © All rights reserved',
+  },
+});
 
 // El footer repite la navegación pero con Contacto al final (como la referencia)
-const footerNav = [...NAV_LINKS.filter((l) => l.href !== '/servicios'), {
-  label: 'Contacto',
+const footerNav = [...NAV_LINKS[lang].filter((l) => l.href !== '/servicios'), {
+  label: T.contact,
   href: '/contacto',
 }];
 ---
@@ -23,15 +44,15 @@ const footerNav = [...NAV_LINKS.filter((l) => l.href !== '/servicios'), {
 
   <div class="container-page relative py-20">
     <div class="flex flex-col items-center text-center">
-      <Logo layout="stacked" />
+      <Logo layout="stacked" href={localize('/', lang)} />
 
-      <nav class="mt-10" aria-label="Navegación del pie de página">
+      <nav class="mt-10" aria-label={T.nav}>
         <ul class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
           {
             footerNav.map((link) => (
               <li>
                 <a
-                  href={link.href}
+                  href={localize(link.href, lang)}
                   class="font-display text-mint-400 hover:text-mint-200 text-[15px] font-semibold transition-colors"
                 >
                   {link.label}
@@ -43,17 +64,16 @@ const footerNav = [...NAV_LINKS.filter((l) => l.href !== '/servicios'), {
       </nav>
 
       <p class="text-ink-200 mt-8 max-w-lg leading-relaxed">
-        Somos una agencia de marketing digital que te ayuda a crecer, a ser visible y a encontrar
-        nuevos clientes potenciales.
+        {T.about}
       </p>
 
-      <nav class="mt-8" aria-label="Servicios">
+      <nav class="mt-8" aria-label={T.services}>
         <ul class="flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
           {
             SERVICES.map((service) => (
               <li>
                 <a
-                  href={`/servicios/${service.slug}`}
+                  href={localize(`/servicios/${service.slug}`, lang)}
                   class="font-display text-mint-400 hover:text-mint-200 text-[15px] font-semibold transition-colors"
                 >
                   {service.title}
@@ -73,7 +93,7 @@ const footerNav = [...NAV_LINKS.filter((l) => l.href !== '/servicios'), {
                 target="_blank"
                 rel="noopener noreferrer"
                 class="text-ink-100 hover:text-mint-400 block transition-all duration-300 hover:-translate-y-0.5"
-                aria-label={`${social.name} (se abre en una pestaña nueva)`}
+                aria-label={`${social.name} (${T.newTab})`}
               >
                 <Icon name={social.icon} size={22} />
               </a>
@@ -88,17 +108,17 @@ const footerNav = [...NAV_LINKS.filter((l) => l.href !== '/servicios'), {
     <div
       class="container-page text-ink-400 flex flex-col items-center justify-between gap-4 py-6 text-sm sm:flex-row"
     >
-      <p>Copyright © Todos los derechos reservados | {year}</p>
+      <p>{T.rights} | {year}</p>
 
       <ul class="flex items-center gap-4">
         {
-          LEGAL_LINKS.map((link, index) => (
+          LEGAL_LINKS[lang].map((link, index) => (
             <>
               {index > 0 && (
                 <li class="bg-ink-600 h-4 w-px" role="separator" aria-hidden="true" />
               )}
               <li>
-                <a href={link.href} class="hover:text-mint-400 transition-colors">
+                <a href={localize(link.href, lang)} class="hover:text-mint-400 transition-colors">
                   {link.label}
                 </a>
               </li>

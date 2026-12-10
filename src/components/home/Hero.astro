@@ -2,6 +2,22 @@
 import { Image } from 'astro:assets';
 import Icon from '@components/ui/Icon.astro';
 import heroImage from '@assets/images/hero-women.webp';
+import { getLang, pick } from '@/i18n';
+
+const T = pick(getLang(Astro), {
+  es: {
+    eyebrow: 'Agencia de Marketing Digital',
+    line1: 'Somos lo que', line2: 'tu negocio', line3: 'necesita',
+    lead: 'Somos una agencia de marketing digital que combina gestión de redes, desarrollo web, branding e inteligencia artificial para que tu negocio se vea mejor, llegue más lejos y venda más.',
+    play: 'Reproducir el demo reel de Somos Connection', interested: '¿Te interesa?',
+  },
+  en: {
+    eyebrow: 'Digital Marketing Agency',
+    line1: 'We are what', line2: 'your business', line3: 'needs',
+    lead: 'We are a digital marketing agency combining social media management, web development, branding and artificial intelligence so your business looks better, reaches further and sells more.',
+    play: 'Play the Somos Connection demo reel', interested: 'Curious?',
+  },
+});
 ---
 
 <section class="relative flex min-h-dvh items-center overflow-hidden pt-28 pb-20 lg:pt-24">
@@ -56,7 +72,7 @@ import heroImage from '@assets/images/hero-women.webp';
         class="font-display text-mint-400 text-sm font-semibold tracking-[0.28em] uppercase sm:text-base"
         data-reveal
       >
-        Agencia de Marketing Digital
+        {T.eyebrow}
       </p>
 
       <h1
@@ -64,9 +80,9 @@ import heroImage from '@assets/images/hero-women.webp';
         data-reveal
         style="--reveal-delay:100ms"
       >
-        Somos lo que<br />
-        <span class="text-mint-400">tu negocio</span><br />
-        necesita
+        {T.line1}<br />
+        <span class="text-mint-400">{T.line2}</span><br />
+        {T.line3}
       </h1>
 
       <span
@@ -80,9 +96,7 @@ import heroImage from '@assets/images/hero-women.webp';
         data-reveal
         style="--reveal-delay:240ms"
       >
-        Somos una agencia de marketing digital que combina gestión de redes, desarrollo web,
-        branding e inteligencia artificial para que tu negocio se vea mejor, llegue más lejos y
-        venda más.
+        {T.lead}
       </p>
 
       <!-- Disparador del demo reel -->
@@ -91,7 +105,7 @@ import heroImage from '@assets/images/hero-women.webp';
           type="button"
           class="group bg-mint-400 text-ink-950 focus-visible:outline-mint-400 relative grid size-[74px] shrink-0 place-items-center rounded-full transition-transform duration-300 hover:scale-105"
           data-open-reel
-          aria-label="Reproducir el demo reel de Somos Connection"
+          aria-label={T.play}
         >
           <!-- Pulso: puramente decorativo -->
           <span
@@ -101,7 +115,7 @@ import heroImage from '@assets/images/hero-women.webp';
         </button>
 
         <div>
-          <p class="font-display text-base font-bold">¿Te interesa?</p>
+          <p class="font-display text-base font-bold">{T.interested}</p>
           <span class="bg-ink-600 my-2 block h-px w-32" aria-hidden="true"></span>
           <p class="text-mint-400 text-[15px]">Demo Reel</p>
         </div>

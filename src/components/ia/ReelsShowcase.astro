@@ -3,7 +3,8 @@ import { Image } from 'astro:assets';
 import SectionHeading from '@components/ui/SectionHeading.astro';
 import ReelPlayer from '@components/ia/ReelPlayer.astro';
 import Icon from '@components/ui/Icon.astro';
-import { IA_VIDEOS, formatDuration } from '@data/ia-videos';
+import { IA_VIDEOS, formatDuration, videoText } from '@data/ia-videos';
+import { getLang, pick } from '@/i18n';
 
 /**
  * Sección «Reels creados con IA» de la página del servicio: una tira de portadas verticales.
@@ -20,9 +21,15 @@ interface Props {
 }
 
 const { eyebrow, title, highlight, description } = Astro.props;
+const lang = getLang(Astro);
+const VIDEOS = IA_VIDEOS.map((video) => ({ ...video, ...videoText(video, lang) }));
+const T = pick(lang, {
+  es: { section: 'Reels creados con IA', prev: 'Reels anteriores', next: 'Reels siguientes', track: 'Reels. Usa las flechas del teclado para desplazarte.', watch: 'Ver el reel' },
+  en: { section: 'Reels created with AI', prev: 'Previous reels', next: 'Next reels', track: 'Reels. Use the arrow keys to scroll.', watch: 'Watch the reel' },
+});
 ---
 
-<section id="reels" class="relative py-20 lg:py-28" aria-label="Reels creados con IA">
+<section id="reels" class="relative py-20 lg:py-28" aria-label={T.section}>
   <div class="container-page flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
     <SectionHeading {eyebrow} {title} {highlight} {description} align="left" />
 
@@ -30,7 +37,7 @@ const { eyebrow, title, highlight, description } = Astro.props;
       <button
         type="button"
         class="text-ink-100 hover:bg-mint-400 hover:text-ink-950 grid size-12 place-items-center rounded-full ring-1 ring-white/15 transition-colors ring-inset disabled:pointer-events-none disabled:opacity-30"
-        aria-label="Reels anteriores"
+        aria-label={T.prev}
         data-reels-prev
       >
         <Icon name="chevronLeft" size={20} />
@@ -38,7 +45,7 @@ const { eyebrow, title, highlight, description } = Astro.props;
       <button
         type="button"
         class="text-ink-100 hover:bg-mint-400 hover:text-ink-950 grid size-12 place-items-center rounded-full ring-1 ring-white/15 transition-colors ring-inset disabled:pointer-events-none disabled:opacity-30"
-        aria-label="Reels siguientes"
+        aria-label={T.next}
         data-reels-next
       >
         <Icon name="chevronRight" size={20} />
@@ -49,18 +56,18 @@ const { eyebrow, title, highlight, description } = Astro.props;
   <ul
     class="no-scrollbar mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-2 [scroll-padding-inline:1.25rem] md:px-8 md:[scroll-padding-inline:2rem] lg:mt-14 xl:px-[max(2rem,calc((100vw-80rem)/2+2rem))] xl:[scroll-padding-inline:max(2rem,calc((100vw-80rem)/2+2rem))]"
     tabindex="0"
-    aria-label="Reels. Usa las flechas del teclado para desplazarte."
+    aria-label={T.track}
     data-reels-track
   >
     {
-      IA_VIDEOS.map((video, index) => (
+      VIDEOS.map((video, index) => (
         <li class="w-[13.5rem] shrink-0 snap-start sm:w-[15.5rem] lg:w-[16.5rem]" data-reveal style={`--reveal-delay:${Math.min(index, 4) * 70}ms`}>
           <button
             type="button"
             class="group bg-ink-800 relative block w-full overflow-hidden text-left"
             data-reel-open={video.slug}
             aria-haspopup="dialog"
-            aria-label={`Ver el reel ${video.title}, ${video.category}, ${formatDuration(video.duration)}`}
+            aria-label={`${T.watch} ${video.title}, ${video.category}, ${formatDuration(video.duration)}`}
           >
             <Image
               src={video.poster}

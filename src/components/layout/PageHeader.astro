@@ -1,6 +1,7 @@
 ---
 import Icon from '@components/ui/Icon.astro';
 import { SITE } from '@data/site';
+import { getLang, localize, pick } from '@/i18n';
 
 interface Props {
   eyebrow?: string;
@@ -15,6 +16,9 @@ interface Props {
 
 const { eyebrow, title, highlight, description, breadcrumbs = [], align = 'left' } = Astro.props;
 const isCenter = align === 'center';
+const lang = getLang(Astro);
+const home = localize('/', lang);
+const T = pick(lang, { es: { trail: 'Ruta de navegación', home: 'Inicio' }, en: { trail: 'Breadcrumb', home: 'Home' } });
 ---
 
 <section class="relative isolate overflow-hidden py-20 lg:py-28">
@@ -32,11 +36,11 @@ const isCenter = align === 'center';
   >
     {
       breadcrumbs.length > 0 && !isCenter && (
-        <nav aria-label="Ruta de navegación">
+        <nav aria-label={T.trail}>
           <ol class="text-ink-400 flex flex-wrap items-center gap-2 text-sm">
             <li>
-              <a href="/" class="hover:text-mint-400 transition-colors">
-                Inicio
+              <a href={home} class="hover:text-mint-400 transition-colors">
+                {T.home}
               </a>
             </li>
             {breadcrumbs.map((crumb) => (
@@ -87,11 +91,11 @@ const isCenter = align === 'center';
 
     {
       breadcrumbs.length > 0 && isCenter && (
-        <nav class="mt-6" aria-label="Ruta de navegación">
+        <nav class="mt-6" aria-label={T.trail}>
           <ol class="text-ink-400 flex flex-wrap items-center justify-center gap-2 text-sm">
             <li>
-              <a href="/" class="text-mint-400 hover:text-mint-300 transition-colors">
-                Inicio
+              <a href={home} class="text-mint-400 hover:text-mint-300 transition-colors">
+                {T.home}
               </a>
             </li>
             {breadcrumbs.map((crumb) => (
@@ -131,7 +135,7 @@ const isCenter = align === 'center';
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE.url },
+          { '@type': 'ListItem', position: 1, name: T.home, item: new URL(home, SITE.url).href },
           ...breadcrumbs.map((crumb, index) => ({
             '@type': 'ListItem',
             position: index + 2,

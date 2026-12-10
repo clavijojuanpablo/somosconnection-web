@@ -1,3 +1,5 @@
+import type { Lang } from '@/i18n';
+
 export interface Testimonial {
   quote: string;
   name: string;
@@ -41,3 +43,23 @@ export const TESTIMONIALS: Testimonial[] = [
     avatar: '/avatares/avatar-04.svg',
   },
 ];
+
+/** Los mismos testimonios en inglés (traducción nuestra; los originales son en español) */
+const TEXT_EN: Pick<Testimonial, 'quote' | 'role'>[] = [
+  { quote: 'A very professional team. They understood our brand from the very first moment.', role: 'Operations Manager' },
+  {
+    quote: 'We went from a website that did not sell to receiving enquiries every week. The change was immediate.',
+    role: 'Founder, Zoé Fisioterapia',
+  },
+  {
+    quote: 'They guided us through the whole accessibility process. Today we comply with the regulations and our customers notice.',
+    role: 'Chief Technology Officer',
+  },
+  {
+    quote: 'AI automation saved us more than twenty hours a month. It was the best investment of the year.',
+    role: 'Head of Marketing',
+  },
+];
+
+export const getTestimonials = (lang: Lang): Testimonial[] =>
+  lang === 'en' ? TESTIMONIALS.map((item, index) => ({ ...item, ...TEXT_EN[index] })) : TESTIMONIALS;

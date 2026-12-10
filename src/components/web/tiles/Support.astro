@@ -6,10 +6,15 @@ import Icon from '@components/ui/Icon.astro';
  * cliente pide un cambio y contestan que ya está hecho. Es el «no
  * desaparecemos después de entregar» de la web original, en forma de chat.
  */
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { msgs: ['¿Podéis cambiar el banner de la home por el de la campaña?', 'Hecho. Ya está online.', 'Perfecto, gracias.'] },
+  en: { msgs: ['Could you swap the home page banner for the campaign one?', 'Done. It is live now.', 'Perfect, thanks.'] },
+});
 const MESSAGES = [
-  { from: 'client', text: '¿Podéis cambiar el banner de la home por el de la campaña?' },
-  { from: 'agency', text: 'Hecho. Ya está online.' },
-  { from: 'client', text: 'Perfecto, gracias.' },
+  { from: 'client', text: T.msgs[0] },
+  { from: 'agency', text: T.msgs[1] },
+  { from: 'client', text: T.msgs[2] },
 ] as const;
 ---
 

@@ -2,7 +2,12 @@
 import { getImage } from 'astro:assets';
 import Icon from '@components/ui/Icon.astro';
 import statsImage from '@assets/images/stats-bg.webp';
-import { STATS } from '@data/stats';
+import { getStats } from '@data/stats';
+import { getLang } from '@/i18n';
+
+const lang = getLang(Astro);
+const STATS = getStats(lang);
+const label = lang === 'en' ? 'Somos Connection in numbers' : 'Somos Connection en cifras';
 
 // getImage optimiza la imagen aunque se use como background-image en CSS
 const bgDesktop = await getImage({ src: statsImage, width: 1920, format: 'webp', quality: 72 });
@@ -12,7 +17,7 @@ const bgMobile = await getImage({ src: statsImage, width: 900, format: 'webp', q
 <section
   class="stats relative isolate overflow-hidden py-20 lg:py-24"
   style={`--bg-desktop:url(${bgDesktop.src}); --bg-mobile:url(${bgMobile.src});`}
-  aria-label="Somos Connection en cifras"
+  aria-label={label}
 >
   <!-- Capa de imagen fija: el contenido baja, el fondo no -->
   <div class="stats__bg bg-parallax absolute inset-0 -z-10" aria-hidden="true"></div>

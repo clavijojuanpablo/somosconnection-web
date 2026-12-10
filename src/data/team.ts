@@ -1,3 +1,4 @@
+import type { Lang } from '@/i18n';
 import monica from '@assets/images/equipo/monica.webp';
 import isabel from '@assets/images/equipo/isabel.webp';
 import alejandro from '@assets/images/equipo/alejandro.webp';
@@ -58,3 +59,15 @@ export const TEAM: TeamMember[] = [
     linkedin: '', // TODO: perfil de LinkedIn
   },
 ];
+
+/** Cargo y frase de cada persona en inglés, en el mismo orden que TEAM */
+const TEXT_EN: Pick<TeamMember, 'role' | 'bio'>[] = [
+  { role: 'CEO', bio: 'Leads the SOMOS vision and guides every project.' },
+  { role: 'Head of Sales', bio: 'Connects with clients and turns ideas into new opportunities.' },
+  { role: 'Artificial Intelligence', bio: 'Builds AI solutions and innovative visual content.' },
+  { role: 'Designer and Brand', bio: 'Creates strategies and content to boost brands.' },
+  { role: 'Web Development', bio: 'Builds custom web applications and websites.' },
+];
+
+export const getTeam = (lang: Lang): TeamMember[] =>
+  lang === 'en' ? TEAM.map((member, index) => ({ ...member, ...TEXT_EN[index] })) : TEAM;

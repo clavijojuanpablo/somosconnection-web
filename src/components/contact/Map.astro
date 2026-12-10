@@ -1,5 +1,11 @@
 ---
 import { CONTACT, SITE } from '@data/site';
+import { getLang, pick } from '@/i18n';
+
+const T = pick(getLang(Astro), {
+  es: { section: `Ubicación de ${SITE.name}`, map: `Mapa con la ubicación de ${SITE.name} en ${CONTACT.addressShort}`, hint: 'Haz clic para mover el mapa' },
+  en: { section: `${SITE.name} location`, map: `Map showing the location of ${SITE.name} at ${CONTACT.addressShort}`, hint: 'Click to move the map' },
+});
 
 /**
  * Mapa de la oficina: banda a sangre, sin texto ni botones encima.
@@ -39,11 +45,11 @@ const bbox = [
 const embedSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${CONTACT.latitude},${CONTACT.longitude}`;
 ---
 
-<section id="mapa" class="map w-full" aria-label={`Ubicación de ${SITE.name}`}>
+<section id="mapa" class="map w-full" aria-label={T.section}>
   <div class="map__frame relative" data-map>
     <iframe
       src={embedSrc}
-      title={`Mapa con la ubicación de ${SITE.name} en ${CONTACT.addressShort}`}
+      title={T.map}
       width="1600"
       height="440"
       loading="lazy"
@@ -59,7 +65,7 @@ const embedSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&l
       <span
         class="map__hint font-display bg-ink-950/85 text-ink-100 pointer-events-none rounded-full px-5 py-2.5 text-sm font-medium opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100"
       >
-        Haz clic para mover el mapa
+        {T.hint}
       </span>
     </div>
   </div>

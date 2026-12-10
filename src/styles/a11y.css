@@ -281,10 +281,10 @@ html[data-a11y-stop='1'] .wipe__b {
   clip-path: inset(0 0 0 0) !important;
 }
 html[data-a11y-stop='1'] :is(.seo__typed) {
-  width: 26ch !important;
+  width: calc(var(--n, 26) * 1ch) !important;
 }
 html[data-a11y-stop='1'] .panel__text {
-  width: 21ch !important;
+  width: calc(var(--n, 21) * 1ch) !important;
 }
 html[data-a11y-stop='1'] .seo__row {
   translate: 0 calc(var(--to) * var(--step)) !important;

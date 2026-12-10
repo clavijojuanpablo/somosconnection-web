@@ -1,0 +1,17 @@
+---
+import { MARK_PATHS, MARK_VIEWBOX } from './brand-mark';
+
+/**
+ * El colibrí de Somos Connection solo, sin el logotipo. Hereda el color (`currentColor`), así que se
+ * tiñe con una clase de texto. Es decorativo: quien lo use pone el nombre de la marca en texto al lado.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg viewBox={MARK_VIEWBOX} class={className} fill="currentColor" aria-hidden="true" focusable="false">
+  {MARK_PATHS.map((d) => <path d={d} />)}
+</svg>

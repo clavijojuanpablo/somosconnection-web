@@ -2,7 +2,23 @@
 import SectionHeading from '@components/ui/SectionHeading.astro';
 import Icon from '@components/ui/Icon.astro';
 import Aurora from '@components/ui/Aurora.astro';
-import { SERVICES } from '@data/services';
+import { getServices } from '@data/services';
+import { getLang, localize, pick } from '@/i18n';
+
+const lang = getLang(Astro);
+const SERVICES = getServices(lang);
+const T = pick(lang, {
+  es: {
+    eyebrow: '¿Qué Podemos Hacer?', title: 'NUESTROS', highlight: 'SERVICIOS',
+    description: 'No creemos en soluciones genéricas. En SOMOS CONNECTION combinamos estrategia, creatividad y tecnología para ayudarte a construir una presencia digital sólida, atractiva y rentable.',
+    more: 'Ver servicio',
+  },
+  en: {
+    eyebrow: 'What Can We Do?', title: 'OUR', highlight: 'SERVICES',
+    description: 'We do not believe in one-size-fits-all solutions. At SOMOS CONNECTION we combine strategy, creativity and technology to help you build a solid, attractive and profitable digital presence.',
+    more: 'See service',
+  },
+});
 
 /**
  * Bento de 12 columnas en escritorio: anchos distintos para romper la rejilla de cajas iguales
@@ -17,10 +33,10 @@ const SPAN = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-4', 'lg:col-span-4'
 
   <div class="container-page">
     <SectionHeading
-      eyebrow="¿Qué Podemos Hacer?"
-      title="NUESTROS"
-      highlight="SERVICIOS"
-      description="No creemos en soluciones genéricas. En SOMOS CONNECTION combinamos estrategia, creatividad y tecnología para ayudarte a construir una presencia digital sólida, atractiva y rentable."
+      eyebrow={T.eyebrow}
+      title={T.title}
+      highlight={T.highlight}
+      description={T.description}
     />
 
     <ul class="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:mt-20 lg:grid-cols-12 lg:gap-5">
@@ -32,7 +48,7 @@ const SPAN = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-4', 'lg:col-span-4'
             style={`--reveal-delay:${(index % 3) * 90}ms`}
           >
             <a
-              href={`/servicios/${service.slug}`}
+              href={localize(`/servicios/${service.slug}`, lang)}
               data-n={String(index + 1).padStart(2, '0')}
               class:list={[
                 'service group relative isolate flex h-full min-h-[17rem] flex-col justify-between gap-10 overflow-hidden p-7 transition-all duration-500 ease-[var(--ease-out-expo)] lg:min-h-[19rem] lg:p-10',
@@ -59,7 +75,7 @@ const SPAN = ['lg:col-span-7', 'lg:col-span-5', 'lg:col-span-4', 'lg:col-span-4'
                 </p>
 
                 <span class="text-mint-400 mt-6 inline-flex items-center gap-2 text-sm font-semibold">
-                  Ver servicio
+                  {T.more}
                   <Icon
                     name="arrowRight"
                     size={16}

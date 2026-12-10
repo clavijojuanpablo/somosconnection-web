@@ -1,20 +1,21 @@
 # BACKLOG
 
 Lo que falta, lo que hay que confirmar con el cliente y las ideas que aún no vamos a desarrollar.
-Estado general en `ESTADO.md`. Última revisión: **18 nov 2026**.
+Estado general en `ESTADO.md`. Última revisión: **10 dic 2026**.
 
 Convención: `[ ]` pendiente · `[x]` hecho (déjalo una sesión y bórralo) · 🔴 bloquea publicar · 🟡 mejora clara · ⚪ puede esperar.
 
 ## 1. Antes de publicar (🔴)
 
-- [ ] 🔴 **Activar el formulario de contacto.** Los mensajes van a `juan.clavijo@somosconnection.com` por FormSubmit.
-  La primera prueba real (18 nov) dejó el formulario pendiente de activación: hay que abrir el correo de
-  FormSubmit en esa bandeja (mirar también spam) y pulsar «Activate Form». Después, enviar un mensaje desde
-  la web y comprobar que llega. Luego cambiar el correo de la URL de `FORM_ENDPOINT` (`site.ts`) por el código
-  alfanumérico que da FormSubmit, para que el correo no quede en el HTML.
+- [ ] 🔴 **Poner en marcha el formulario en Hostinger.** Ya no usa FormSubmit: `public/api/contacto.php` envía con
+  `mail()` a `juan.clavijo@somosconnection.com`. Antes de probar: (1) crear en Hostinger el buzón remitente
+  `web@somosconnection.com` (`FORM_FROM` en el PHP) o cambiarlo por uno que exista; (2) si el correo del dominio no
+  está en Hostinger, añadir `include:_spf.mail.hostinger.com` al SPF; (3) PHP 8 o superior en el panel. Después,
+  enviar un mensaje desde la web publicada (es y en) y comprobar que llega y que no cae en spam.
 - [ ] 🔴 **Datos fiscales del titular** en `data/legal.ts` (razón social, NIF/CIF, registro mercantil). La LSSI-CE los exige.
 - [ ] 🔴 **Revisión legal** de política de privacidad y términos por un abogado.
-- [ ] 🔴 **Firmar el contrato de encargado (art. 28 RGPD) con FormSubmit** y revisar su tratamiento fuera del EEE.
+- [ ] 🔴 **Contrato de encargado (art. 28 RGPD) con Hostinger** (alojamiento y formulario): revisar que esté aceptado en sus condiciones y dónde trata los datos.
+- [ ] 🔴 **Commit `6791252` con `Co-Authored-By: Claude`.** La regla del dueño lo prohíbe; quitarlo exige reescribir historia y `push --force`. Decidir si se hace.
 - [ ] 🔴 **Confirmar permiso** para mostrar a la persona real de «Cambio de personajes» (reel).
 - [ ] 🔴 **Verificar o quitar las cifras sin fuente** (ver «Por confirmar con el cliente» abajo): métricas de los heros, ADA, 96 % de webs.
 - [ ] 🔴 **Retirar de `/servicios/accesibilidad` lo que no es cierto aún**: «se instala con una línea de código» (no hay build distribuible) y «WCAG 2.2 AA» sin auditoría externa.
@@ -29,24 +30,22 @@ Convención: `[ ]` pendiente · `[x]` hecho (déjalo una sesión y bórralo) · 
 - [ ] 🟡 Retrato y LinkedIn de Juan Pablo y LinkedIn del equipo en `/nosotros`.
 - [ ] 🟡 Dirección con número de portal en `CONTACT` (afina el mapa y el JSON-LD).
 - [ ] 🟡 Testimonios reales, etiquetados por servicio.
-- [ ] ⚪ Vídeo del demo reel real (`DEMO_REEL.youtubeId` es de ejemplo) y colibrí de fondo en `/nosotros`.
+- [ ] 🟡 **Revisar las traducciones al inglés** (todo salvo el blog): las hicimos nosotros. Cuidado especial con los legales (inglés de Reino Unido; la versión española prevalece y así se avisa) y con las cifras, que viven duplicadas en `service-pages/<slug>.ts` y `service-pages/en/<slug>.ts`.
+- [ ] ⚪ Colibrí de fondo en `/nosotros`.
 
 ## 3. Verificación técnica (🟡)
 
 - [ ] 🟡 Probar el widget de accesibilidad con NVDA / VoiceOver y solo teclado en Firefox y Safari (solo se ha probado en Chromium).
 - [ ] 🟡 «Pausar animaciones» no detiene el autoplay de los testimonios de la home.
-- [ ] ⚪ Redirecciones: `public/_redirects` solo vale en Netlify / Cloudflare Pages; traducir a la sintaxis del hosting definitivo.
+- [ ] 🟡 Comprobar en Hostinger el `public/.htaccess` (301 del blog, 404, HTTPS y sin www). Si se cambia `_redirects`, regenerar su bloque de redirecciones.
 - [ ] ⚪ Los vídeos de IA (66 MB) están en el propio proyecto; moverlos a un CDN o bucket cambiando `VIDEO_BASE` en `ia-videos.ts`.
 
 ## 3b. Anotado por el usuario el 18 nov 2026 (para después)
 
-- [ ] 🟡 **Formulario funcionando bien y mejor UX:** activar FormSubmit y confirmar la entrega real (ver §1); añadir loaders / estado de carga, confirmación más visible, errores por campo y demás detalles de experiencia.
-- [ ] 🟡 **Demo reel en el inicio:** poner el vídeo real (`DEMO_REEL` en `site.ts` es de ejemplo; el modal ya crea el iframe solo al abrir).
-- [ ] 🔴 **Bug: el menú tapa el widget de accesibilidad.** Revisar el apilado (`z-index`) entre el header / menú desplegado y el botón y panel fijos del widget (abajo a la izquierda), en escritorio y móvil.
+- [ ] 🟡 **Formulario, mejor UX:** confirmar la entrega real (ver §1); añadir loaders / estado de carga, confirmación más visible, errores por campo y demás detalles de experiencia.
 - [ ] 🟡 **Vídeos en un CDN** para aligerar el deploy: hoy `public/video/ia` pesa 66 MB; cambiar `VIDEO_BASE` en `ia-videos.ts` (ver también §3).
 - [ ] 🟡 **Responsividad y detalles:** pasada completa por móvil y tablet de todas las páginas, pulir lo que salga.
 - [ ] ⚪ **Chatbot** en la web (idea sin definir: alcance, proveedor, coste y qué datos trata; si es un tercero, actualizar la política de privacidad).
-- [ ] ⚪ **Multiidioma** (hoy el sitio es solo en español; decidir idiomas, rutas `/en/…`, `hreflang` y qué se traduce: blog, legales y datos de `src/data`).
 
 ## 3c. Plan de imágenes con Higgsfield (anotado el 18 nov 2026)
 
@@ -62,7 +61,8 @@ Convención: `[ ]` pendiente · `[x]` hecho (déjalo una sesión y bórralo) · 
 - Atribuir las métricas de los heros a casos con nombre.
 - Analítica respetuosa con la privacidad (si se añade, actualizar la política, apartados 5 y 7, y valorar banner de consentimiento).
 - Distribuir de verdad el widget de accesibilidad como un script instalable en webs de clientes (hoy solo vive en esta web).
-- Respaldo del formulario: guardar los mensajes en un servicio propio si FormSubmit falla o cambia de condiciones.
+- Respaldo del formulario: guardar también los mensajes (no solo enviarlos por correo) por si `mail()` falla.
+- Traducir el blog al inglés (hoy las páginas inglesas enlazan al blog en español con la marca «ES»).
 - Reemplazar las capturas antiguas del portafolio por capturas en vivo con `scripts/capturar-webs.mjs` (faltan las URLs en `scripts/webs-portafolio.json`).
 
 ## 5. Descartado por el cliente (no volver a proponerlo)
@@ -77,8 +77,7 @@ Convención: `[ ]` pendiente · `[x]` hecho (déjalo una sesión y bórralo) · 
 
 Texto íntegro de los pendientes que antes estaban en CLAUDE.md. Úsalo para el contexto de cada punto de arriba.
 
-- ~~`FORM_ENDPOINT` vacío~~ → resuelto el 18 nov 2026: el formulario envía a FormSubmit (ver sección 1 de arriba; falta activarlo).
-- `DEMO_REEL.youtubeId` es un vídeo de ejemplo.
+- Formulario: desde el 10 dic 2026 lo procesa `public/api/contacto.php` en Hostinger (antes, FormSubmit).
 - Los proyectos de `projects.ts` y los testimonios son de relleno, con imágenes placeholder SVG
   generadas en `public/`. Al recibir las reales, muévelas a `src/assets` y cambia `<img>` por
   `<Image />` en `Portfolio.astro` y `portafolio.astro`.
@@ -198,10 +197,9 @@ Texto íntegro de los pendientes que antes estaban en CLAUDE.md. Úsalo para el 
   domicilio, correo y teléfono. Al rellenarlos aparecen solos. Los dos textos los redactamos nosotros:
   **conviene que los revise un abogado** antes de publicar, sobre todo el plazo de conservación (12
   meses para consultas sin relación comercial, decisión nuestra) y la cláusula de jurisdicción.
-- Legales: cuando se rellene `FORM_ENDPOINT`, el proveedor que reciba los mensajes es un encargado del
-  tratamiento: firmar su contrato (art. 28 RGPD) y revisar si trata datos fuera del EEE.
+- Legales: el formulario lo procesa Hostinger, que es encargado del tratamiento (ver §1).
 - Redes: el sitio solo enlaza los tres perfiles reales (Instagram, LinkedIn, Facebook); no hay YouTube,
-  TikTok ni X. El `DEMO_REEL` sigue siendo un vídeo de ejemplo.
+  TikTok ni X.
 - **Accesibilidad (axe, WCAG 2 A/AA + 2.2 AA + buenas prácticas):** las 13 páginas auditadas (home, servicios y sus
   5 páginas, nosotros, contacto, portafolio, blog y legales), en escritorio y móvil, pasan **salvo la «web de muestra
   a propósito mal hecha» de `/servicios/accesibilidad`** (`.sb__*`): sus contrastes bajos son intencionales (es la

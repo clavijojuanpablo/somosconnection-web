@@ -1,0 +1,86 @@
+# Configuración de Apache para Hostinger (se copia tal cual a dist/).
+# Si cambias public/_redirects (formato Netlify / Cloudflare), regenera aquí el bloque de redirecciones.
+
+Options -Indexes
+DirectorySlash On
+
+# Página 404 propia
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Siempre HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Sin www (el dominio canónico es somosconnection.com)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# URLs antiguas de WordPress (/AAAA/MM/DD/slug) → blog nuevo. 42 redirecciones 301.
+<IfModule mod_alias.c>
+  RedirectMatch 301 ^/2022/07/29/crecimiento-organico/?$ /blog/crecimiento-organico
+  RedirectMatch 301 ^/2022/07/29/esencia-social/?$ /blog/esencia-social
+  RedirectMatch 301 ^/2022/07/29/la-era-de-las-edtech/?$ /blog/la-era-de-las-edtech
+  RedirectMatch 301 ^/2023/01/17/tendencias-digitales-en-el-2022/?$ /blog/tendencias-digitales-en-el-2022
+  RedirectMatch 301 ^/2023/01/17/6-pasos-para-crear-una-estrategia-en-redes-sociales/?$ /blog/6-pasos-para-crear-una-estrategia-en-redes-sociales
+  RedirectMatch 301 ^/2023/01/17/lo-que-tienes-que-saber-del-social-selling/?$ /blog/lo-que-tienes-que-saber-del-social-selling
+  RedirectMatch 301 ^/2023/01/17/marketing-digital-para-pymes/?$ /blog/marketing-digital-para-pymes
+  RedirectMatch 301 ^/2023/01/17/metaverso-y-marketing-digital/?$ /blog/metaverso-y-marketing-digital
+  RedirectMatch 301 ^/2023/01/17/publicidad-en-el-agro/?$ /blog/publicidad-en-el-agro
+  RedirectMatch 301 ^/2023/02/03/relacion-neuromarketing-y-redes-sociales/?$ /blog/relacion-neuromarketing-y-redes-sociales
+  RedirectMatch 301 ^/2023/04/21/lo-que-deberias-saber-del-marketing-digital/?$ /blog/lo-que-deberias-saber-del-marketing-digital
+  RedirectMatch 301 ^/2023/06/08/ventajas-que-te-ofrece-una-agencia-de-marketing-digital/?$ /blog/ventajas-que-te-ofrece-una-agencia-de-marketing-digital
+  RedirectMatch 301 ^/2023/08/03/sabes-que-es-un-buyer-persona/?$ /blog/sabes-que-es-un-buyer-persona
+  RedirectMatch 301 ^/2023/09/21/como-crear-textos-que-dejen-huella-en-el-marketing-digital/?$ /blog/como-crear-textos-que-dejen-huella-en-el-marketing-digital
+  RedirectMatch 301 ^/2023/10/16/el-poder-de-la-imagen/?$ /blog/el-poder-de-la-imagen
+  RedirectMatch 301 ^/2023/11/11/las-inteligencias-artificiales-aliadas-para-tu-estrategia-de-marketing-digital/?$ /blog/las-inteligencias-artificiales-aliadas-para-tu-estrategia-de-marketing-digital
+  RedirectMatch 301 ^/2023/12/10/descubriendo-el-arte-de-las-estrategias-de-contenidosuna-guia-paso-a-paso/?$ /blog/descubriendo-el-arte-de-las-estrategias-de-contenidosuna-guia-paso-a-paso
+  RedirectMatch 301 ^/2024/01/21/tendencias-del-marketing-digital-en-2024/?$ /blog/tendencias-del-marketing-digital-en-2024
+  RedirectMatch 301 ^/2024/02/27/inteligencia-artificial-generativa-iag-aliada-o-enemiga/?$ /blog/inteligencia-artificial-generativa-iag-aliada-o-enemiga
+  RedirectMatch 301 ^/2024/04/28/copywriting-como-escribir-textos-que-enganchen-y-conquisten/?$ /blog/copywriting-como-escribir-textos-que-enganchen-y-conquisten
+  RedirectMatch 301 ^/2024/06/02/el-metaverso-y-su-impacto-en-las-marcas/?$ /blog/el-metaverso-y-su-impacto-en-las-marcas
+  RedirectMatch 301 ^/2024/06/25/el-efecto-domino-del-marketing-como-implementar-un-viral-loop/?$ /blog/el-efecto-domino-del-marketing-como-implementar-un-viral-loop
+  RedirectMatch 301 ^/2024/08/22/desconectando-en-un-mundo-hiperconectado-como-el-marketing-digital-afecta-nuestra-salud-mental/?$ /blog/desconectando-en-un-mundo-hiperconectado-como-el-marketing-digital-afecta-nuestra-salud-mental
+  RedirectMatch 301 ^/2024/08/27/como-el-marketing-digital-influye-en-nuestra-percepcion-de-nosotros-mismos-la-realidad-de-los-hashtag/?$ /blog/como-el-marketing-digital-influye-en-nuestra-percepcion-de-nosotros-mismos-la-realidad-de-los-hashtag
+  RedirectMatch 301 ^/2024/10/01/la-magia-de-la-personalizacion-como-crear-conexiones-emocionales-con-tus-clientes/?$ /blog/la-magia-de-la-personalizacion-como-crear-conexiones-emocionales-con-tus-clientes
+  RedirectMatch 301 ^/2024/11/14/la-autenticidad-revoluciona-el-marketing-digital-conexiones-humanas-y-profundas/?$ /blog/la-autenticidad-revoluciona-el-marketing-digital-conexiones-humanas-y-profundas
+  RedirectMatch 301 ^/2024/12/10/de-la-visita-a-la-venta-como-crear-una-experiencia-de-usuario-que-convierta/?$ /blog/de-la-visita-a-la-venta-como-crear-una-experiencia-de-usuario-que-convierta
+  RedirectMatch 301 ^/2025/01/25/marketing-digital-en-2025-conectando-innovacion-salud-mental-y-relaciones-humanas/?$ /blog/marketing-digital-en-2025-conectando-innovacion-salud-mental-y-relaciones-humanas
+  RedirectMatch 301 ^/2025/02/17/mas-alla-del-like-como-nos-afectan-realmente-las-redes-sociales/?$ /blog/mas-alla-del-like-como-nos-afectan-realmente-las-redes-sociales
+  RedirectMatch 301 ^/2025/04/16/la-urgencia-de-ser-visible-en-un-mundo-que-no-se-detiene/?$ /blog/la-urgencia-de-ser-visible-en-un-mundo-que-no-se-detiene
+  RedirectMatch 301 ^/2025/06/08/consumir-o-no-redes-sociales-la-verdadera-pregunta-es-las-estas-usando-a-tu-favor/?$ /blog/consumir-o-no-redes-sociales-la-verdadera-pregunta-es-las-estas-usando-a-tu-favor
+  RedirectMatch 301 ^/2025/06/10/desconectate-un-poco-para-volver-a-conectar-lo-que-de-verdad-importa/?$ /blog/desconectate-un-poco-para-volver-a-conectar-lo-que-de-verdad-importa
+  RedirectMatch 301 ^/2025/06/15/menos-pantallas-mas-vida-el-marketing-tambien-puede-sanar/?$ /blog/menos-pantallas-mas-vida-el-marketing-tambien-puede-sanar
+  RedirectMatch 301 ^/2025/09/07/cuando-el-marketing-cuenta-historias-que-importan-inclusion-laboral-y-redes-sociales-con-proposito/?$ /blog/cuando-el-marketing-cuenta-historias-que-importan-inclusion-laboral-y-redes-sociales-con-proposito
+  RedirectMatch 301 ^/2025/10/30/la-accesibilidad-digital-cuando-la-innovacion-se-encuentra-con-la-inclusion/?$ /blog/la-accesibilidad-digital-cuando-la-innovacion-se-encuentra-con-la-inclusion
+  RedirectMatch 301 ^/2025/11/25/si-tu-marca-no-aparece-en-google-realmente-existe/?$ /blog/si-tu-marca-no-aparece-en-google-realmente-existe
+  RedirectMatch 301 ^/2025/12/23/marketing-digital-inclusivo-la-estrategia-que-impulsara-a-las-empresas-lideres-en-2026/?$ /blog/marketing-digital-inclusivo-la-estrategia-que-impulsara-a-las-empresas-lideres-en-2026
+  RedirectMatch 301 ^/2026/02/16/inteligencia-artificial-y-creatividad-humana-la-alianza-que-esta-transformando-el-marketing-digital/?$ /blog/inteligencia-artificial-y-creatividad-humana-la-alianza-que-esta-transformando-el-marketing-digital
+  RedirectMatch 301 ^/2026/03/26/accesibilidad-digital-el-puente-entre-discapacidad-tecnologia-y-oportunidades-reales/?$ /blog/accesibilidad-digital-el-puente-entre-discapacidad-tecnologia-y-oportunidades-reales
+  RedirectMatch 301 ^/2026/04/29/el-algoritmo-de-la-empatia-como-construir-una-comunidad-real-y-dejar-de-perseguir-seguidores/?$ /blog/el-algoritmo-de-la-empatia-como-construir-una-comunidad-real-y-dejar-de-perseguir-seguidores
+  RedirectMatch 301 ^/2026/05/27/de-que-color-es-el-viento-o-por-que-tu-web-corporativa-esta-dejando-fuera-al-20-del-mundo/?$ /blog/de-que-color-es-el-viento-o-por-que-tu-web-corporativa-esta-dejando-fuera-al-20-del-mundo
+  RedirectMatch 301 ^/2026/06/29/el-marketing-digital-que-si-ve-a-las-personas-cuando-todos-cabemos-todos-conectamos/?$ /blog/el-marketing-digital-que-si-ve-a-las-personas-cuando-todos-cabemos-todos-conectamos
+</IfModule>
+
+# Caché: los archivos de _astro llevan hash en el nombre y no cambian nunca
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|woff2|webp|avif|jpg|jpeg|png|svg|mp4)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>

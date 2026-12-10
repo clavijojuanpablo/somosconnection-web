@@ -10,6 +10,11 @@ import Icon from '@components/ui/Icon.astro';
  * marcado como aria-hidden: los números de dentro son de ejemplo y no deben
  * leerse en un lector de pantalla.
  */
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { brand: 'tumarca', tagline: 'Contenido estratégico', likes: '2.847 Me gusta', caption: 'El contenido no es decoración: es lo que hace que te escriban…', comments: 'Ver los 132 comentarios', followers: ' seguidores hoy', reach: '+340% alcance', days: 'Últimos 30 días' },
+  en: { brand: 'yourbrand', tagline: 'Strategic content', likes: '2,847 likes', caption: 'Content is not decoration: it is what gets people to message you…', comments: 'View all 132 comments', followers: ' followers today', reach: '+340% reach', days: 'Last 30 days' },
+});
 ---
 
 <div class="social-phone relative mx-auto w-full max-w-[26rem]" aria-hidden="true" data-reveal>
@@ -36,8 +41,8 @@ import Icon from '@components/ui/Icon.astro';
           <span class="font-display text-ink-950 text-xs font-extrabold">SC</span>
         </span>
         <span class="min-w-0 flex-1">
-          <span class="font-display block text-sm font-bold">tumarca</span>
-          <span class="text-ink-400 block text-[11px]">Contenido estratégico</span>
+          <span class="font-display block text-sm font-bold">{T.brand}</span>
+          <span class="text-ink-400 block text-[11px]">{T.tagline}</span>
         </span>
         <span class="text-ink-400 text-lg leading-none">···</span>
       </div>
@@ -72,12 +77,11 @@ import Icon from '@components/ui/Icon.astro';
       </div>
 
       <div class="px-4 pt-3 pb-6">
-        <p class="font-display text-[13px] font-bold">2.847 Me gusta</p>
+        <p class="font-display text-[13px] font-bold">{T.likes}</p>
         <p class="text-ink-200 mt-1.5 text-[12px] leading-relaxed">
-          <span class="font-display text-ink-100 font-semibold">tumarca</span> El contenido no es
-          decoración: es lo que hace que te escriban…
+          <span class="font-display text-ink-100 font-semibold">{T.brand}</span> {T.caption}
         </p>
-        <p class="text-ink-400 mt-2 text-[11px]">Ver los 132 comentarios</p>
+        <p class="text-ink-400 mt-2 text-[11px]">{T.comments}</p>
       </div>
     </div>
   </div>
@@ -93,7 +97,7 @@ import Icon from '@components/ui/Icon.astro';
     </span>
     <span class="text-[12px] whitespace-nowrap">
       <span class="font-display text-mint-400 font-bold">+128</span>
-      <span class="text-ink-200"> seguidores hoy</span>
+      <span class="text-ink-200">{T.followers}</span>
     </span>
   </div>
 
@@ -106,8 +110,8 @@ import Icon from '@components/ui/Icon.astro';
         <Icon name="trendingUp" size={18} strokeWidth={2} />
       </span>
       <div>
-        <p class="font-display text-[13px] font-bold">+340% alcance</p>
-        <p class="text-ink-400 text-[11px]">Últimos 30 días</p>
+        <p class="font-display text-[13px] font-bold">{T.reach}</p>
+        <p class="text-ink-400 text-[11px]">{T.days}</p>
       </div>
     </div>
 

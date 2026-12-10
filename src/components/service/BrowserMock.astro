@@ -9,6 +9,11 @@ import Icon from '@components/ui/Icon.astro';
  * Como SocialPhone, es HTML + CSS: cero peticiones y nítido en cualquier
  * pantalla. Todo es decorativo y ficticio, así que va en aria-hidden.
  */
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { domain: 'tunegocio.com', name: 'tunegocio', nav: ['Servicios', 'Casos', 'Contacto'], book: 'Reservar', kicker: 'Tu negocio', h: ['Vende', 'mientras', 'duermes.'], cta: 'Quiero mi cita', cards: ['Estrategia', 'Contenido', 'Resultados'], traffic: '+240% tráfico', last: 'Último proyecto', loads: 'Carga en ', time: '1,4 s' },
+  en: { domain: 'yourbusiness.com', name: 'yourbusiness', nav: ['Services', 'Work', 'Contact'], book: 'Book', kicker: 'Your business', h: ['Sell', 'while you', 'sleep.'], cta: 'Book my visit', cards: ['Strategy', 'Content', 'Results'], traffic: '+240% traffic', last: 'Latest project', loads: 'Loads in ', time: '1.4 s' },
+});
 ---
 
 <div class="browser-mock relative mx-auto w-full max-w-[32rem]" aria-hidden="true" data-reveal>
@@ -33,7 +38,7 @@ import Icon from '@components/ui/Icon.astro';
         class="bg-ink-950 text-ink-200 flex flex-1 items-center gap-2 rounded-full px-3 py-1.5 text-[11px]"
       >
         <Icon name="lock" size={12} strokeWidth={2} class="text-mint-400 shrink-0" />
-        tunegocio.com
+        {T.domain}
       </span>
     </div>
 
@@ -42,14 +47,14 @@ import Icon from '@components/ui/Icon.astro';
       <!-- Menú -->
       <div class="flex items-center gap-3">
         <span class="from-mint-300 to-mint-600 size-5 rounded-md bg-gradient-to-br"></span>
-        <span class="font-display text-[11px] font-bold">tunegocio</span>
+        <span class="font-display text-[11px] font-bold">{T.name}</span>
         <span class="text-ink-400 ml-auto hidden gap-3 text-[10px] sm:flex">
-          <span>Servicios</span>
-          <span>Casos</span>
-          <span>Contacto</span>
+          <span>{T.nav[0]}</span>
+          <span>{T.nav[1]}</span>
+          <span>{T.nav[2]}</span>
         </span>
         <span class="bg-mint-400 text-ink-950 font-display rounded-full px-2.5 py-1 text-[9px] font-bold max-sm:ml-auto">
-          Reservar
+          {T.book}
         </span>
       </div>
 
@@ -57,17 +62,17 @@ import Icon from '@components/ui/Icon.astro';
       <div class="mt-7 grid grid-cols-[1.1fr_0.9fr] items-center gap-4">
         <div>
           <p class="font-display text-mint-400 text-[9px] font-semibold tracking-[0.2em] uppercase">
-            Tu negocio
+            {T.kicker}
           </p>
           <p class="font-display mt-2 text-xl leading-[1.05] font-extrabold sm:text-2xl">
-            Vende<br />mientras<br /><span class="text-mint-400">duermes.</span>
+            {T.h[0]}<br />{T.h[1]}<br /><span class="text-mint-400">{T.h[2]}</span>
           </p>
           <span class="bg-ink-700 mt-3 block h-1.5 w-11/12 rounded-full"></span>
           <span class="bg-ink-700 mt-1.5 block h-1.5 w-2/3 rounded-full"></span>
           <span
             class="bg-mint-400 text-ink-950 font-display mt-4 inline-block rounded-full px-3.5 py-1.5 text-[10px] font-bold"
           >
-            Quiero mi cita
+            {T.cta}
           </span>
         </div>
 
@@ -79,9 +84,9 @@ import Icon from '@components/ui/Icon.astro';
       <div class="mt-6 grid grid-cols-3 gap-2.5">
         {
           [
-            { icon: 'target', label: 'Estrategia' },
-            { icon: 'video', label: 'Contenido' },
-            { icon: 'chart', label: 'Resultados' },
+            { icon: 'target', label: T.cards[0] },
+            { icon: 'video', label: T.cards[1] },
+            { icon: 'chart', label: T.cards[2] },
           ].map((card) => (
             <div class="border-ink-700 bg-ink-900 rounded-lg border p-2.5">
               <Icon
@@ -105,7 +110,7 @@ import Icon from '@components/ui/Icon.astro';
     <div class="bg-ink-950 overflow-hidden rounded-[0.9rem] px-2.5 pt-4 pb-3">
       <span class="bg-mint-400 block size-3 rounded"></span>
       <p class="font-display mt-2.5 text-[11px] leading-tight font-extrabold">
-        Vende<br />mientras<br /><span class="text-mint-400">duermes.</span>
+        {T.h[0]}<br />{T.h[1]}<br /><span class="text-mint-400">{T.h[2]}</span>
       </p>
       <span class="bg-ink-700 mt-2 block h-1 w-full rounded-full"></span>
       <span class="bg-ink-700 mt-1 block h-1 w-2/3 rounded-full"></span>
@@ -122,8 +127,8 @@ import Icon from '@components/ui/Icon.astro';
         <Icon name="trendingUp" size={18} strokeWidth={2} />
       </span>
       <div>
-        <p class="font-display text-[13px] font-bold">+240% tráfico</p>
-        <p class="text-ink-400 text-[11px]">Último proyecto</p>
+        <p class="font-display text-[13px] font-bold">{T.traffic}</p>
+        <p class="text-ink-400 text-[11px]">{T.last}</p>
       </div>
     </div>
   </div>
@@ -138,8 +143,8 @@ import Icon from '@components/ui/Icon.astro';
       <span class="bg-mint-400 relative size-2.5 rounded-full"></span>
     </span>
     <span class="text-[12px] whitespace-nowrap">
-      <span class="text-ink-200">Carga en </span>
-      <span class="font-display text-mint-400 font-bold">1,4 s</span>
+      <span class="text-ink-200">{T.loads}</span>
+      <span class="font-display text-mint-400 font-bold">{T.time}</span>
     </span>
   </div>
 </div>

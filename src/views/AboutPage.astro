@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PageHeader from '@components/layout/PageHeader.astro';
+import Creativity from '@components/about/Creativity.astro';
+import Clients from '@components/about/Clients.astro';
+import Team from '@components/about/Team.astro';
+import { getTeam } from '@data/team';
+import { SITE } from '@data/site';
+import { getLang, localize, pick } from '@/i18n';
+
+const lang = getLang(Astro);
+const TEAM = getTeam(lang);
+const T = pick(lang, {
+  es: {
+    title: 'Nosotros', schemaName: 'Sobre Nosotros',
+    description: 'Conoce al equipo de Somos Connection: combinamos estrategia, diseño y tecnología para crear experiencias digitales que hacen crecer a las marcas.',
+    headTitle: 'Sobre', highlight: 'Nosotros',
+    lead: 'Combinamos estrategia, diseño y tecnología para crear experiencias digitales que conectan con las personas y hacen crecer a las marcas.',
+  },
+  en: {
+    title: 'About Us', schemaName: 'About Us',
+    description: 'Meet the Somos Connection team: we combine strategy, design and technology to create digital experiences that help brands grow.',
+    headTitle: 'About', highlight: 'Us',
+    lead: 'We combine strategy, design and technology to create digital experiences that connect with people and help brands grow.',
+  },
+});
+
+/** AboutPage con el equipo como empleados de la organización */
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: T.schemaName,
+  url: `${SITE.url}${localize('/nosotros', lang)}`,
+  mainEntity: {
+    '@id': `${SITE.url}/#organization`,
+    '@type': 'ProfessionalService',
+    employee: TEAM.map((member) => ({
+      '@type': 'Person',
+      name: member.name,
+      jobTitle: member.role,
+      worksFor: { '@id': `${SITE.url}/#organization` },
+    })),
+  },
+};
+---
+
+<BaseLayout
+  title={T.title}
+  description={T.description}
+  schema={aboutSchema}
+>
+  <PageHeader
+    eyebrow="Somos Connection"
+    title={T.headTitle}
+    highlight={T.highlight}
+    description={T.lead}
+    breadcrumbs={[{ label: T.title }]}
+  />
+
+  <Creativity />
+  <Clients />
+  <Team />
+</BaseLayout>

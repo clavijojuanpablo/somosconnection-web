@@ -4,7 +4,28 @@ import SectionHeading from '@components/ui/SectionHeading.astro';
 import Button from '@components/ui/Button.astro';
 import Icon from '@components/ui/Icon.astro';
 import ProjectCard from '@components/ui/ProjectCard.astro';
-import { HOME_PROJECTS, ACTIVE_CATEGORIES } from '@data/projects';
+import { getHomeProjects, getActiveCategories } from '@data/projects';
+import { getLang, localize, pick } from '@/i18n';
+
+const lang = getLang(Astro);
+const HOME_PROJECTS = getHomeProjects(lang);
+const ACTIVE_CATEGORIES = getActiveCategories(lang);
+const T = pick(lang, {
+  es: {
+    eyebrow: 'Portafolio', title: 'Proyectos', highlight: 'Destacados',
+    description: 'Explora una selección de trabajos en los que hemos unido diseño, estrategia y ejecución para construir marcas más sólidas y experiencias digitales con impacto.',
+    prev: 'Proyectos anteriores', next: 'Proyectos siguientes',
+    carousel: 'Carrusel de proyectos. Usa las flechas del teclado para desplazarte.',
+    empty: 'Todavía no hay proyectos en esta categoría.', cta: 'Ver Portafolio',
+  },
+  en: {
+    eyebrow: 'Portfolio', title: 'Featured', highlight: 'Projects',
+    description: 'Explore a selection of work where we have brought together design, strategy and execution to build stronger brands and digital experiences with impact.',
+    prev: 'Previous projects', next: 'Next projects',
+    carousel: 'Project carousel. Use the arrow keys to scroll.',
+    empty: 'There are no projects in this category yet.', cta: 'View Portfolio',
+  },
+});
 
 /** Con una sola categoría real, los filtros no filtran nada: se esconden */
 const showFilters = ACTIVE_CATEGORIES.length > 2;
@@ -15,10 +36,10 @@ const showFilters = ACTIVE_CATEGORIES.length > 2;
 
   <div class="container-page">
     <SectionHeading
-      eyebrow="Portafolio"
-      title="Proyectos"
-      highlight="Destacados"
-      description="Explora una selección de trabajos en los que hemos unido diseño, estrategia y ejecución para construir marcas más sólidas y experiencias digitales con impacto."
+      eyebrow={T.eyebrow}
+      title={T.title}
+      highlight={T.highlight}
+      description={T.description}
     />
   </div>
 
@@ -48,7 +69,7 @@ const showFilters = ACTIVE_CATEGORIES.length > 2;
     <button
       type="button"
       class="bg-mint-400 text-ink-950 hover:bg-mint-300 absolute top-1/2 left-3 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full transition-all duration-300 disabled:pointer-events-none disabled:opacity-0 lg:left-6"
-      aria-label="Proyectos anteriores"
+      aria-label={T.prev}
       data-carousel-prev
     >
       <Icon name="chevronLeft" size={20} />
@@ -57,7 +78,7 @@ const showFilters = ACTIVE_CATEGORIES.length > 2;
     <button
       type="button"
       class="bg-mint-400 text-ink-950 hover:bg-mint-300 absolute top-1/2 right-3 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full transition-all duration-300 disabled:pointer-events-none disabled:opacity-0 lg:right-6"
-      aria-label="Proyectos siguientes"
+      aria-label={T.next}
       data-carousel-next
     >
       <Icon name="chevronRight" size={20} />
@@ -67,7 +88,7 @@ const showFilters = ACTIVE_CATEGORIES.length > 2;
       class="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 lg:px-6"
       data-carousel-track
       tabindex="0"
-      aria-label="Carrusel de proyectos. Usa las flechas del teclado para desplazarte."
+      aria-label={T.carousel}
     >
       {
         HOME_PROJECTS.map((project) => {
@@ -85,12 +106,12 @@ const showFilters = ACTIVE_CATEGORIES.length > 2;
     </ul>
 
     <p class="text-ink-400 mt-6 text-center text-sm" data-carousel-empty hidden>
-      Todavía no hay proyectos en esta categoría.
+      {T.empty}
     </p>
   </div>
 
   <div class="container-page mt-14 flex justify-center" data-reveal>
-    <Button href="/portafolio" size="lg">Ver Portafolio</Button>
+    <Button href={localize('/portafolio', lang)} size="lg">{T.cta}</Button>
   </div>
 </section>
 

@@ -6,10 +6,15 @@ import Icon from '@components/ui/Icon.astro';
  * tercera posición a la primera empujando a las demás. Las filas se colocan
  * con `--from` / `--to` (posición en la lista) y una sola animación las mueve.
  */
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { other: 'Otro resultado', yours: 'Tu web', urls: ['competidor.com', 'directorio.es', 'tunegocio.com'], query: 'la mejor opción cerca de mí' },
+  en: { other: 'Another result', yours: 'Your website', urls: ['competitor.com', 'directory.co.uk', 'yourbusiness.com'], query: 'the best option near me' },
+});
 const RESULTS = [
-  { name: 'Otro resultado', url: 'competidor.com', from: 0, to: 1, ours: false },
-  { name: 'Otro resultado', url: 'directorio.es', from: 1, to: 2, ours: false },
-  { name: 'Tu web', url: 'tunegocio.com', from: 2, to: 0, ours: true },
+  { name: T.other, url: T.urls[0], from: 0, to: 1, ours: false },
+  { name: T.other, url: T.urls[1], from: 1, to: 2, ours: false },
+  { name: T.yours, url: T.urls[2], from: 2, to: 0, ours: true },
 ];
 ---
 
@@ -17,8 +22,8 @@ const RESULTS = [
   <!-- Buscador -->
   <div class="border-ink-600 bg-ink-950 flex items-center gap-3 rounded-full border px-4 py-2.5">
     <Icon name="search" size={15} class="text-ink-400 shrink-0" />
-    <span class="seo__typed font-display block overflow-hidden text-[13px] whitespace-nowrap">
-      la mejor opción cerca de mí
+    <span class="seo__typed font-display block overflow-hidden text-[13px] whitespace-nowrap" style={`--n:${T.query.length}`}>
+      {T.query}
     </span>
     <span class="seo__caret bg-mint-400 -ml-2 h-4 w-px"></span>
   </div>
@@ -58,7 +63,7 @@ const RESULTS = [
           </span>
           {result.ours && (
             <span class="font-display text-mint-400 ml-auto text-[10px] font-bold tracking-[0.14em] uppercase">
-              Tu web
+              {T.yours}
             </span>
           )}
         </div>
@@ -91,7 +96,7 @@ const RESULTS = [
   /* La búsqueda se escribe letra a letra y se queda */
   .seo__typed {
     width: 0;
-    animation: typing 10s steps(26) infinite;
+    animation: typing 10s steps(var(--n, 26)) infinite;
   }
 
   @keyframes typing {
@@ -100,7 +105,7 @@ const RESULTS = [
     }
     26%,
     90% {
-      width: 26ch;
+      width: calc(var(--n, 26) * 1ch);
     }
     100% {
       width: 0;
@@ -158,7 +163,7 @@ const RESULTS = [
 
     .seo__typed {
       animation: none;
-      width: 26ch;
+      width: calc(var(--n, 26) * 1ch);
     }
 
     .seo__caret,

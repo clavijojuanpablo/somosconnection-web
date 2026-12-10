@@ -6,6 +6,11 @@ import Icon from '@components/ui/Icon.astro';
  * «Guardar» y aparece el aviso de publicado, en bucle. Enseña lo que promete
  * el servicio: cambiar un texto tú mismo, sin llamar a nadie.
  */
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { edit: 'Editar inicio', headline: 'Titular', offer: 'Oferta de otoño: -20%', image: 'Cambiar imagen', published: 'Publicado', save: 'Guardar' },
+  en: { edit: 'Edit home', headline: 'Headline', offer: 'Autumn offer: -20%', image: 'Change image', published: 'Published', save: 'Save' },
+});
 ---
 
 <div class="panel border-ink-600 bg-ink-950 rounded-xl border p-4" aria-hidden="true">
@@ -13,17 +18,17 @@ import Icon from '@components/ui/Icon.astro';
     <span class="bg-deep-800 text-mint-400 grid size-6 place-items-center rounded-md">
       <Icon name="pencil" size={12} strokeWidth={2} />
     </span>
-    <span class="font-display text-[11px] font-bold">Editar inicio</span>
+    <span class="font-display text-[11px] font-bold">{T.edit}</span>
     <span class="text-ink-400 ml-auto flex gap-1.5 text-[10px] font-bold">
       <span class="border-ink-600 grid size-5 place-items-center rounded border">B</span>
       <span class="border-ink-600 grid size-5 place-items-center rounded border italic">I</span>
     </span>
   </div>
 
-  <p class="text-ink-400 mt-3 text-[10px] font-semibold tracking-[0.14em] uppercase">Titular</p>
+  <p class="text-ink-400 mt-3 text-[10px] font-semibold tracking-[0.14em] uppercase">{T.headline}</p>
   <div class="border-mint-400/50 bg-ink-900 mt-1.5 flex items-center rounded-md border px-3 py-2">
-    <span class="panel__text font-display block overflow-hidden text-[13px] font-bold whitespace-nowrap">
-      Oferta de otoño: -20%
+    <span class="panel__text font-display block overflow-hidden text-[13px] font-bold whitespace-nowrap" style={`--n:${T.offer.length}`}>
+      {T.offer}
     </span>
     <span class="panel__caret bg-mint-400 ml-px h-4 w-px"></span>
   </div>
@@ -31,17 +36,17 @@ import Icon from '@components/ui/Icon.astro';
   <div class="mt-3 flex items-center gap-2.5">
     <span class="from-mint-400/60 to-deep-700 h-9 w-12 rounded bg-gradient-to-br"></span>
     <span class="text-ink-200 border-ink-600 rounded-full border px-2.5 py-1 text-[10px]">
-      Cambiar imagen
+      {T.image}
     </span>
   </div>
 
   <div class="mt-4 flex items-center justify-between gap-3">
     <span class="panel__toast text-mint-400 font-display flex items-center gap-1.5 text-[11px] font-semibold">
       <Icon name="check" size={13} strokeWidth={3} />
-      Publicado
+      {T.published}
     </span>
     <span class="panel__save bg-mint-400 text-ink-950 font-display rounded-full px-4 py-1.5 text-[11px] font-bold">
-      Guardar
+      {T.save}
     </span>
   </div>
 </div>
@@ -49,7 +54,7 @@ import Icon from '@components/ui/Icon.astro';
 <style>
   .panel__text {
     width: 0;
-    animation: write 7s steps(21) infinite;
+    animation: write 7s steps(var(--n, 21)) infinite;
   }
 
   @keyframes write {
@@ -58,7 +63,7 @@ import Icon from '@components/ui/Icon.astro';
     }
     35%,
     92% {
-      width: 21ch;
+      width: calc(var(--n, 21) * 1ch);
     }
     100% {
       width: 0;
@@ -123,7 +128,7 @@ import Icon from '@components/ui/Icon.astro';
   @media (prefers-reduced-motion: reduce) {
     .panel__text {
       animation: none;
-      width: 21ch;
+      width: calc(var(--n, 21) * 1ch);
     }
 
     .panel__caret,

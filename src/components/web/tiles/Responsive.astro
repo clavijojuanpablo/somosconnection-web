@@ -7,14 +7,19 @@ import Icon from '@components/ui/Icon.astro';
  * marco es un contenedor (`container-type`) y la rejilla de tarjetas reacciona
  * con `@container`, igual que lo haría una web real al cambiar de pantalla.
  */
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { d: 'Escritorio', t: 'Tablet', m: 'Móvil', h: 'Tu web,', hl: 'en cualquier pantalla.' },
+  en: { d: 'Desktop', t: 'Tablet', m: 'Mobile', h: 'Your website,', hl: 'on any screen.' },
+});
 ---
 
 <div class="resp relative flex h-52 flex-col items-center" aria-hidden="true">
   <!-- Rótulo del dispositivo: los tres se cruzan en sincronía con el ancho -->
   <p class="font-display text-mint-400 relative h-5 w-full text-center text-[11px] font-bold tracking-[0.16em] uppercase">
-    <span class="resp__label resp__label--1 absolute inset-x-0">Escritorio</span>
-    <span class="resp__label resp__label--2 absolute inset-x-0">Tablet</span>
-    <span class="resp__label resp__label--3 absolute inset-x-0">Móvil</span>
+    <span class="resp__label resp__label--1 absolute inset-x-0">{T.d}</span>
+    <span class="resp__label resp__label--2 absolute inset-x-0">{T.t}</span>
+    <span class="resp__label resp__label--3 absolute inset-x-0">{T.m}</span>
   </p>
 
   <div class="mt-3 flex w-full flex-1 justify-center">
@@ -30,7 +35,7 @@ import Icon from '@components/ui/Icon.astro';
       </div>
 
       <p class="font-display mt-3 text-[13px] leading-tight font-extrabold">
-        Tu web, <span class="text-mint-400">en cualquier pantalla.</span>
+        {T.h} <span class="text-mint-400">{T.hl}</span>
       </p>
 
       <div class="resp__cards mt-3 grid gap-1.5">

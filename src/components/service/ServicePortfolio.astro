@@ -3,7 +3,8 @@ import SectionHeading from '@components/ui/SectionHeading.astro';
 import Button from '@components/ui/Button.astro';
 import Icon from '@components/ui/Icon.astro';
 import ProjectCard from '@components/ui/ProjectCard.astro';
-import { PUBLISHED_PROJECTS } from '@data/projects';
+import { getPublishedProjects } from '@data/projects';
+import { getLang, pick } from '@/i18n';
 import type { ServicePortfolioData } from '@data/service-pages';
 
 /**
@@ -25,7 +26,12 @@ type Props = ServicePortfolioData;
 
 const { eyebrow, title, highlight, description, category, cta } = Astro.props;
 
-const items = PUBLISHED_PROJECTS.filter((project) => project.category === category);
+const lang = getLang(Astro);
+const T = pick(lang, {
+  es: { prev: 'Proyectos anteriores', next: 'Proyectos siguientes', track: 'Carrusel de proyectos. Usa las flechas del teclado para desplazarte.' },
+  en: { prev: 'Previous projects', next: 'Next projects', track: 'Project carousel. Use the arrow keys to scroll.' },
+});
+const items = getPublishedProjects(lang).filter((project) => project.category === category);
 const useCarousel = items.length > 3;
 
 /** Con pocos proyectos la rejilla se estrecha para no dejar huecos vacíos */
@@ -55,7 +61,7 @@ const gridClass = [
             <button
               type="button"
               class="bg-mint-400 text-ink-950 hover:bg-mint-300 absolute top-1/2 left-3 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full transition-all duration-300 disabled:pointer-events-none disabled:opacity-0 lg:left-6"
-              aria-label="Proyectos anteriores"
+              aria-label={T.prev}
               data-carousel-prev
             >
               <Icon name="chevronLeft" size={20} />
@@ -64,7 +70,7 @@ const gridClass = [
             <button
               type="button"
               class="bg-mint-400 text-ink-950 hover:bg-mint-300 absolute top-1/2 right-3 z-10 grid size-11 -translate-y-1/2 place-items-center rounded-full transition-all duration-300 disabled:pointer-events-none disabled:opacity-0 lg:right-6"
-              aria-label="Proyectos siguientes"
+              aria-label={T.next}
               data-carousel-next
             >
               <Icon name="chevronRight" size={20} />
@@ -82,7 +88,7 @@ const gridClass = [
           tabindex={useCarousel ? 0 : undefined}
           aria-label={
             useCarousel
-              ? 'Carrusel de proyectos. Usa las flechas del teclado para desplazarte.'
+              ? T.track
               : undefined
           }
         >

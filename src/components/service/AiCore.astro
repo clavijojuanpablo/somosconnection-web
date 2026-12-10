@@ -14,13 +14,17 @@ import type { IconName } from '@components/ui/icons';
  * original y no deben leerse como una medición.
  */
 
-const GREETING = '¡Hola! Soy el asistente de tu marca. ¿En qué puedo ayudarte hoy?'.split(' ');
+const T = pick(getLang(Astro), {
+  es: { greeting: '¡Hola! Soy el asistente de tu marca. ¿En qué puedo ayudarte hoy?', video: 'Vídeo IA', image: 'Imagen IA', assistant: 'Asistente IA', replies: 'Respuestas automatizadas' },
+  en: { greeting: 'Hi! I am your brand’s assistant. How can I help you today?', video: 'AI video', image: 'AI images', assistant: 'AI assistant', replies: 'Automated replies' },
+});
+const GREETING = T.greeting.split(' ');
 
 const CHIPS: { icon: IconName; label: string; place: string; delay: string }[] = [
   { icon: 'repeat', label: 'n8n', place: 'top-[10%] right-[2%]', delay: '0s' },
-  { icon: 'video', label: 'Vídeo IA', place: 'top-[40%] -right-1 sm:right-[-3%]', delay: '-1.6s' },
+  { icon: 'video', label: T.video, place: 'top-[40%] -right-1 sm:right-[-3%]', delay: '-1.6s' },
   { icon: 'chart', label: 'Analytics', place: 'top-[54%] -left-1 sm:left-[-3%]', delay: '-3.1s' },
-  { icon: 'sparkles', label: 'Imagen IA', place: 'bottom-[6%] left-[16%]', delay: '-4.4s' },
+  { icon: 'sparkles', label: T.image, place: 'bottom-[6%] left-[16%]', delay: '-4.4s' },
 ];
 
 /** Partículas: posiciones fijas para que el render sea estable */
@@ -34,6 +38,7 @@ const PARTICLES = [
   { x: 79, d: 7, t: 10 },
   { x: 90, d: 5, t: 11 },
 ];
+import { getLang, pick } from '@/i18n';
 ---
 
 <div class="core relative mx-auto aspect-square w-full max-w-[30rem]" aria-hidden="true" data-reveal>
@@ -97,7 +102,7 @@ const PARTICLES = [
   >
     <p class="font-display text-mint-400 mb-1.5 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.14em] uppercase">
       <span class="live size-1.5 rounded-full"></span>
-      Asistente IA
+      {T.assistant}
     </p>
     <p class="text-[12px] leading-snug text-white sm:text-[13px]">
       {
@@ -116,7 +121,7 @@ const PARTICLES = [
     class="border-ink-600 bg-ink-900/95 absolute right-0 bottom-[4%] rounded-xl border p-3.5 shadow-[0_20px_40px_-20px_rgba(0,0,0,0.9)] backdrop-blur"
   >
     <p class="font-display text-mint-400 text-2xl leading-none font-extrabold">+462%</p>
-    <p class="text-ink-200 mt-1 text-[11px]">Respuestas automatizadas</p>
+    <p class="text-ink-200 mt-1 text-[11px]">{T.replies}</p>
     <svg viewBox="0 0 120 28" class="mt-2.5 h-6 w-full" fill="none" preserveAspectRatio="none">
       <path
         class="spark"

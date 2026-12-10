@@ -276,6 +276,10 @@ export const ICONS = {
     mode: 'stroke',
     body: `<rect x="4.4" y="10" width="15.2" height="10.4" rx="2.2"/><path d="M7.9 10V7.2a4.1 4.1 0 0 1 8.2 0V10"/><path d="M12 14v2.6"/>`,
   },
+  globe: {
+    mode: 'stroke',
+    body: `<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3z"/>`,
+  },
 } as const satisfies Record<string, IconDef>;
 
 export type IconName = keyof typeof ICONS;

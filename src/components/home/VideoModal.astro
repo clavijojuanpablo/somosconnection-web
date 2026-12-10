@@ -1,6 +1,7 @@
 ---
 import Icon from '@components/ui/Icon.astro';
 import { DEMO_REEL } from '@data/site';
+import { getLang } from '@/i18n';
 
 /**
  * Modal del demo reel.
@@ -10,6 +11,7 @@ import { DEMO_REEL } from '@data/site';
  * Usa <dialog> nativo: foco atrapado, Escape y backdrop los da el navegador.
  */
 const { youtubeId, selfHostedSrc, title } = DEMO_REEL;
+const closeLabel = getLang(Astro) === 'en' ? 'Close the video' : 'Cerrar el vídeo';
 ---
 
 <dialog
@@ -22,7 +24,7 @@ const { youtubeId, selfHostedSrc, title } = DEMO_REEL;
   <button
     type="button"
     class="text-ink-100 hover:text-mint-400 absolute -top-11 right-0 p-2 transition-colors"
-    aria-label="Cerrar el vídeo"
+    aria-label={closeLabel}
     data-reel-close
   >
     <Icon name="close" size={26} />

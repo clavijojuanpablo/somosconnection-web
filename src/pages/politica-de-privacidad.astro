@@ -104,12 +104,13 @@ const social = (name: string) => SOCIALS.find((s) => s.name === name)?.href;
     <p>
       No vendemos ni cedemos tus datos a terceros para sus propios fines. Solo los comunicamos a las autoridades cuando la ley
       lo exige y a los proveedores que nos ayudan a prestar el servicio y que actúan como encargados del tratamiento, con
-      contrato y bajo nuestras instrucciones: alojamiento web, correo electrónico, herramientas de gestión de proyectos y
-      FormSubmit (formsubmit.co), el servicio que recibe los mensajes del formulario de contacto y nos los reenvía por correo.
+      contrato y bajo nuestras instrucciones: alojamiento web (Hostinger, que además procesa el formulario de contacto y nos
+      entrega los mensajes por correo), correo electrónico y herramientas de gestión de proyectos.
     </p>
     <p>
-      Por eso el mensaje que envías por el formulario pasa por los servidores de FormSubmit antes de llegar a nuestra bandeja
-      de entrada, y ese servicio puede tratar los datos fuera del Espacio Económico Europeo.
+      El formulario de contacto se procesa en nuestro propio alojamiento: tu mensaje no pasa por ningún servicio externo de
+      formularios antes de llegar a nuestra bandeja de entrada. Para frenar el spam, el servidor guarda una huella cifrada de tu
+      dirección IP (no la dirección en claro), que solo sirve para limitar los envíos a uno por minuto.
     </p>
     <p>
       Si alguno de esos proveedores está fuera del Espacio Económico Europeo, exigimos garantías adecuadas, como una decisión
@@ -171,8 +172,8 @@ const social = (name: string) => SOCIALS.find((s) => s.name === name)?.href;
         reproducir. A partir de ahí, YouTube trata tus datos según su propia política.
       </li>
       <li>
-        <strong>Formulario de contacto.</strong> Hasta que no pulsas «Enviar mensaje», tu navegador no se conecta con FormSubmit.
-        Al enviarlo, ese servicio recibe tu mensaje y nos lo entrega por correo.
+        <strong>Formulario de contacto.</strong> No usa servicios de terceros: al pulsar «Enviar mensaje», tu mensaje va
+        directamente a nuestro servidor, que nos lo entrega por correo.
       </li>
       <li>
         <strong>Enlaces externos</strong> (redes sociales, botones de compartir, Google Maps desde el enlace de la dirección):

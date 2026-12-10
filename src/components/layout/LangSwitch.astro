@@ -1,0 +1,36 @@
+---
+import Icon from '@components/ui/Icon.astro';
+import { alternates, getLang, localize } from '@/i18n';
+
+/**
+ * Selector de idioma: un globo con el código del OTRO idioma («EN» en español, «ES» en inglés) que lleva a
+ * la misma página en ese idioma. Es un enlace normal, sin JS. Si la página no existe en inglés (el blog),
+ * lleva a la portada en inglés.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const lang = getLang(Astro);
+const other = lang === 'es' ? 'en' : 'es';
+const versions = alternates(Astro.url.pathname);
+const href = versions[other] ?? localize('/', other);
+const label = other === 'en' ? 'Read this page in English' : 'Ver esta página en español';
+---
+
+<a
+  href={href}
+  hreflang={other}
+  lang={other}
+  aria-label={label}
+  title={label}
+  class:list={[
+    'lang-switch font-display text-ink-100 hover:text-mint-400 hover:border-mint-400/60 inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-2 text-[13px] font-semibold tracking-wide transition-colors',
+    className,
+  ]}
+  data-lang-switch
+>
+  <Icon name="globe" size={18} strokeWidth={1.6} />
+  <span aria-hidden="true">{other.toUpperCase()}</span>
+</a>

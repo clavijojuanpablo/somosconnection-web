@@ -4,6 +4,8 @@ import '@fontsource/atkinson-hyperlegible/latin-700.css';
 import '@/styles/a11y.css';
 import Icon from '@components/ui/Icon.astro';
 import type { IconName } from '@components/ui/icons';
+import Imagotipo from '@components/ui/Imagotipo.astro';
+import { getLang, localize, pick } from '@/i18n';
 
 /**
  * Widget de accesibilidad de Somos Connection: un botón fijo en la esquina
@@ -54,47 +56,141 @@ interface Step {
   values: string[];
 }
 
+const lang = getLang(Astro);
+
+const L = pick(lang, {
+  es: {
+    steps: ['Tamaño del texto', 'Espaciado de letras', 'Interlineado'],
+    lsValues: ['Normal', 'Poco', 'Medio', 'Mucho'],
+    lhValues: ['Normal', 'Amplio', 'Muy amplio', 'Máximo'],
+    groups: ['Color', 'Navegación y lectura', 'Movimiento y contenido'],
+    toggles: {
+      gray: 'Escala de grises', invert: 'Invertir colores', links: 'Resaltar enlaces', headings: 'Resaltar títulos',
+      focus: 'Foco reforzado', cursor: 'Cursor grande', guide: 'Guía de lectura', speak: 'Leer en voz alta',
+      stop: 'Pausar animaciones', img: 'Ocultar imágenes', font: 'Fuente legible',
+    },
+    contrast: 'Contraste',
+    contrastValues: ['Normal', 'Alto', 'Claro'],
+    profiles: [
+      ['Baja visión', 'Texto grande y contraste alto'],
+      ['Dislexia', 'Fuente legible y más aire'],
+      ['Foco y calma', 'Sin animaciones ni distracciones'],
+      ['Motriz y teclado', 'Foco y cursor reforzados'],
+    ],
+    trigger: 'Opciones de accesibilidad',
+    tip: 'Accesibilidad',
+    title: 'Accesibilidad',
+    sub: 'Adapta la web a cómo lees y navegas mejor',
+    resetAll: 'Restablecer todos los ajustes',
+    close: 'Cerrar opciones de accesibilidad',
+    quick: 'Perfiles rápidos',
+    text: 'Texto',
+    less: 'Reducir',
+    more: 'Aumentar',
+    off: 'Desactivado',
+    reset: 'Restablecer todo',
+    shortcut: 'Atajo',
+    serviceLink: 'Accesibilidad en tu web',
+    madeBy: 'Creado por',
+  },
+  en: {
+    steps: ['Text size', 'Letter spacing', 'Line height'],
+    lsValues: ['Normal', 'Small', 'Medium', 'Large'],
+    lhValues: ['Normal', 'Wide', 'Very wide', 'Maximum'],
+    groups: ['Colour', 'Navigation and reading', 'Motion and content'],
+    toggles: {
+      gray: 'Greyscale', invert: 'Invert colours', links: 'Highlight links', headings: 'Highlight headings',
+      focus: 'Stronger focus', cursor: 'Large cursor', guide: 'Reading guide', speak: 'Read aloud',
+      stop: 'Pause animations', img: 'Hide images', font: 'Readable font',
+    },
+    contrast: 'Contrast',
+    contrastValues: ['Normal', 'High', 'Light'],
+    profiles: [
+      ['Low vision', 'Large text and high contrast'],
+      ['Dyslexia', 'Readable font and more space'],
+      ['Focus and calm', 'No animations or distractions'],
+      ['Motor and keyboard', 'Stronger focus and cursor'],
+    ],
+    trigger: 'Accessibility options',
+    tip: 'Accessibility',
+    title: 'Accessibility',
+    sub: 'Adapt the website to how you read and browse best',
+    resetAll: 'Reset all settings',
+    close: 'Close accessibility options',
+    quick: 'Quick profiles',
+    text: 'Text',
+    less: 'Decrease',
+    more: 'Increase',
+    off: 'Off',
+    reset: 'Reset all',
+    shortcut: 'Shortcut',
+    serviceLink: 'Accessibility for your website',
+    madeBy: 'Made by',
+  },
+});
+
+/** Textos que el script necesita en tiempo de ejecución (anuncios de la región aria-live, estados) */
+const RUNTIME = pick(lang, {
+  es: {
+    on: 'Activado', off: 'Desactivado', onLower: 'activado', offLower: 'desactivado',
+    trigger: 'Opciones de accesibilidad', active: 'ajustes activos', reset: 'Todos los ajustes se han restablecido',
+    contrast: 'Contraste', profileOff: 'Perfil desactivado', profileOn: 'Perfil {name} activado',
+    speakHello: 'Lector activado. Pasa el ratón o enfoca un texto para escucharlo.', voice: 'es-ES',
+  },
+  en: {
+    on: 'On', off: 'Off', onLower: 'on', offLower: 'off',
+    trigger: 'Accessibility options', active: 'settings active', reset: 'All settings have been reset',
+    contrast: 'Contrast', profileOff: 'Profile turned off', profileOn: '{name} profile turned on',
+    speakHello: 'Reader on. Hover over or focus any text to hear it.', voice: 'en-GB',
+  },
+});
+
 const STEPS: Step[] = [
-  { key: 'size', icon: 'textSize', label: 'Tamaño del texto', values: ['100 %', '112 %', '125 %', '150 %', '175 %'] },
-  { key: 'ls', icon: 'letterSpacing', label: 'Espaciado de letras', values: ['Normal', 'Poco', 'Medio', 'Mucho'] },
-  { key: 'lh', icon: 'lineHeight', label: 'Interlineado', values: ['Normal', 'Amplio', 'Muy amplio', 'Máximo'] },
+  { key: 'size', icon: 'textSize', label: L.steps[0], values: ['100 %', '112 %', '125 %', '150 %', '175 %'] },
+  { key: 'ls', icon: 'letterSpacing', label: L.steps[1], values: L.lsValues },
+  { key: 'lh', icon: 'lineHeight', label: L.steps[2], values: L.lhValues },
 ];
 
 const GROUPS: { title: string; toggles: Toggle[] }[] = [
-  { title: 'Color', toggles: [
-    { key: 'gray', icon: 'grayscale', label: 'Escala de grises' },
-    { key: 'invert', icon: 'invert', label: 'Invertir colores' },
+  { title: L.groups[0], toggles: [
+    { key: 'gray', icon: 'grayscale', label: L.toggles.gray },
+    { key: 'invert', icon: 'invert', label: L.toggles.invert },
   ] },
-  { title: 'Navegación y lectura', toggles: [
-    { key: 'links', icon: 'link', label: 'Resaltar enlaces' },
-    { key: 'headings', icon: 'heading', label: 'Resaltar títulos' },
-    { key: 'focus', icon: 'focus', label: 'Foco reforzado' },
-    { key: 'cursor', icon: 'cursor', label: 'Cursor grande' },
-    { key: 'guide', icon: 'ruler', label: 'Guía de lectura' },
-    { key: 'speak', icon: 'speaker', label: 'Leer en voz alta', needs: 'speech' },
+  { title: L.groups[1], toggles: [
+    { key: 'links', icon: 'link', label: L.toggles.links },
+    { key: 'headings', icon: 'heading', label: L.toggles.headings },
+    { key: 'focus', icon: 'focus', label: L.toggles.focus },
+    { key: 'cursor', icon: 'cursor', label: L.toggles.cursor },
+    { key: 'guide', icon: 'ruler', label: L.toggles.guide },
+    { key: 'speak', icon: 'speaker', label: L.toggles.speak, needs: 'speech' },
   ] },
-  { title: 'Movimiento y contenido', toggles: [
-    { key: 'stop', icon: 'pause', label: 'Pausar animaciones' },
-    { key: 'img', icon: 'imageOff', label: 'Ocultar imágenes' },
+  { title: L.groups[2], toggles: [
+    { key: 'stop', icon: 'pause', label: L.toggles.stop },
+    { key: 'img', icon: 'imageOff', label: L.toggles.img },
   ] },
 ];
 
 const CONTRAST = [
-  { value: 'none', label: 'Normal' },
-  { value: 'high', label: 'Alto' },
-  { value: 'light', label: 'Claro' },
+  { value: 'none', label: L.contrastValues[0] },
+  { value: 'high', label: L.contrastValues[1] },
+  { value: 'light', label: L.contrastValues[2] },
 ];
 
 /** Perfiles rápidos: cada uno es un conjunto de ajustes que sustituye al actual */
-const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: Record<string, string> }[] = [
-  { id: 'vision', icon: 'eye', label: 'Baja visión', hint: 'Texto grande y contraste alto', set: { size: '3', contrast: 'high', links: '1', focus: '1', cursor: '1' } },
-  { id: 'dislexia', icon: 'typeface', label: 'Dislexia', hint: 'Fuente legible y más aire', set: { font: '1', ls: '2', lh: '2', size: '1', guide: '1' } },
-  { id: 'foco', icon: 'target', label: 'Foco y calma', hint: 'Sin animaciones ni distracciones', set: { stop: '1', guide: '1', headings: '1', links: '1' } },
-  { id: 'motriz', icon: 'keyboard', label: 'Motriz y teclado', hint: 'Foco y cursor reforzados', set: { focus: '1', cursor: '1', links: '1', size: '1' } },
+const PROFILE_SETS: { id: string; icon: IconName; set: Record<string, string> }[] = [
+  { id: 'vision', icon: 'eye', set: { size: '3', contrast: 'high', links: '1', focus: '1', cursor: '1' } },
+  { id: 'dislexia', icon: 'typeface', set: { font: '1', ls: '2', lh: '2', size: '1', guide: '1' } },
+  { id: 'foco', icon: 'target', set: { stop: '1', guide: '1', headings: '1', links: '1' } },
+  { id: 'motriz', icon: 'keyboard', set: { focus: '1', cursor: '1', links: '1', size: '1' } },
 ];
+const PROFILES = PROFILE_SETS.map((profile, index) => ({
+  ...profile,
+  label: L.profiles[index][0],
+  hint: L.profiles[index][1],
+}));
 ---
 
-<div id="a11y-root">
+<div id="a11y-root" data-i18n={JSON.stringify(RUNTIME)}>
   <!-- Destino del enlace de salto «Abrir opciones de accesibilidad» (BaseLayout). Con JS el
        clic se intercepta y abre el panel; sin JS el enlace al menos aterriza junto al botón. -->
   <span id="a11y-widget" tabindex="-1"></span>
@@ -111,8 +207,8 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
     <span class="a11y-trigger__ring" aria-hidden="true"></span>
     <Icon name="a11y" size={32} strokeWidth={1.7} />
     <span class="a11y-trigger__count" data-a11y-count hidden aria-hidden="true">0</span>
-    <span class="sr-only">Opciones de accesibilidad</span>
-    <span class="a11y-trigger__tip" aria-hidden="true">Accesibilidad</span>
+    <span class="sr-only">{L.trigger}</span>
+    <span class="a11y-trigger__tip" aria-hidden="true">{L.tip}</span>
   </button>
 
   <!-- ============ Panel ============ -->
@@ -127,13 +223,13 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
     <header class="a11y-head">
       <span class="a11y-head__icon" aria-hidden="true"><Icon name="a11y" size={24} strokeWidth={1.7} /></span>
       <div class="min-w-0 flex-1">
-        <h2 id="a11y-title" tabindex="-1" class="a11y-head__title">Accesibilidad</h2>
-        <p class="a11y-head__sub">Adapta la web a cómo lees y navegas mejor</p>
+        <h2 id="a11y-title" tabindex="-1" class="a11y-head__title">{L.title}</h2>
+        <p class="a11y-head__sub">{L.sub}</p>
       </div>
-      <button type="button" class="a11y-icon-btn" data-a11y-reset aria-label="Restablecer todos los ajustes">
+      <button type="button" class="a11y-icon-btn" data-a11y-reset aria-label={L.resetAll}>
         <Icon name="reset" size={18} strokeWidth={1.8} />
       </button>
-      <button type="button" class="a11y-icon-btn" data-a11y-close aria-label="Cerrar opciones de accesibilidad">
+      <button type="button" class="a11y-icon-btn" data-a11y-close aria-label={L.close}>
         <Icon name="close" size={18} strokeWidth={2} />
       </button>
     </header>
@@ -141,7 +237,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
     <div class="a11y-body">
       <!-- Perfiles -->
       <section aria-labelledby="a11y-h-profiles">
-        <h3 id="a11y-h-profiles" class="a11y-h">Perfiles rápidos</h3>
+        <h3 id="a11y-h-profiles" class="a11y-h">{L.quick}</h3>
         <div class="a11y-profiles">
           {
             PROFILES.map((profile) => (
@@ -166,7 +262,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
 
       <!-- Texto -->
       <section aria-labelledby="a11y-h-text">
-        <h3 id="a11y-h-text" class="a11y-h">Texto</h3>
+        <h3 id="a11y-h-text" class="a11y-h">{L.text}</h3>
         <div class="a11y-steps">
           {
             STEPS.map((step) => (
@@ -179,11 +275,11 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
                   </span>
                 </span>
                 <span class="a11y-step__ctrl" role="group" aria-labelledby={`a11y-l-${step.key}`}>
-                  <button type="button" class="a11y-step__btn" data-a11y-step-btn={step.key} data-dir="-1" aria-label={`Reducir: ${step.label}`}>
+                  <button type="button" class="a11y-step__btn" data-a11y-step-btn={step.key} data-dir="-1" aria-label={`${L.less}: ${step.label}`}>
                     <Icon name="minus" size={16} strokeWidth={2.4} />
                   </button>
                   <output class="a11y-step__value" data-a11y-value>{step.values[0]}</output>
-                  <button type="button" class="a11y-step__btn" data-a11y-step-btn={step.key} data-dir="1" aria-label={`Aumentar: ${step.label}`}>
+                  <button type="button" class="a11y-step__btn" data-a11y-step-btn={step.key} data-dir="1" aria-label={`${L.more}: ${step.label}`}>
                     <Icon name="plus" size={16} strokeWidth={2.4} />
                   </button>
                 </span>
@@ -199,26 +295,26 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
             aria-checked="false"
             class="a11y-tile"
             data-a11y-toggle="font"
-            data-label="Fuente legible"
+            data-label={L.toggles.font}
           >
             <span class="a11y-tile__top">
               <Icon name="typeface" size={20} strokeWidth={1.7} />
               <span class="a11y-sw" aria-hidden="true"></span>
             </span>
-            <span class="a11y-tile__label">Fuente legible</span>
-            <span class="a11y-tile__state" data-a11y-state>Desactivado</span>
+            <span class="a11y-tile__label">{L.toggles.font}</span>
+            <span class="a11y-tile__state" data-a11y-state>{L.off}</span>
           </button>
         </div>
       </section>
 
       <!-- Contraste -->
       <section aria-labelledby="a11y-h-color">
-        <h3 id="a11y-h-color" class="a11y-h">Color</h3>
+        <h3 id="a11y-h-color" class="a11y-h">{L.groups[0]}</h3>
 
-        <div class="a11y-choice" role="radiogroup" aria-labelledby="a11y-l-contrast" data-a11y-choice="contrast" data-label="Contraste">
+        <div class="a11y-choice" role="radiogroup" aria-labelledby="a11y-l-contrast" data-a11y-choice="contrast" data-label={L.contrast}>
           <span class="a11y-choice__label" id="a11y-l-contrast">
             <Icon name="contrast" size={20} strokeWidth={1.7} />
-            Contraste
+            {L.contrast}
           </span>
           <div class="a11y-choice__opts">
             {
@@ -240,7 +336,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
                   <span class="a11y-sw" aria-hidden="true"></span>
                 </span>
                 <span class="a11y-tile__label">{toggle.label}</span>
-                <span class="a11y-tile__state" data-a11y-state>Desactivado</span>
+                <span class="a11y-tile__state" data-a11y-state>{L.off}</span>
               </button>
             ))
           }
@@ -268,7 +364,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
                       <span class="a11y-sw" aria-hidden="true"></span>
                     </span>
                     <span class="a11y-tile__label">{toggle.label}</span>
-                    <span class="a11y-tile__state" data-a11y-state>Desactivado</span>
+                    <span class="a11y-tile__state" data-a11y-state>{L.off}</span>
                   </button>
                 ))
               }
@@ -281,12 +377,17 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
     <footer class="a11y-foot">
       <button type="button" class="a11y-reset" data-a11y-reset>
         <Icon name="reset" size={16} strokeWidth={2} />
-        Restablecer todo
+        {L.reset}
       </button>
       <p>
-        Atajo: <kbd>Alt</kbd> + <kbd>A</kbd> ·
-        <a href="/servicios/accesibilidad">Accesibilidad en tu web</a>
+        {L.shortcut}: <kbd>Alt</kbd> + <kbd>A</kbd> ·
+        <a href={localize('/servicios/accesibilidad', lang)}>{L.serviceLink}</a>
       </p>
+      <!-- Firma: el widget es un producto de Somos Connection (se vende en /servicios/accesibilidad) -->
+      <a class="a11y-credit" href={localize('/', lang)}>
+        <Imagotipo class="a11y-credit__mark" />
+        <span>{L.madeBy} <strong>Somos Connection</strong></span>
+      </a>
     </footer>
 
     <p class="sr-only" role="status" aria-live="polite" data-a11y-status></p>
@@ -915,6 +1016,47 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
     text-underline-offset: 0.2em;
   }
 
+  /* Firma «Creado por Somos Connection» con el colibrí, a todo el ancho del pie */
+  .a11y-foot .a11y-credit {
+    flex-basis: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    margin-top: 0.15rem;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--color-ink-700);
+    color: var(--color-ink-200);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.01em;
+    transition: color 0.2s var(--ease-out-expo);
+  }
+
+  .a11y-credit strong {
+    color: var(--color-ink-100);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .a11y-credit:hover strong,
+  .a11y-credit:focus-visible strong {
+    color: var(--color-mint-300);
+  }
+
+  .a11y-credit :global(.a11y-credit__mark) {
+    width: 1.6rem;
+    height: 1.6rem;
+    flex-shrink: 0;
+    color: var(--color-mint-200);
+    transition: transform 0.4s var(--ease-out-expo);
+  }
+
+  .a11y-credit:hover :global(.a11y-credit__mark) {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+
   .a11y-foot kbd {
     padding: 0.1rem 0.4rem;
     border-radius: 0.35rem;
@@ -945,6 +1087,39 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
       animation: none;
       opacity: 1;
       translate: 0 -50%;
+    }
+  }
+
+  /* Pantallas bajas (portátiles pequeños, móvil en horizontal): cabecera y pie se comían casi todo el alto y
+     la zona de ajustes se quedaba en unos pocos píxeles. Aquí se desplaza el panel entero y la cabecera se
+     queda pegada arriba; así el pie (restablecer y firma) no roba espacio a los ajustes. */
+  @media (height < 44rem) {
+    .a11y-panel {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+
+    .a11y-body {
+      flex: none;
+      overflow: visible;
+    }
+
+    .a11y-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+  }
+
+  /* Muy bajas (móvil en horizontal): el panel se abre AL LADO del botón y aprovecha todo el alto */
+  @media (height < 30rem) and (width >= 34rem) {
+    .a11y-panel {
+      left: calc(var(--gap) + 4.6rem);
+      bottom: var(--gap-b);
+      max-height: calc(100dvh - 2 * var(--gap-b));
+      width: min(25rem, calc(100vw - 2 * var(--gap) - 4.6rem));
+      transform-origin: bottom left;
     }
   }
 
@@ -995,6 +1170,8 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
   function start(root: HTMLElement) {
     const trigger = root.querySelector<HTMLButtonElement>('#a11y-trigger')!;
     const panel = root.querySelector<HTMLElement>('#a11y-panel')!;
+    /** Textos del idioma de la página (los pone el servidor en data-i18n) */
+    const t = JSON.parse(root.dataset.i18n ?? '{}') as Record<string, string>;
     const title = root.querySelector<HTMLElement>('#a11y-title')!;
     const status = root.querySelector<HTMLElement>('[data-a11y-status]')!;
     const badge = root.querySelector<HTMLElement>('[data-a11y-count]')!;
@@ -1037,7 +1214,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
         const on = Boolean(state[tile.dataset.a11yToggle as Key]);
         tile.setAttribute('aria-checked', String(on));
         const label = tile.querySelector('[data-a11y-state]');
-        if (label) label.textContent = on ? 'Activado' : 'Desactivado';
+        if (label) label.textContent = on ? t.on : t.off;
       });
 
       root.querySelectorAll<HTMLElement>('[data-a11y-step]').forEach((step) => {
@@ -1072,7 +1249,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
       badge.hidden = count === 0;
       trigger.setAttribute(
         'aria-label',
-        count ? `Opciones de accesibilidad, ${count} ajustes activos` : 'Opciones de accesibilidad'
+        count ? `${t.trigger}, ${count} ${t.active}` : t.trigger
       );
 
       syncGuide(Boolean(state.guide));
@@ -1116,7 +1293,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
       }
 
       if (target.closest('[data-a11y-reset]')) {
-        commit({}, 'Todos los ajustes se han restablecido');
+        commit({}, t.reset);
         return;
       }
 
@@ -1127,7 +1304,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
         const on = !next[key];
         if (on) next[key] = '1';
         else delete next[key];
-        commit(next, `${toggle.dataset.label}: ${on ? 'activado' : 'desactivado'}`);
+        commit(next, `${toggle.dataset.label}: ${on ? t.onLower : t.offLower}`);
         return;
       }
 
@@ -1152,7 +1329,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
         const next = { ...state };
         if (choice.dataset.value && choice.dataset.value !== 'none') next.contrast = choice.dataset.value;
         else delete next.contrast;
-        commit(next, `Contraste: ${choice.dataset.text}`);
+        commit(next, `${t.contrast}: ${choice.dataset.text}`);
         return;
       }
 
@@ -1160,7 +1337,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
       if (profile) {
         const pressed = profile.getAttribute('aria-pressed') === 'true';
         const set: State = JSON.parse(profile.dataset.set ?? '{}');
-        commit(pressed ? {} : set, pressed ? 'Perfil desactivado' : `Perfil ${profile.dataset.label} activado`);
+        commit(pressed ? {} : set, pressed ? t.profileOff : t.profileOn.replace('{name}', profile.dataset.label ?? ''));
       }
     });
 
@@ -1250,7 +1427,7 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
       lastSpoken = element;
       speech.cancel();
       const utterance = new SpeechSynthesisUtterance(text.slice(0, 500));
-      utterance.lang = document.documentElement.lang || 'es-ES';
+      utterance.lang = t.voice;
       speech.speak(utterance);
     };
 
@@ -1284,9 +1461,9 @@ const PROFILES: { id: string; icon: IconName; label: string; hint: string; set: 
         document.addEventListener('focusin', onSpeakFocus);
         document.addEventListener('click', onSpeakClick);
         const hello = new SpeechSynthesisUtterance(
-          'Lector activado. Pasa el ratón o enfoca un texto para escucharlo.'
+          t.speakHello
         );
-        hello.lang = document.documentElement.lang || 'es-ES';
+        hello.lang = t.voice;
         speech.speak(hello);
       } else {
         document.removeEventListener('mouseover', onSpeakOver);

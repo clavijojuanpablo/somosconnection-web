@@ -1,3 +1,5 @@
+import type { Lang } from '@/i18n';
+
 /**
  * Configuración global del sitio.
  * Punto único de verdad para SEO, datos de contacto y navegación.
@@ -17,6 +19,16 @@ export const SITE = {
   defaultOgImage: '/og-default.jpg',
   twitterHandle: '',
 } as const;
+
+/** Título y descripción por defecto de cada idioma (SITE.title / SITE.description son los del español) */
+export const SITE_TEXT: Record<Lang, { title: string; description: string }> = {
+  es: { title: SITE.title, description: SITE.description },
+  en: {
+    title: 'Somos Connection | Digital Marketing Agency',
+    description:
+      'Digital marketing agency combining social media management, web development, branding and artificial intelligence so your business looks better, reaches further and sells more.',
+  },
+};
 
 export const CONTACT = {
   address: 'Calle Fuerteventura, Planta 0 oficina 1, 28703 San Sebastián de los Reyes, Madrid',
@@ -45,32 +57,42 @@ export const SOCIALS = [
   { name: 'Instagram', href: 'https://www.instagram.com/somosconnection_/', icon: 'instagram' },
 ] as const;
 
-export const NAV_LINKS = [
-  { label: 'Inicio', href: '/' },
-  { label: 'Servicios', href: '/servicios' },
-  { label: 'Portafolio', href: '/portafolio' },
-  { label: 'Nosotros', href: '/nosotros' },
-  { label: 'Blog', href: '/blog' },
-] as const;
+/** Menú principal. Los `href` son las rutas españolas: los componentes los pasan por `localize()`. */
+export const NAV_LINKS: Record<Lang, { label: string; href: string }[]> = {
+  es: [
+    { label: 'Inicio', href: '/' },
+    { label: 'Servicios', href: '/servicios' },
+    { label: 'Portafolio', href: '/portafolio' },
+    { label: 'Nosotros', href: '/nosotros' },
+    { label: 'Blog', href: '/blog' },
+  ],
+  en: [
+    { label: 'Home', href: '/' },
+    { label: 'Services', href: '/servicios' },
+    { label: 'Portfolio', href: '/portafolio' },
+    { label: 'About', href: '/nosotros' },
+    { label: 'Blog', href: '/blog' },
+  ],
+};
 
-export const LEGAL_LINKS = [
-  { label: 'Políticas de Privacidad', href: '/politica-de-privacidad' },
-  { label: 'Términos y Condiciones', href: '/terminos-y-condiciones' },
-] as const;
+export const LEGAL_LINKS: Record<Lang, { label: string; href: string }[]> = {
+  es: [
+    { label: 'Políticas de Privacidad', href: '/politica-de-privacidad' },
+    { label: 'Términos y Condiciones', href: '/terminos-y-condiciones' },
+  ],
+  en: [
+    { label: 'Privacy Policy', href: '/politica-de-privacidad' },
+    { label: 'Terms and Conditions', href: '/terminos-y-condiciones' },
+  ],
+};
 
 /**
- * Destino del formulario de contacto: los mensajes llegan a `FORM_TO` a través de FormSubmit
- * (https://formsubmit.co), un servicio sin cuenta ni servidor propio, que encaja con un sitio estático.
- *
- * ACTIVACIÓN: la primera vez que se envía un mensaje, FormSubmit manda un correo de activación a `FORM_TO`;
- * hay que pulsar el enlace una vez. En ese correo viene además un código alfanumérico: **cámbialo por el
- * correo en la URL del endpoint** (`/ajax/<código>`) para que la dirección no quede visible en el HTML, donde
- * la leen los robots que recogen correos para enviar spam.
- *
- * Vacío = el formulario avisa en pantalla en vez de fingir el envío (no se pierde ningún mensaje).
+ * Destino del formulario de contacto: un PHP en el propio hosting (Hostinger), `public/api/contacto.php`.
+ * Ese archivo valida otra vez el mensaje y lo envía por correo. El correo de destino vive SOLO allí (en el
+ * servidor), así que no aparece en el HTML ni lo leen los robots que recogen direcciones.
+ * En `npm run dev` no hay PHP: el formulario avisa en pantalla de que solo funciona publicado.
  */
-export const FORM_TO = 'juan.clavijo@somosconnection.com';
-export const FORM_ENDPOINT = `https://formsubmit.co/ajax/${FORM_TO}`;
+export const FORM_ENDPOINT = '/api/contacto.php';
 
 /**
  * Demo reel del hero.
@@ -78,7 +100,7 @@ export const FORM_ENDPOINT = `https://formsubmit.co/ajax/${FORM_TO}`;
  * Para servir un MP4 propio, rellena `selfHostedSrc` y déjalo con prioridad.
  */
 export const DEMO_REEL = {
-  youtubeId: 'ScMzIvxBSi4', // TODO: sustituir por el ID real del demo reel
+  youtubeId: '8QDiiUZp0XI',
   selfHostedSrc: '', // p.ej. '/video/demo-reel.mp4'
   title: 'Demo Reel — Somos Connection',
 } as const;

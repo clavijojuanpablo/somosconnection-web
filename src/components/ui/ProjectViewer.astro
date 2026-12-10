@@ -1,7 +1,14 @@
 ---
 import { getImage } from 'astro:assets';
 import Icon from '@components/ui/Icon.astro';
-import { PUBLISHED_PROJECTS, getCategory } from '@data/projects';
+import { getPublishedProjects, getCategoryLabel } from '@data/projects';
+import { getLang, pick } from '@/i18n';
+
+const lang = getLang(Astro);
+const T = pick(lang, {
+  es: { cover: 'Portada', part: 'La web · parte {n}', full: 'La web completa', close: 'Cerrar el proyecto', region: 'Proyecto completo. Desplázate para verlo entero.', top: 'Volver arriba', closeBtn: 'Cerrar proyecto' },
+  en: { cover: 'Cover', part: 'The website · part {n}', full: 'The full website', close: 'Close the project', region: 'Full project. Scroll to see all of it.', top: 'Back to top', closeBtn: 'Close project' },
+});
 
 /**
  * Visor de proyectos web, como un PDF: una sola vista que se recorre hacia abajo con la portada del
@@ -23,19 +30,19 @@ interface Slide {
 
 const data: Record<string, { title: string; client: string; tag: string; slides: Slide[] }> = {};
 
-for (const project of PUBLISHED_PROJECTS) {
+for (const project of getPublishedProjects(lang)) {
   if (!project.pages?.length || typeof project.image === 'string') continue;
 
   const many = project.pages.length > 1;
   const sources = [
-    { image: project.image, width: 1280, label: 'Portada' },
-    ...project.pages.map((page, i) => ({ image: page, width: 1100, label: many ? `La web · parte ${i + 1}` : 'La web completa' })),
+    { image: project.image, width: 1280, label: T.cover },
+    ...project.pages.map((page, i) => ({ image: page, width: 1100, label: many ? T.part.replace('{n}', String(i + 1)) : T.full })),
   ];
 
   data[project.id] = {
     title: project.title,
     client: project.client,
-    tag: getCategory(project.category)?.label ?? '',
+    tag: getCategoryLabel(project.category, lang) ?? '',
     slides: await Promise.all(
       sources.map(async ({ image, width, label }) => {
         const full = await getImage({ src: image, width, format: 'webp', quality: 80 });
@@ -66,7 +73,7 @@ const hasData = Object.keys(data).length > 0;
             <button
               type="button"
               class="text-ink-100 hover:text-mint-400 -m-2 shrink-0 p-2 transition-colors"
-              aria-label="Cerrar el proyecto"
+              aria-label={T.close}
               data-pv-close
             >
               <Icon name="close" size={28} />
@@ -78,7 +85,7 @@ const hasData = Object.keys(data).length > 0;
             class="min-h-0 flex-1 overflow-y-auto overscroll-contain"
             tabindex="0"
             role="region"
-            aria-label="Proyecto completo. Desplázate para verlo entero."
+            aria-label={T.region}
             data-pv-scroll
           >
             <div class="mx-auto max-w-5xl px-4 pt-8 sm:px-8" data-pv-pages />
@@ -90,14 +97,14 @@ const hasData = Object.keys(data).length > 0;
                 data-pv-top
               >
                 <Icon name="arrowRight" size={16} class="-rotate-90" />
-                Volver arriba
+                {T.top}
               </button>
               <button
                 type="button"
                 class="font-display ring-mint-400/50 hover:bg-mint-400 hover:text-ink-950 inline-flex min-h-11 items-center px-5 text-sm font-semibold tracking-wide uppercase ring-1 transition-colors ring-inset"
                 data-pv-close
               >
-                Cerrar proyecto
+                {T.closeBtn}
               </button>
             </div>
           </div>

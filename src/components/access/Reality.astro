@@ -40,7 +40,12 @@ const cells = Array.from({ length: TOTAL }, (_, index) => ({
   blink: !passing.has(index) && (index * 7) % 11 === 0,
 }));
 
-const ERRORS = ['Sin texto alternativo', 'Contraste 2:1', 'Campo sin etiqueta'];
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), {
+  es: { errors: ['Sin texto alternativo', 'Contraste 2:1', 'Campo sin etiqueta'], fail: 'Fallan', pass: 'Pasan', of: 'de cada', rest: 'pasan la prueba básica. El resto tiene, como mínimo, una barrera que deja fuera a alguien.' },
+  en: { errors: ['No alternative text', 'Contrast 2:1', 'Unlabelled field'], fail: 'Fail', pass: 'Pass', of: 'out of', rest: 'pass the basic test. Every other one has at least one barrier that shuts someone out.' },
+});
+const ERRORS = T.errors;
 ---
 
 <section class="reality bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
@@ -70,11 +75,11 @@ const ERRORS = ['Sin texto alternativo', 'Contraste 2:1', 'Campo sin etiqueta'];
           <span class="text-ink-200 flex items-center gap-4 text-[11px]">
             <span class="flex items-center gap-1.5">
               <span class="bg-alert-400 size-2.5 rounded-[3px]"></span>
-              Fallan
+              {T.fail}
             </span>
             <span class="flex items-center gap-1.5">
               <span class="bg-mint-400 size-2.5 rounded-[3px]"></span>
-              Pasan
+              {T.pass}
             </span>
           </span>
         </figcaption>
@@ -112,8 +117,7 @@ const ERRORS = ['Sin texto alternativo', 'Contraste 2:1', 'Campo sin etiqueta'];
         </div>
 
         <p class="text-ink-200 mt-5 text-sm leading-relaxed">
-          <strong class="text-mint-400 font-display">{pass} de cada {TOTAL}</strong> pasan la prueba
-          básica. El resto tiene, como mínimo, una barrera que deja fuera a alguien.
+          <strong class="text-mint-400 font-display">{pass} {T.of} {TOTAL}</strong> {T.rest}
         </p>
       </figure>
     </div>

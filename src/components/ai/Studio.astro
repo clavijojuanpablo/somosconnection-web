@@ -30,6 +30,8 @@ const { eyebrow, title, highlight, description, image, video, note } = Astro.pro
 
 /** Reloj de las ondas de audio: alturas fijas para que el render sea estable */
 const WAVE = [40, 75, 55, 90, 45, 70, 35, 80, 50];
+import { getLang, pick } from '@/i18n';
+const T = pick(getLang(Astro), { es: { made: 'Generado con IA', scene: 'Escenario de la imagen' }, en: { made: 'Generated with AI', scene: 'Image setting' } });
 ---
 
 <section class="studio bg-ink-950 relative isolate overflow-hidden py-24 lg:py-32">
@@ -91,7 +93,7 @@ const WAVE = [40, 75, 55, 90, 45, 70, 35, 80, 50];
               aria-hidden="true"
             >
               <Icon name="sparkles" size={12} strokeWidth={2} />
-              Generado con IA
+              {T.made}
             </span>
           </div>
         </div>
@@ -110,7 +112,7 @@ const WAVE = [40, 75, 55, 90, 45, 70, 35, 80, 50];
             ))
           }
 
-          <div class="flex flex-wrap gap-2" role="group" aria-label="Escenario de la imagen">
+          <div class="flex flex-wrap gap-2" role="group" aria-label={T.scene}>
             {
               image.scenes.map((scene, index) => (
                 <label
