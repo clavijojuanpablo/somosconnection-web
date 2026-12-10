@@ -3,6 +3,7 @@ title: "Cuando todos cabemos, todo funciona mejor"
 date: 2026-08-28
 category: "Accesibilidad"
 excerpt: "Hay una sensación que todos conocemos: entrar a un lugar y sentir que fue pensado para ti. Eso pasa cuando una marca decide apostar por la inclusión en el mundo digital."
+image: "../../assets/images/blog/cuando-todos-cabemos-todo-funciona-mejor.jpg"
 author: "Diana Isabel Granda"
 ---
 

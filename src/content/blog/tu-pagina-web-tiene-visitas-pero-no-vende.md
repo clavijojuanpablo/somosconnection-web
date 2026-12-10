@@ -3,6 +3,7 @@ title: "¿Tu página web tiene visitas, pero no vende?"
 date: 2026-10-25
 category: "Web y SEO"
 excerpt: "La razón no es el tráfico, es la experiencia. Tu puerta digital tiene un escalón invisible, y te está costando clientes todos los días."
+image: "../../assets/images/blog/tu-pagina-web-tiene-visitas-pero-no-vende.jpg"
 author: "Diana Isabel Granda"
 ---
 

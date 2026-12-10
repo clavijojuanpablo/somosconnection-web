@@ -3,6 +3,7 @@ title: "De los clics a las personas: cómo humanizar el marketing en tiempos de 
 date: 2026-09-27
 category: "Marketing Digital"
 excerpt: "Nos hemos vuelto expertos en acumular likes, impresiones y clics, pero a menudo nos sentimos más solos que nunca. Así se humaniza el marketing digital."
+image: "../../assets/images/blog/de-los-clics-a-las-personas-como-humanizar-el-marketing.jpg"
 author: "Diana Isabel Granda"
 ---
 

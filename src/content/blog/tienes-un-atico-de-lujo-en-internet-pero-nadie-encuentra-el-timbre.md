@@ -3,6 +3,7 @@ title: "Tienes un ático de lujo en internet, pero nadie encuentra el timbre"
 date: 2026-11-27
 category: "Accesibilidad"
 excerpt: "La verdad sobre la accesibilidad digital: en marketing y desarrollo web existe una trampa clásica, diseñar pensando únicamente en cómo navegamos nosotros."
+image: "../../assets/images/blog/tienes-un-atico-de-lujo-en-internet-pero-nadie-encuentra-el-timbre.jpg"
 author: "Diana Isabel Granda"
 ---
 
