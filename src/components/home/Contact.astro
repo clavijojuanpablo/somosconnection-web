@@ -79,6 +79,7 @@ const bg = await getImage({ src: contactBg, width: 763, format: 'webp', quality:
               autocomplete="name"
               required
               minlength="2"
+              maxlength="80"
             />
           </div>
 
@@ -92,6 +93,7 @@ const bg = await getImage({ src: contactBg, width: 763, format: 'webp', quality:
               placeholder="juan.rodriguez@gmail.com"
               autocomplete="email"
               required
+              maxlength="120"
             />
           </div>
 
@@ -105,6 +107,7 @@ const bg = await getImage({ src: contactBg, width: 763, format: 'webp', quality:
               placeholder="+34 312 999 4543"
               autocomplete="tel"
               inputmode="tel"
+              maxlength="30"
             />
           </div>
 
@@ -116,17 +119,30 @@ const bg = await getImage({ src: contactBg, width: 763, format: 'webp', quality:
               name="mensaje"
               placeholder="Necesito cotizar un servicio de página web"
               required
-              minlength="10"></textarea>
+              minlength="10"
+              maxlength="2000"></textarea>
           </div>
 
-          <!-- Trampa antispam: invisible para personas, irresistible para bots -->
+          <!-- Trampa antispam: invisible para personas, irresistible para bots. Se llama `_honey` porque el
+               servidor de FormSubmit también la vigila y descarta el mensaje si llega rellena. -->
           <input
             type="text"
-            name="empresa_web"
+            name="_honey"
             tabindex="-1"
             autocomplete="off"
             aria-hidden="true"
             class="absolute -left-[9999px] size-0 opacity-0"
+          />
+
+          <!-- Ajustes de FormSubmit: asunto fijo para filtrar en el correo, plantilla en tabla, sin reCAPTCHA
+               (no funciona con envíos AJAX) y lista de frases que descartan el mensaje (spam típico). -->
+          <input type="hidden" name="_subject" value="Nuevo mensaje desde somosconnection.com" />
+          <input type="hidden" name="_template" value="table" />
+          <input type="hidden" name="_captcha" value="false" />
+          <input
+            type="hidden"
+            name="_blacklist"
+            value="viagra,casino,bitcoin,crypto,forex,backlinks,seo services,guest post,buy followers,make money,porn,loan offer"
           />
 
           <button
@@ -212,21 +228,50 @@ const bg = await getImage({ src: contactBg, width: 763, format: 'webp', quality:
 
 <script>
   /**
-   * Envío del formulario sin recargar la página.
-   * Validación nativa + honeypot. Si no hay endpoint configurado,
-   * se avisa en pantalla en vez de fingir un envío correcto.
+   * Envío del formulario sin recargar la página, con protección contra spam en capas:
+   *  1. Campo trampa `_honey`: si llega relleno es un robot; se simula éxito y no se envía nada.
+   *  2. Tiempo mínimo desde que se toca el formulario: una persona tarda más en escribir un mensaje. Se
+   *     avisa en pantalla (no se descarta en silencio) para no perder un mensaje legítimo.
+   *  3. Límite de enlaces: el spam casi siempre lleva URLs.
+   *  4. Espera de un minuto entre envíos desde el mismo navegador.
+   * Y en el servidor (FormSubmit): la misma trampa y una lista de frases bloqueadas (_blacklist).
+   * Un robot que escriba directo al endpoint se salta las capas 2-4; por eso las dos del servidor.
+   * Sin endpoint configurado se avisa en pantalla en vez de fingir un envío correcto.
    */
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 
   if (form) {
+    const MIN_FILL_MS = 2500;
+    const COOLDOWN_MS = 60_000;
+    const MAX_LINKS = 2;
+    const LAST_SENT_KEY = 'somos-form-last';
+
     const status = form.querySelector<HTMLElement>('[data-form-status]')!;
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    let touchedAt = 0;
+    form.addEventListener('focusin', () => (touchedAt ||= Date.now()));
 
     const say = (message: string, ok: boolean) => {
       status.textContent = message;
       status.classList.remove('hidden');
       status.classList.toggle('text-mint-400', ok);
       status.classList.toggle('text-red-400', !ok);
+    };
+
+    const lastSent = () => {
+      try {
+        return Number(localStorage.getItem(LAST_SENT_KEY) ?? 0);
+      } catch {
+        return 0;
+      }
+    };
+    const markSent = () => {
+      try {
+        localStorage.setItem(LAST_SENT_KEY, String(Date.now()));
+      } catch {
+        /* sin almacenamiento: solo se pierde la espera entre envíos */
+      }
     };
 
     form.addEventListener('submit', async (event) => {
@@ -237,9 +282,33 @@ const bg = await getImage({ src: contactBg, width: 763, format: 'webp', quality:
         return;
       }
 
-      // Honeypot relleno => bot: se simula éxito y no se envía nada
       const data = new FormData(form);
-      if (data.get('empresa_web')) return;
+
+      // 1. Campo trampa: un robot lo rellena, una persona nunca lo ve
+      if (data.get('_honey')) {
+        form.reset();
+        say('¡Mensaje enviado! Te responderemos lo antes posible.', true);
+        return;
+      }
+
+      // 2. Demasiado rápido para haber escrito un mensaje
+      if (!touchedAt || Date.now() - touchedAt < MIN_FILL_MS) {
+        say('Revisa los datos un momento y vuelve a enviar.', false);
+        return;
+      }
+
+      // 3. Demasiados enlaces
+      const links = (String(data.get('mensaje')).match(/https?:\/\/|www\./gi) ?? []).length;
+      if (links > MAX_LINKS) {
+        say('Por seguridad no aceptamos mensajes con varios enlaces. Quita alguno e inténtalo de nuevo.', false);
+        return;
+      }
+
+      // 4. Espera entre envíos
+      if (Date.now() - lastSent() < COOLDOWN_MS) {
+        say('Acabas de enviar un mensaje. Espera un minuto antes de enviar otro.', false);
+        return;
+      }
 
       const endpoint = form.dataset.endpoint;
       if (!endpoint) {
@@ -260,10 +329,14 @@ const bg = await getImage({ src: contactBg, width: 763, format: 'webp', quality:
           body: data,
           headers: { Accept: 'application/json' },
         });
+        const result = await response.json().catch(() => ({}));
 
-        if (!response.ok) throw new Error(String(response.status));
+        // FormSubmit contesta { success: "true" | "false", message }
+        if (!response.ok || String(result.success) === 'false') throw new Error(String(result.message ?? response.status));
 
         form.reset();
+        touchedAt = 0;
+        markSent();
         say('¡Mensaje enviado! Te responderemos lo antes posible.', true);
       } catch {
         say('No hemos podido enviar el mensaje. Inténtalo de nuevo o escríbenos por WhatsApp.', false);

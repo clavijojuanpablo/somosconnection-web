@@ -4,7 +4,7 @@
  */
 export const LEGAL = {
   /** Fecha de la última revisión de ambos textos. Cámbiala cuando toques cualquiera de los dos. */
-  updated: new Date('2026-11-17'),
+  updated: new Date('2026-11-18'),
 
   /**
    * Identificación del titular (art. 10 de la LSSI-CE).

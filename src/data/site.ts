@@ -59,11 +59,18 @@ export const LEGAL_LINKS = [
 ] as const;
 
 /**
- * Endpoint del formulario de contacto.
- * Vacío = el formulario avisa de que falta configurarlo (no se pierde ningún lead).
- * Rellénalo con el servicio elegido (Formspree, Web3Forms, un endpoint propio…).
+ * Destino del formulario de contacto: los mensajes llegan a `FORM_TO` a través de FormSubmit
+ * (https://formsubmit.co), un servicio sin cuenta ni servidor propio, que encaja con un sitio estático.
+ *
+ * ACTIVACIÓN: la primera vez que se envía un mensaje, FormSubmit manda un correo de activación a `FORM_TO`;
+ * hay que pulsar el enlace una vez. En ese correo viene además un código alfanumérico: **cámbialo por el
+ * correo en la URL del endpoint** (`/ajax/<código>`) para que la dirección no quede visible en el HTML, donde
+ * la leen los robots que recogen correos para enviar spam.
+ *
+ * Vacío = el formulario avisa en pantalla en vez de fingir el envío (no se pierde ningún mensaje).
  */
-export const FORM_ENDPOINT = '';
+export const FORM_TO = 'juan.clavijo@somosconnection.com';
+export const FORM_ENDPOINT = `https://formsubmit.co/ajax/${FORM_TO}`;
 
 /**
  * Demo reel del hero.
